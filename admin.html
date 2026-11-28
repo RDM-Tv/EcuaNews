@@ -20,7 +20,10 @@ nav{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;gap:4px;overflow-
 nav button{background:none;border:none;color:var(--mute);padding:11px 14px;font-weight:700;font-size:13px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap}
 nav button.on{color:var(--am);border-bottom-color:var(--am)}
 main{max-width:1200px;margin:0 auto;padding:18px 16px 60px}
-.login{max-width:380px;margin:12vh auto;background:var(--mid);border:1px solid var(--bd);border-radius:16px;padding:26px}
+.login{max-width:380px;width:calc(100% - 32px);margin:10vh auto;background:var(--mid);border:1px solid var(--bd);border-radius:16px;padding:26px}
+.pw{position:relative}.pw input{padding-right:84px}
+.pw button{position:absolute;right:6px;top:6px;background:transparent;border:1px solid var(--bd);color:var(--fg);border-radius:8px;padding:7px 11px;font-size:13px;cursor:pointer}
+.btn.pri,.login .btn.pri{background:var(--am);color:#0B1120!important;border-color:var(--am);font-weight:700}
 .login h1{font-size:20px;margin-bottom:6px}.login p{color:var(--mute);font-size:13px;margin-bottom:16px}
 .login input{width:100%;background:var(--bg);border:1px solid var(--bd);color:var(--fg);padding:12px;border-radius:10px;margin-bottom:12px}
 .err{color:#ff7b8a;font-size:13px;min-height:18px;margin-bottom:8px}
@@ -50,7 +53,7 @@ svg text{fill:#8A97AE;font-size:10px}
 </style></head><body>
 <div id="loginView" class="login">
   <h1>Panel de EcuaNews</h1><p>Escribe la clave de administración (la que pusiste como <b>ADMIN_TOKEN</b> en Render).</p>
-  <input id="tok" type="password" placeholder="Clave" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()">
+  <div class="pw"><input id="tok" type="password" placeholder="Clave" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" onkeydown="if(event.key==='Enter')entrar()"><button type="button" id="verClave" onclick="verClave()">Mostrar</button></div>
   <div class="err" id="loginErr"></div>
   <button class="btn pri" style="width:100%;padding:11px" onclick="entrar()">Entrar</button>
 </div>
@@ -76,10 +79,16 @@ let TOKEN=sessionStorage.getItem('ecua_admin')||'',TAB='resumen',RES=null,FUE=nu
 
 async function api(path){
   const r=await fetch(API+path,{headers:{'x-admin-token':TOKEN}});
+  const tipo=r.headers.get('content-type')||'';
+  if(!/json/i.test(tipo)){
+    if(r.status===404)throw new Error('El servidor todavía no tiene esta función. Sube la versión nueva de los archivos del backend (stats.js y los demás de la última entrega) y espera a que Render termine de reiniciar.');
+    throw new Error('El servidor respondió algo inesperado (HTTP '+r.status+'). Si Render está reiniciando, espera 1 minuto y reintenta.');
+  }
   if(r.status===401||r.status===429){const j=await r.json().catch(()=>({}));throw Object.assign(new Error(j.error||'Acceso denegado'),{auth:true});}
   if(r.status===503){const j=await r.json().catch(()=>({}));throw Object.assign(new Error(j.error||'Servicio no disponible'),{auth:true});}
   return r.json();
 }
+function verClave(){const i=$('tok'),b=$('verClave'),ver=i.type==='password';i.type=ver?'text':'password';b.textContent=ver?'Ocultar':'Mostrar';i.focus();}
 async function entrar(){
   TOKEN=$('tok').value.trim();$('loginErr').textContent='';
   if(!TOKEN){$('loginErr').textContent='Escribe la clave.';return;}
