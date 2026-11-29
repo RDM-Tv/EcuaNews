@@ -195,7 +195,8 @@ function vFuentes(){
     if(f.ok===false){est='bad';txt='Falla';}
     else if(f.ok===true&&sinHist){est='ok';txt='Funciona';}
     else if(f.ok===true&&hrs===null){
-      if((f.leidas||0)>0||(f.count||0)>0){est='warn';txt='Leyó notas pero no se guardaron';}
+      if((f.antiguas||0)>0&&(f.antiguas||0)>=(f.leidas||0)){est='na';txt='Sus notas más recientes tienen más de 7 días';}
+      else if((f.leidas||0)>0||(f.count||0)>0){est='warn';txt='Leyó notas pero no se guardaron';}
       else{est='na';txt='Sin notas de los últimos 7 días';}
     }
     else if(f.ok===true&&hrs>72){est='warn';txt='Sin notas nuevas (3+ días)';}

@@ -929,7 +929,7 @@ function clearInterests(){
 }
 
 /* ═════════ PORTADA EDITORIAL · TENDENCIAS · ENTÉRATE EN 60 SEGUNDOS ═════════ */
-const STOPW=new Set('para como esta este esto estos estas desde hasta entre sobre tras segun luego aunque porque cuando donde tambien tiene tienen sera seran fue fueron han hay ante bajo cada otro otra otros otras mas menos muy ecuador ecuatoriano ecuatoriana ecuatorianos ecuatorianas dijo anos ayer hoy manana personas persona dias semana nuevo nueva podria pueden puede ser son tras via lunes martes miercoles jueves viernes sabado domingo enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre anoche quito guayaquil cuenca manta portoviejo ambato loja esmeraldas machala ibarra ciudad pais'.split(' '));
+const STOPW=new Set('para como esta este esto estos estas desde hasta entre sobre tras segun luego aunque porque cuando donde tambien tiene tienen sera seran fue fueron han hay ante bajo cada otro otra otros otras mas menos muy ecuador ecuatoriano ecuatoriana ecuatorianos ecuatorianas dijo anos ayer hoy manana personas persona dias semana nuevo nueva podria pueden puede ser son tras via durante mediante hacia contra antes despues desde luego mientras sigue siguen lunes martes miercoles jueves viernes sabado domingo enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre anoche quito guayaquil cuenca manta portoviejo ambato loja esmeraldas machala ibarra ciudad pais'.split(' '));
 const JUNK_RE=/^(portada|portadas|primera plana|resumen del dia|boletin)\b|portada del|portadas de/;
 const URG_RE=/\b(sismo|sismos|temblor|terremoto|tsunami|erupcion|emergencia|apagon|incendio|deslave|inundacion|evacuacion|explosion|atentado|balacera|estado de excepcion|toque de queda|paro nacional)\b/;
 const nrm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9ñ ]/g,' ').replace(/\s+/g,' ').trim();
@@ -941,12 +941,16 @@ function groupNews(list){
   return gs.map(g=>g.m.map(x=>x.n));
 }
 const RC={};
-async function getRecent(){
-  const c=RC.all;if(c&&Date.now()-c.t<300000)return c.d;
-  const r=await fetch(`${API}/noticias?limit=250`);if(!r.ok)throw new Error('sin datos');
+async function getRecent(city){
+  city=city||'todas';
+  const c=RC[city];if(c&&Date.now()-c.t<300000)return c.d;
+  const p=new URLSearchParams({limit:250});
+  if(city!=='todas'){p.set('ciudad',city);p.set('solo','1');}          // solo noticias de esa ciudad
+  const r=await fetch(`${API}/noticias?${p}`);if(!r.ok)throw new Error('sin datos');
   const j=await r.json();
-  const d=(j.noticias||[]).filter(n=>n.tipo!=='youtube'&&!/news\.google\.com/i.test(n.url||'')&&Date.now()-new Date(n.publicado_en)<86400000&&!JUNK_RE.test(nrm(n.titulo)));
-  RC.all={t:Date.now(),d};return d;
+  const ventana=city==='todas'?86400000:172800000;                     // país: 24 h · ciudad: 48 h (hay menos notas)
+  const d=(j.noticias||[]).filter(n=>n.tipo!=='youtube'&&!/news\.google\.com/i.test(n.url||'')&&Date.now()-new Date(n.publicado_en)<ventana&&!JUNK_RE.test(nrm(n.titulo)));
+  RC[city]={t:Date.now(),d};return d;
 }
 function renderPortada(noticias){
   const hero=noticias.slice(0,14).find(n=>n.img_url)||noticias[0];
@@ -1000,9 +1004,10 @@ function renderPortada(noticias){
 }
 async function loadTrends(){
   const _t=[...document.querySelectorAll('[data-trbody]')];if(!_t.length)return;const box={set innerHTML(v){_t.forEach(x=>x.innerHTML=v);}};
-  const H=`<h4>${I('star')} Tendencias en Ecuador</h4>`;
+  const city=ciudad,esPais=city==='todas',nom=esPais?'Ecuador':((CITIES.find(c=>c[0]===city)||[])[2]||city);
+  const H=`<h4>${I('star')} Tendencias en ${esc(nom)}</h4>`;
   try{
-    const list=await getRecent();
+    const list=await getRecent(city);
     const groups=groupNews(list).map(g=>({g,src:new Set(g.map(n=>n.fuente_id||n.fuente_nombre)).size,t:+new Date(g[0].publicado_en)}));
     const top=groups.filter(x=>x.src>=2).sort((a,b)=>b.src-a.src||b.t-a.t).slice(0,5);
     const df={},disp={};
@@ -1016,8 +1021,12 @@ async function loadTrends(){
     if(topics.length){
       h+=`<h4 style="margin-top:14px">Temas del momento</h4><div class="sub">Ordenados por número de noticias</div><div class="chips">${topics.map(k=>`<button class="chip" onclick="searchTopic('${disp[k].replace(/'/g,'')}')">${disp[k].charAt(0).toUpperCase()+disp[k].slice(1)}<span class="tcount">${df[k]}</span></button>`).join('')}</div>`;
     }
-    if(!top.length&&!topics.length)h+=`<div class="sub">Aún no hay suficientes noticias para detectar tendencias.</div>`;
-    else h+=`<div class="sub" style="margin:12px 0 0">Se calcula según cuántos medios publican sobre cada tema. No mide lecturas.</div>`;
+    if(!esPais&&top.length<3){            // pocas notas repetidas en la ciudad: se completa con lo más reciente de ahí
+      const rec=groups.filter(x=>!top.includes(x)).sort((a,b)=>b.t-a.t).slice(0,5);
+      if(rec.length)h+=`<h4 style="margin-top:${top.length?14:0}px">Lo más reciente en ${esc(nom)}</h4>`+rec.map(x=>`<a class="tr" href="${x.g[0].url}" target="_blank" rel="noopener" data-src="${esc(x.g[0].fuente_nombre||'')}" data-cat="${x.g[0].categoria||'general'}"><span class="trt">${cl(x.g[0].titulo)}<span class="trm">${esc(x.g[0].fuente_nombre||'')} · ${timeAgo(x.g[0].publicado_en)}</span></span></a>`).join('');
+    }
+    if(!top.length&&!topics.length&&(esPais||!groups.length))h+=`<div class="sub">Aún no hay suficientes noticias${esPais?'':' de '+esc(nom)} para detectar tendencias.</div>`;
+    else h+=`<div class="sub" style="margin:12px 0 0">${esPais?'Últimas 24 horas en todo el país.':'Últimas 48 horas en '+esc(nom)+'.'} Se calcula según cuántos medios publican sobre cada tema. No mide lecturas.</div>`;
     box.innerHTML=h;
   }catch(e){box.innerHTML=H+`<div class="sub">No se pudieron cargar las tendencias.</div>`;}
 }
