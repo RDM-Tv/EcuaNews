@@ -168,6 +168,12 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 .emo{font-style:normal;line-height:1}.emo.big{font-size:36px}.ic{display:inline}
 #intModal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:200;padding:16px}
 #intModal.show{display:flex}
+#instModal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:400;padding:16px}
+#instModal.show{display:flex}
+.intbox h3 .i,.intbox h3 .emo{margin-right:6px}
+.inststeps{margin:0 0 12px 20px;font-size:13px;line-height:1.6;color:var(--fg)}
+.inststeps li{margin-bottom:8px}
+.instnote{background:var(--bg);border:1px solid var(--bd2);border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;color:var(--mute);margin-bottom:14px}
 .intbox{background:var(--mid);border:1px solid var(--bd2);border-radius:14px;max-width:420px;width:100%;padding:20px;max-height:90vh;overflow:auto}
 .intbox h3{font-family:'Sora',sans-serif;font-size:16px;margin-bottom:4px}
 .intbox p{color:var(--mute);font-size:12.5px;margin-bottom:14px;line-height:1.5}
@@ -484,7 +490,7 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-news" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></symbol><symbol id="i-bookmark" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></symbol><symbol id="i-dollar" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol><symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol><symbol id="i-health" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol><symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20M2 12h20"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-mega" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-news" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></symbol><symbol id="i-bookmark" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></symbol><symbol id="i-dollar" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol><symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol><symbol id="i-health" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol><symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20M2 12h20"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-mega" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol></svg>
 
 <header>
   <div class="hi">
@@ -552,6 +558,7 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
   <div class="dr-foot" id="drStatus"></div>
 </aside>
 <div id="intModal" onclick="if(event.target===this)closeInterests()"><div class="intbox"><h3>Elige tus intereses</h3><p>"Para ti" mostrará primero estos temas. Se guardan solo en tu dispositivo y puedes cambiarlos o borrarlos cuando quieras.</p><div class="intgrid" id="intGrid"></div><div class="introw"><button onclick="clearInterests()">Borrar</button><button onclick="closeInterests()">Cancelar</button><button class="pri" onclick="saveInterests()">Guardar</button></div></div></div>
+<div id="instModal" onclick="if(event.target===this)closeInstall()"><div class="intbox" id="instBox"></div></div>
 <div id="shareOv" onclick="if(event.target===this)closeShare()"><div class="sharebox" id="shareBox"></div></div>
 <div id="acctModal" onclick="if(event.target===this)closeAcct()"><div class="intbox" id="acctBox"></div></div>
 <div id="briefModal" onclick="if(event.target===this)closeBrief()"><div class="briefbox" id="briefBox"></div></div>
@@ -569,8 +576,8 @@ const EMOJI_OK=(()=>{try{
 const E=t=>EMOJI_OK?t:'';
 const API='https://ecual-backend.onrender.com/api';
 const PAGE_SIZE=30;
-const CAT_ICO={seguridad:'shield',politica:'landmark',economia:'dollar',transito:'car',salud:'health',deportes:'ball',tecnologia:'laptop',farandula:'star',general:'news'};
-const EMO={user:'👤',sun:'☀️',moon:'🌙',bell:'🔔',download:'⬇',share:'↗',refresh:'⟳',search:'🔍',find:'🔎',pin:'📍',tack:'📌',news:'📰',bookmark:'🔖',headphones:'🎧',stop:'⏹',shield:'🚔',landmark:'🏛️',dollar:'💰',car:'🚗',health:'🏥',ball:'⚽',laptop:'💻',star:'🌟',play:'▶',alert:'⚠️',mega:'📢',logo:'🦅'};
+const CAT_ICO={seguridad:'shield',politica:'landmark',economia:'dollar',transito:'car',salud:'health',deportes:'ball',tecnologia:'laptop',farandula:'star',internacional:'globe',educacion:'book',general:'news'};
+const EMO={user:'👤',sun:'☀️',moon:'🌙',bell:'🔔',download:'⬇',share:'↗',refresh:'⟳',search:'🔍',find:'🔎',pin:'📍',tack:'📌',news:'📰',bookmark:'🔖',headphones:'🎧',stop:'⏹',shield:'🚔',landmark:'🏛️',dollar:'💰',car:'🚗',health:'🏥',ball:'⚽',laptop:'💻',star:'🌟',play:'▶',alert:'⚠️',mega:'📢',globe:'🌍',book:'🎓',logo:'🦅'};
 const SVGALIAS={logo:'news',tack:'pin',find:'search'};
 function I(n,fill,cls){
   if(EMOJI_OK&&EMO[n])return `<span class="emo${cls==='big'?' big':''}">${EMO[n]}</span>`;
@@ -608,7 +615,7 @@ async function fetchNews(loader=true){
   try{
     const forYou=cat==='parati';
     const params=new URLSearchParams({limit:forYou?80:PAGE_SIZE,offset:forYou?0:pagina*PAGE_SIZE});
-    if(ciudad!=='todas')params.set('ciudad',ciudad);
+    if(ciudad!=='todas'&&cat!=='internacional')params.set('ciudad',ciudad);   // lo internacional no pertenece a ninguna ciudad
     if(cat!=='todas'&&!forYou)params.set('categoria',cat);
     if(q)params.set('q',q);
     const res=await fetch(`${API}/noticias?${params}`);
@@ -795,9 +802,49 @@ function installApp(){
   }else if(isIOS){
     alert('Para instalar en iPhone: toca el botón Compartir de Safari y elige "Añadir a pantalla de inicio".');
   }else{
-    alert('Abre el menú del navegador (⋮) y elige "Instalar app" o "Añadir a pantalla de inicio".');
+    openInstallGuide();   // sin instalación nativa (Via, Pluma, etc.): guía clara en vez de un aviso suelto
   }
 }
+/* ── Guía de instalación para navegadores sin instalación nativa ── */
+function browserInfo(){
+  const ua=navigator.userAgent||'';
+  const hit=[[/\bVia\/|\bVia Browser/i,'Via'],[/Pluma/i,'Pluma'],[/SamsungBrowser/i,'Samsung Internet'],[/Firefox|FxiOS/i,'Firefox'],[/OPR\/|Opera|OPT\//i,'Opera'],[/EdgA|EdgiOS|Edg\//i,'Edge'],[/UCBrowser/i,'UC Browser'],[/MiuiBrowser/i,'Navegador Xiaomi'],[/DuckDuckGo/i,'DuckDuckGo'],[/Brave/i,'Brave'],[/Vivaldi/i,'Vivaldi'],[/Kiwi/i,'Kiwi']];
+  let name='';for(const [re,n] of hit)if(re.test(ua)){name=n;break;}
+  const webview=/; wv\)|Version\/[\d.]+ Chrome/i.test(ua);
+  const chrome=!name&&/Chrome\//i.test(ua)&&!webview;
+  return {name:name||(chrome?'Chrome':''),chrome,android:/android/i.test(ua)};
+}
+function chromeIntentUrl(){
+  const u=location.href.split('#')[0],m=u.match(/^(https?):\/\/(.*)$/);if(!m)return u;
+  return 'intent://'+m[2]+'#Intent;scheme='+m[1]+';package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.android.chrome')+';end';
+}
+function openInChrome(){
+  showToast('Abriendo Chrome… Si no pasa nada, copia el enlace y pégalo en Chrome');
+  location.href=chromeIntentUrl();
+}
+async function copyAppLink(){
+  const u=location.href.split('#')[0];
+  try{await navigator.clipboard.writeText(u);}
+  catch(e){const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');}catch(_){}t.remove();}
+  showToast(E('✅ ')+'Enlace copiado. Pégalo en Chrome');
+}
+function openInstallGuide(){
+  const b=browserInfo(),box=document.getElementById('instBox');if(!box)return;
+  let steps,intro;
+  if(b.chrome){
+    intro='Chrome no ofreció la instalación automática en este momento. Puedes hacerlo desde su menú:';
+    steps=['Toca el menú <b>⋮</b> de Chrome (arriba a la derecha).','Elige <b>Instalar app</b> o <b>Añadir a pantalla de inicio</b>.','Si no aparece ninguna de las dos, es probable que EcuaNews ya esté instalada: búscala en tu pantalla de inicio.'];
+  }else{
+    intro=`${b.name?'<b>'+b.name+'</b> no':'Este navegador no'} permite instalar con un solo toque. Tienes dos opciones:`;
+    steps=['<b>Lo mejor (app completa, con alertas): abrir en Chrome.</b> Toca el botón de abajo, o copia el enlace y pégalo en Chrome. Ahí toca <b>Instalar</b> de nuevo.',`<b>Rápido, desde ${b.name||'este navegador'}:</b> abre su menú (<b>⋮</b> o <b>≡</b>) y busca <b>Añadir a pantalla de inicio</b> (a veces aparece como <i>Agregar a</i> → <i>Pantalla de inicio</i> o <i>Acceso directo</i>).`];
+  }
+  box.innerHTML=`<h3>${I('download')} Instalar EcuaNews</h3><p>${intro}</p><ol class="inststeps">${steps.map(x=>`<li>${x}</li>`).join('')}</ol>`
+    +(b.chrome?'':`<div class="instnote">Con el acceso directo del navegador la app se abre rápido, pero las alertas de última hora y el modo sin conexión funcionan mejor instalada desde Chrome.</div>`)
+    +`<div class="introw">${(!b.chrome&&b.android)?`<button onclick="copyAppLink()">Copiar enlace</button><button class="pri" onclick="openInChrome()">Abrir en Chrome</button>`:(!b.chrome?`<button onclick="copyAppLink()">Copiar enlace</button>`:'')}<button ${b.chrome?'class="pri"':''} onclick="closeInstall()">Entendido</button></div>`;
+  closeDrawer();
+  document.getElementById('instModal').classList.add('show');
+}
+function closeInstall(){document.getElementById('instModal').classList.remove('show');}
 if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 
 window.addEventListener('offline',()=>showToast(E('📴 ')+'Sin conexión: verás las últimas noticias guardadas'));
@@ -901,7 +948,7 @@ if(canTTS)speechSynthesis.onvoiceschanged=()=>{};
 
 /* ═════════ NOTICIAS PERSONALIZADAS ("Para ti") ═════════ */
 const INT_KEY='ecua_interes_v1';
-const INT_CATS=[['seguridad','Seguridad'],['politica','Política'],['economia','Economía'],['transito','Tránsito'],['salud','Salud'],['deportes','Deportes'],['tecnologia','Tecnología'],['farandula','Farándula']];
+const INT_CATS=[['seguridad','Seguridad'],['politica','Política'],['economia','Economía'],['transito','Tránsito'],['internacional','Internacional'],['salud','Salud'],['educacion','Educación'],['deportes','Deportes'],['tecnologia','Tecnología'],['farandula','Farándula']];
 function getInterests(){try{return JSON.parse(localStorage.getItem(INT_KEY)||'[]');}catch(e){return [];}}
 function setForYou(btn){
   if(!getInterests().length){openInterests(btn);return;}
@@ -949,7 +996,7 @@ async function getRecent(city){
   const r=await fetch(`${API}/noticias?${p}`);if(!r.ok)throw new Error('sin datos');
   const j=await r.json();
   const ventana=city==='todas'?86400000:172800000;                     // país: 24 h · ciudad: 48 h (hay menos notas)
-  const d=(j.noticias||[]).filter(n=>n.tipo!=='youtube'&&!/news\.google\.com/i.test(n.url||'')&&Date.now()-new Date(n.publicado_en)<ventana&&!JUNK_RE.test(nrm(n.titulo)));
+  const d=(j.noticias||[]).filter(n=>n.tipo!=='youtube'&&!/news\.google\.com/i.test(n.url||'')&&Date.now()-new Date(n.publicado_en)<ventana&&n.categoria!=='internacional'&&!JUNK_RE.test(nrm(n.titulo)));   // lo del exterior no cuenta como tendencia de Ecuador ni de una ciudad
   RC[city]={t:Date.now(),d};return d;
 }
 function renderPortada(noticias){
@@ -977,7 +1024,7 @@ function renderPortada(noticias){
   </section>
   <div class="brief" role="button" tabindex="0" onclick="openBrief()" onkeydown="if(event.key==='Enter')openBrief()">
     <span class="bico">${I('mega')}</span>
-    <div><div class="bt">Entérate en 60 segundos</div><div class="bs">Las 5 noticias clave de hoy, con fuentes y audio</div></div>
+    <div><div class="bt">Entérate en 60 segundos</div><div class="bs">Las 5 noticias clave de hoy${ciudad==='todas'?'':' en '+esc(cityName(ciudad))}, con fuentes y audio</div></div>
     <span class="bgo">Ver resumen →</span>
   </div>
   <div id="sponsorSlot"></div>
@@ -1088,35 +1135,43 @@ function briefSummary(g){
   }
   return '';
 }
-let BRIEF=[];
+let BRIEF=[],BRIEF_NOM='';
+function cityName(c){return c==='todas'?'Ecuador':((CITIES.find(x=>x[0]===c)||[])[2]||c);}
 async function openBrief(){
   const box=document.getElementById('briefBox');
-  box.innerHTML=`<h3>Entérate en 60 segundos</h3><div class="bdate">Cargando…</div>`;
+  const city=ciudad,esPais=city==='todas',nom=cityName(city),TT=`Entérate en 60 segundos${esPais?'':' · '+esc(nom)}`;
+  BRIEF_NOM=esPais?'':nom;
+  box.innerHTML=`<h3>${TT}</h3><div class="bdate">Cargando…</div>`;
   document.getElementById('briefModal').classList.add('show');
   try{
-    const items=pickBrief(await getRecent());
+    let items=pickBrief(await getRecent(city)),completado=false;
+    if(!esPais&&items.length<5){               // pocas notas locales: se completa con lo más importante del país (marcado como Nacional)
+      const yaT=items.map(x=>tks(x.g[0].titulo));
+      const nac=pickBrief(await getRecent('todas')).filter(x=>!yaT.some(t=>sim(t,tks(x.g[0].titulo))));
+      for(const x of nac){if(items.length>=5)break;x.nac=true;items.push(x);completado=true;}
+    }
     BRIEF=items.map(x=>({title:cl(x.g[0].titulo),sum:briefSummary(x.g)}));
     const fecha=new Date().toLocaleDateString('es-EC',{weekday:'long',day:'numeric',month:'long'});
     const lab=Object.fromEntries(INT_CATS);lab.general='General';
-    if(!items.length){box.innerHTML=`<h3>Entérate en 60 segundos</h3><div class="bdate">${fecha}</div><p style="color:var(--mute)">Aún no hay suficientes noticias de hoy.</p><div class="brow"><button onclick="closeBrief()">Cerrar</button></div>`;return;}
-    box.innerHTML=`<h3>Entérate en 60 segundos</h3><div class="bdate">${fecha}</div>`
+    if(!items.length){box.innerHTML=`<h3>${TT}</h3><div class="bdate">${fecha}</div><p style="color:var(--mute)">Aún no hay suficientes noticias de hoy${esPais?'':' en '+esc(nom)}.</p><div class="brow"><button onclick="closeBrief()">Cerrar</button></div>`;return;}
+    box.innerHTML=`<h3>${TT}</h3><div class="bdate">${fecha}${esPais?'':' · noticias de '+esc(nom)}</div>`
     +items.map((x,k)=>{
       const g=x.g,seen=new Set(),srcs=g.filter(n=>{const f=n.fuente_nombre;if(seen.has(f))return false;seen.add(f);return true;}).slice(0,5);
       return `<div class="bitem"><div class="bnum">${k+1}</div><div>
-        <div class="bmeta">${catIco(x.cat)} ${lab[x.cat]||'General'} · ${timeAgo(g[0].publicado_en)}</div>
+        <div class="bmeta">${catIco(x.cat)} ${lab[x.cat]||'General'}${x.nac?' · Nacional':''} · ${timeAgo(g[0].publicado_en)}</div>
         <div class="btit">${cl(g[0].titulo)}</div>
         ${BRIEF[k].sum?`<div class="bsum">${BRIEF[k].sum}</div>`:''}
         <div class="bsrc">Fuentes: ${srcs.map(n=>`<a href="${n.url}" target="_blank" rel="noopener" data-src="${esc(n.fuente_nombre||'')}" data-cat="${x.cat}">${n.fuente_nombre}</a>`).join('')}</div>
         <a class="bread" href="${g[0].url}" target="_blank" rel="noopener" data-src="${esc(g[0].fuente_nombre||'')}" data-cat="${x.cat}">Leer noticia completa →</a>
       </div></div>`;}).join('')
     +`<div class="brow">${canTTS?`<button class="pri" id="btnBriefAudio" onclick="speakBrief()">${I('headphones')} Escuchar resumen</button>`:''}<button onclick="closeBrief()">Cerrar</button></div>
-      <div class="bfoot">Selección automática: prioriza los hechos que más medios cubren, las emergencias y la variedad de temas (no los clics). Los textos son extractos de cada medio; toca "Leer noticia completa" para ver la nota original.</div>`;
-  }catch(e){box.innerHTML=`<h3>Entérate en 60 segundos</h3><p style="color:var(--mute)">No se pudo cargar el resumen. Intenta de nuevo.</p><div class="brow"><button onclick="closeBrief()">Cerrar</button></div>`;}
+      <div class="bfoot">${completado?'Hay pocas notas nuevas de '+esc(nom)+', así que se completó con lo más importante del país (marcado como Nacional). ':''}Selección automática: prioriza los hechos que más medios cubren, las emergencias y la variedad de temas (no los clics). Los textos son extractos de cada medio; toca "Leer noticia completa" para ver la nota original.</div>`;
+  }catch(e){box.innerHTML=`<h3>${TT}</h3><p style="color:var(--mute)">No se pudo cargar el resumen. Intenta de nuevo.</p><div class="brow"><button onclick="closeBrief()">Cerrar</button></div>`;}
 }
 function closeBrief(){stopSpeak();document.getElementById('briefModal').classList.remove('show');}
 function speakBrief(){
   if(speaking){stopSpeak();return;}
-  speakList(['Entérate en 60 segundos.',...BRIEF.map((b,k)=>`Noticia ${k+1}. ${b.title}. ${b.sum}`)],'btnBriefAudio');
+  speakList([`Entérate en 60 segundos${BRIEF_NOM?' en '+BRIEF_NOM:''}.`,...BRIEF.map((b,k)=>`Noticia ${k+1}. ${b.title}. ${b.sum}`)],'btnBriefAudio');
 }
 
 /* ═════════ TEMA CLARO / OSCURO ═════════ */
@@ -1419,7 +1474,7 @@ window.addEventListener('load',initAuth);
 
 /* ═════════ NAVEGACIÓN COMPACTA · MENÚ MÓVIL · BÚSQUEDA ═════════ */
 const CITIES=[['todas','🇪🇨','Todo el país'],['quito','🏔️','Quito'],['guayaquil','🌊','Guayaquil'],['manta','⚓','Manta'],['portoviejo','🏙️','Portoviejo'],['cuenca','🏛️','Cuenca'],['santo domingo','🌿','Sto. Domingo'],['ambato','🌄','Ambato'],['loja','🎵','Loja'],['esmeraldas','🌴','Esmeraldas'],['machala','🍌','Machala'],['ibarra','🏘️','Ibarra']];
-const CATS=[['todas',null,'Todas'],['parati','star','Para ti'],['seguridad','shield','Seguridad'],['politica','landmark','Política'],['economia','dollar','Economía'],['transito','car','Tránsito'],['salud','health','Salud'],['deportes','ball','Deportes'],['tecnologia','laptop','Tecnología'],['farandula','star','Farándula']];
+const CATS=[['todas',null,'Todas'],['parati','star','Para ti'],['seguridad','shield','Seguridad'],['politica','landmark','Política'],['economia','dollar','Economía'],['internacional','globe','Internacional'],['transito','car','Tránsito'],['salud','health','Salud'],['educacion','book','Educación'],['deportes','ball','Deportes'],['tecnologia','laptop','Tecnología'],['farandula','star','Farándula']];
 function buildNav(){
   const sn=document.getElementById('snav');
   sn.innerHTML=`<label class="cityw" id="cityWrap">${I('pin')}<select class="citysel" id="citySel" aria-label="Ciudad" onchange="setCity(this.value)">${CITIES.map(c=>`<option value="${c[0]}">${E(c[1]+' ')}${c[2]}</option>`).join('')}</select></label>
