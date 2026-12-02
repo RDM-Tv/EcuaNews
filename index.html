@@ -7,6 +7,9 @@
 <meta name="description" content="Todas las noticias de Ecuador en un solo lugar: Quito, Guayaquil, Manta, Portoviejo y más.">
 <meta name="theme-color" content="#0B1120">
 <meta property="og:type" content="website"><meta property="og:site_name" content="EcuaNews"><meta property="og:locale" content="es_EC">
+<link rel="canonical" href="https://rdm-tv.github.io/EcuaNews/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"EcuaNews","url":"https://rdm-tv.github.io/EcuaNews/","inLanguage":"es-EC","description":"Todas las noticias de Ecuador en un solo lugar: ciudades, categorías y alertas de última hora."}</script>
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta property="og:title" content="EcuaNews — Noticias de Ecuador"><meta property="og:description" content="Todas las noticias de Ecuador en un solo lugar: ciudades, categorías, alertas de última hora y el resumen del día en 60 segundos.">
 <meta property="og:image" content="https://rdm-tv.github.io/EcuaNews/og-ecuanews.png"><meta property="og:url" content="https://rdm-tv.github.io/EcuaNews/">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="EcuaNews — Noticias de Ecuador"><meta name="twitter:image" content="https://rdm-tv.github.io/EcuaNews/og-ecuanews.png">
@@ -170,6 +173,47 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 #intModal.show{display:flex}
 #instModal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:400;padding:16px}
 #instModal.show{display:flex}
+#readModal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:flex-end;justify-content:center;z-index:350}
+#readModal.show{display:flex}
+.rdbox{background:var(--mid);color:var(--fg);width:100%;max-width:720px;max-height:94vh;overflow:auto;border-radius:18px 18px 0 0;border:1px solid var(--bd2);overscroll-behavior:contain}
+@media(min-width:760px){#readModal{align-items:center;padding:16px}.rdbox{border-radius:18px}}
+.rd-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--mid);border-bottom:1px solid var(--bd)}
+.rd-x,.rd-tools button{background:var(--soft);border:1px solid var(--bd2);color:var(--fg);border-radius:8px;min-width:36px;height:34px;padding:0 10px;font-family:'Sora',sans-serif;font-size:13px;font-weight:700;cursor:pointer}
+.rd-tools{display:flex;gap:6px}
+.rd-img{display:block;width:100%;max-height:300px;object-fit:cover}
+.rd-body{--rfs:17px;--rlh:1.6;padding:16px 18px 22px;max-width:62ch;margin:0 auto}
+.rdbox.rd-wide .rd-body{max-width:none}
+.rd-meta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px;color:var(--mute);margin-bottom:8px}
+.rd-h{font-family:'Sora',sans-serif;font-size:calc(var(--rfs) + 5px);line-height:1.25;margin-bottom:6px}
+.rd-date{font-size:12px;color:var(--mute);margin-bottom:14px;text-transform:capitalize}
+.rd-p{font-size:var(--rfs);line-height:var(--rlh);color:var(--sum);margin-bottom:12px}
+.rd-note{font-size:12px;line-height:1.5;color:var(--mute);background:var(--soft);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;margin:10px 0}
+.rd-go{display:block;text-align:center;background:var(--am);color:var(--onam);font-family:'Sora',sans-serif;font-weight:700;font-size:14px;padding:13px;border-radius:12px;margin:14px 0;text-decoration:none}
+.rd-acts{display:flex;flex-wrap:wrap;gap:8px}
+.rd-acts button,.rd-rep button,.rd-rep select{background:var(--soft);border:1px solid var(--bd2);color:var(--fg);border-radius:10px;padding:9px 12px;font-family:'Sora',sans-serif;font-size:12.5px;font-weight:600;cursor:pointer}
+.rd-rep{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.rd-rep .pri{background:var(--am);color:var(--onam);border-color:transparent}
+.rd-sec{margin-top:22px;border-top:1px solid var(--bd);padding-top:14px}
+.rd-sec h4{font-family:'Sora',sans-serif;font-size:13px;margin-bottom:10px}
+.rd-tl{list-style:none;border-left:2px solid var(--bd2);margin-left:6px}
+.rd-tl li{padding:0 0 12px 14px;position:relative;font-size:13px;line-height:1.45}
+.rd-tl li::before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--bd2)}
+.rd-tl li.cur::before{background:var(--am)}
+.rd-tl a{color:var(--fg);text-decoration:none}
+.rd-th{display:block;font-size:11px;color:var(--mute)}
+.rdbox.rd-contrast{background:#000;color:#fff}
+.rdbox.rd-contrast .rd-top{background:#000}
+.rdbox.rd-contrast .rd-p,.rdbox.rd-contrast .rd-tl a,.rdbox.rd-contrast .rd-h{color:#fff}
+.rdbox.rd-contrast .rd-date,.rdbox.rd-contrast .rd-meta,.rdbox.rd-contrast .rd-note,.rdbox.rd-contrast .rd-th{color:#ddd}
+#histModal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:360;padding:16px}
+#histModal.show{display:flex}
+.hlist{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;max-height:50vh;overflow:auto}
+.hrow{display:block;text-align:left;background:var(--soft);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;color:var(--fg);cursor:pointer;width:100%}
+.hsrc{display:block;font-size:11px;color:var(--mute)}.htit{display:block;font-size:13px;font-weight:600;line-height:1.35;margin-top:2px}
+.searchpop{flex-wrap:wrap}
+.srchflt{flex-basis:100%;display:flex;gap:8px;padding:2px 4px 6px 0}
+.srchflt select{flex:1;min-width:0;background:var(--soft);border:1px solid var(--bd2);color:var(--fg);border-radius:8px;padding:7px 8px;font-size:12px}
+
 .intbox h3 .i,.intbox h3 .emo{margin-right:6px}
 .inststeps{margin:0 0 12px 20px;font-size:13px;line-height:1.6;color:var(--fg)}
 .inststeps li{margin-bottom:8px}
@@ -504,6 +548,7 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
     <div class="hright" id="hActs">
       <div class="ldot"></div>
       <button class="btnico" id="btnSearch" onclick="toggleSearch()" title="Buscar" aria-label="Buscar"><span class="ic" data-i="search"></span></button>
+      <button class="btnico" id="btnHist" onclick="openHistory()" title="Historial de lectura"><span class="ic" data-i="news"></span><span class="lbl"> Historial</span></button>
       <button class="btnico" id="btnFav" onclick="toggleSaved()" title="Noticias guardadas"><span class="ic" data-i="bookmark"></span><span class="lbl"> Guardadas</span></button>
       <button class="btnico" id="btnBell" onclick="toggleAlertas()" title="Alertas de última hora"><span class="ic" data-i="bell"></span><span class="lbl"> Alertas</span></button>
       <button class="btnico" id="btnInstall" onclick="installApp()" style="display:none" title="Instalar app"><span class="ic" data-i="download"></span><span class="lbl"> Instalar</span></button>
@@ -518,6 +563,7 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
     <span class="ic" data-i="search"></span>
     <input class="srchinp" id="q" type="search" placeholder="Buscar noticias, medios o temas…" oninput="debounceSearch()" onkeydown="if(event.key==='Escape')toggleSearch(false)" autocomplete="off">
     <button class="spx" onclick="clearSearch()" aria-label="Limpiar búsqueda"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="srchflt"><select id="qDesde" onchange="applyFilters()" aria-label="Fecha"><option value="">Cualquier fecha</option><option value="24">Últimas 24 horas</option><option value="72">Últimos 3 días</option><option value="168">Última semana</option></select><select id="qFuente" onchange="applyFilters()" aria-label="Medio"><option value="">Todos los medios</option></select></div>
   </div>
 </header>
 <div class="subbar" id="subbar"><div class="sbi">
@@ -558,6 +604,8 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
   <div class="dr-foot" id="drStatus"></div>
 </aside>
 <div id="intModal" onclick="if(event.target===this)closeInterests()"><div class="intbox"><h3>Elige tus intereses</h3><p>"Para ti" mostrará primero estos temas. Se guardan solo en tu dispositivo y puedes cambiarlos o borrarlos cuando quieras.</p><div class="intgrid" id="intGrid"></div><div class="introw"><button onclick="clearInterests()">Borrar</button><button onclick="closeInterests()">Cancelar</button><button class="pri" onclick="saveInterests()">Guardar</button></div></div></div>
+<div id="readModal" onclick="if(event.target===this)closeReader()"><div class="rdbox" id="readBox" role="dialog" aria-modal="true"></div></div>
+<div id="histModal" class="mdl" onclick="if(event.target===this)closeHistory()"><div class="intbox" id="histBox"></div></div>
 <div id="instModal" onclick="if(event.target===this)closeInstall()"><div class="intbox" id="instBox"></div></div>
 <div id="shareOv" onclick="if(event.target===this)closeShare()"><div class="sharebox" id="shareBox"></div></div>
 <div id="acctModal" onclick="if(event.target===this)closeAcct()"><div class="intbox" id="acctBox"></div></div>
@@ -618,10 +666,13 @@ async function fetchNews(loader=true){
     if(ciudad!=='todas'&&cat!=='internacional')params.set('ciudad',ciudad);   // lo internacional no pertenece a ninguna ciudad
     if(cat!=='todas'&&!forYou)params.set('categoria',cat);
     if(q)params.set('q',q);
+    const fd=document.getElementById('qDesde'),ff=document.getElementById('qFuente');
+    if(fd&&fd.value)params.set('desde',fd.value);if(ff&&ff.value)params.set('fuente',ff.value);
     const res=await fetch(`${API}/noticias?${params}`);
     if(!res.ok)throw new Error(`Error ${res.status}`);
     const data=await res.json();
     let lista=data.noticias||[];
+    indexNews(lista);
     if(forYou){
       const it=getInterests();
       lista=lista.filter(n=>it.includes(n.categoria));
@@ -648,7 +699,7 @@ function renderNews(noticias){
   }
   if(VIEW==='feed'&&cat==='todas'&&pagina===0&&!document.getElementById('q').value.trim()&&noticias.length>=5){renderPortada(noticias);return;}
   const[top,...rest]=noticias;CUR=noticias;
-  const th=top.img_url?`<img src="${top.img_url}" alt="" loading="lazy" onerror="imgFail(this,'${top.categoria}')">`:catIco(top.categoria);
+  const th=top.img_url?`<img src="${safeUrl(top.img_url)}" alt="" loading="lazy" onerror="imgFail(this,'${top.categoria}')">`:catIco(top.categoria);
 
   let html=`
     <div class="statrow">
@@ -656,7 +707,7 @@ function renderNews(noticias){
       <span class="stattxt">${new Date().toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit'})}</span>
     </div>
     <div class="seclbl">${I(cat==='farandula'?'star':'tack')} Más reciente</div>
-    <a class="fcard${getFanClass(top)}" href="${top.url}" target="_blank" rel="noopener">
+    <a class="fcard${getFanClass(top)}" href="${safeUrl(top.url)}" target="_blank" rel="noopener" data-src="${esc(top.fuente_nombre||'')}" data-cat="${top.categoria||'general'}">
       <div class="fthumb">${th}</div>
       <div class="fbody">
         <div class="fmeta">
@@ -664,8 +715,8 @@ function renderNews(noticias){
           <span class="clbl">${I('pin')} ${top.ciudad_label||'Nacional'}</span>
           <span class="tago">${timeAgo(top.publicado_en)}</span>
         </div>
-        <div class="ftitle">${cl(top.titulo)}</div>
-        ${top.resumen?`<div class="fsum">${top.resumen.slice(0,220)}…</div>`:''}
+        <div class="ftitle">${ct(top.titulo)}</div>
+        ${top.resumen?`<div class="fsum">${esc(top.resumen.slice(0,220))}…</div>`:''}
         ${acts(0,top)}
       </div>
     </a>`;
@@ -673,12 +724,12 @@ function renderNews(noticias){
   if(rest.length){
     html+=`<div class="seclbl" style="margin-top:18px">${I('news')} Noticias</div><div class="ngrid">`;
     rest.forEach((n,i)=>{
-      const t2=n.img_url?`<img src="${n.img_url}" alt="" loading="lazy" onerror="imgFail(this,'${n.categoria}')">`:catIco(n.categoria);
-      html+=`<a class="ncard${getFanClass(n)}" href="${n.url}" target="_blank" rel="noopener" data-src="${esc(n.fuente_nombre||'')}" data-cat="${n.categoria||'general'}">
+      const t2=n.img_url?`<img src="${safeUrl(n.img_url)}" alt="" loading="lazy" onerror="imgFail(this,'${n.categoria}')">`:catIco(n.categoria);
+      html+=`<a class="ncard${getFanClass(n)}" href="${safeUrl(n.url)}" target="_blank" rel="noopener" data-src="${esc(n.fuente_nombre||'')}" data-cat="${n.categoria||'general'}">
         <div class="nthumb">${t2}</div>
         <div class="nbody">
-          <div class="nmeta"><span class="${getBadge(n)}">${getPrefix(n)}${n.fuente_nombre||''}</span><span class="clbl">${I('pin')} ${n.ciudad_label||'Nacional'}</span></div>
-          <div class="ntitle">${cl(n.titulo)}</div>
+          <div class="nmeta"><span class="${getBadge(n)}">${getPrefix(n)}${esc(n.fuente_nombre||'')}</span><span class="clbl">${I('pin')} ${esc(n.ciudad_label||'Nacional')}</span></div>
+          <div class="ntitle">${ct(n.titulo)}</div>
           <div class="nsrc">${timeAgo(n.publicado_en)}${acts(i+1,n)}</div>
         </div>
       </a>`;
@@ -736,6 +787,8 @@ const SPONSORS=Object.assign({},window.ADS_SPONSORS!==undefined?window.ADS_SPONS
   // guayaquil:{nombre:'',texto:'',url:'',img:''},
 });
 const CITY_NAMES={todas:'todo Ecuador',quito:'Quito',guayaquil:'Guayaquil',manta:'Manta',portoviejo:'Portoviejo','santo domingo':'Santo Domingo',cuenca:'Cuenca',ambato:'Ambato',loja:'Loja',esmeraldas:'Esmeraldas',machala:'Machala',ibarra:'Ibarra'};
+function safeUrl(u){try{const p=new URL(String(u||''),location.href);return (p.protocol==='http:'||p.protocol==='https:')?esc(p.href):'';}catch(e){return '';}}
+function ct(t){return esc(cl(t));}   // título limpio Y escapado, para usar dentro de HTML
 function esc(t){return String(t||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function renderSponsor(){
   const el=document.getElementById('sponsorSlot');if(!el)return;
@@ -874,8 +927,10 @@ async function toggleAlertas(){
     if(!k.activo){showToast('Las alertas aún no están habilitadas en el servidor');return;}
     let ciudades=[];
     if(ciudad!=='todas'&&confirm('¿Recibir solo alertas de esta ciudad?\n\nAceptar = solo esta ciudad (y las nacionales)\nCancelar = todo Ecuador'))ciudades=[ciudad];
+    let categorias=[];const misTemas=getInterests();
+    if(misTemas.length&&confirm('¿Recibir solo alertas de tus temas de interés?\n\nAceptar = solo mis temas (Para ti)\nCancelar = todos los temas'))categorias=misTemas;
     const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(k.publicKey)});
-    const r=await fetch(`${API}/push/subscribe`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub.toJSON(),ciudades})});
+    const r=await fetch(`${API}/push/subscribe`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subscription:sub.toJSON(),ciudades,categorias})});
     if(!(await r.json()).ok)throw new Error('No se pudo guardar');
     fetch(`${API}/push/test`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({endpoint:sub.endpoint})}).catch(()=>{});
     showToast(E('🔔 ')+'Alertas activadas');refreshBell();
@@ -905,7 +960,7 @@ function toggleFav(ev,i){
   if(VIEW==='saved')renderSaved();else{const b=ev.currentTarget,f=isFav(n.id);b.classList.toggle('on',f);b.innerHTML=I('bookmark',f)+'<span class="lb"> '+(f?'Guardada':'Guardar')+'</span>';}
 }
 function renderSaved(){
-  const favs=getFavs();stopSpeak();
+  const favs=getFavs();indexNews(favs);stopSpeak();
   document.getElementById('pag').innerHTML='';
   if(!favs.length){CUR=[];setContainer(`<div class="empty"><div style="margin-bottom:12px">${I('bookmark',false,'big')}</div><p style="color:var(--mute)">Aún no guardaste noticias.<br>Toca "Guardar" en cualquier noticia y la verás aquí, incluso sin internet.</p></div>`);return;}
   renderNews(favs);
@@ -919,7 +974,7 @@ function leaveSaved(){if(VIEW==='saved'){VIEW='feed';document.getElementById('bt
 /* audio (voz del navegador, gratis) */
 let speaking=false;
 function vozES(){const v=speechSynthesis.getVoices();return v.find(x=>/^es[-_](EC|MX|US|419)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null;}
-const SPK_IDLE={btnHeads:()=>I('headphones')+' Escuchar titulares',btnBriefAudio:()=>I('headphones')+' Escuchar resumen'};
+const SPK_IDLE={rdAudio:()=>I('headphones')+' Escuchar',btnHeads:()=>I('headphones')+' Escuchar titulares',btnBriefAudio:()=>I('headphones')+' Escuchar resumen'};
 function stopSpeak(){if(!canTTS)return;speaking=false;try{speechSynthesis.cancel();}catch(e){}
   Object.keys(SPK_IDLE).forEach(id=>{const b=document.getElementById(id);if(b)b.innerHTML=SPK_IDLE[id]();});}
 function speakList(texts,btnId='btnHeads'){
@@ -997,7 +1052,7 @@ async function getRecent(city){
   const j=await r.json();
   const ventana=city==='todas'?86400000:172800000;                     // país: 24 h · ciudad: 48 h (hay menos notas)
   const d=(j.noticias||[]).filter(n=>n.tipo!=='youtube'&&!/news\.google\.com/i.test(n.url||'')&&Date.now()-new Date(n.publicado_en)<ventana&&n.categoria!=='internacional'&&!JUNK_RE.test(nrm(n.titulo)));   // lo del exterior no cuenta como tendencia de Ecuador ni de una ciudad
-  RC[city]={t:Date.now(),d};return d;
+  indexNews(d);RC[city]={t:Date.now(),d};return d;
 }
 function renderPortada(noticias){
   const hero=noticias.slice(0,14).find(n=>n.img_url)||noticias[0];
@@ -1008,19 +1063,19 @@ function renderPortada(noticias){
   const rest=pool.filter(n=>!secs.includes(n));
   const ord=[hero,...secs,...rest];CUR=ord;
   const boxH=adBox();   // el mismo anuncio cuadrado para escritorio (panel) y móvil (lista)
-  const img=n=>n.img_url?`<img src="${n.img_url}" alt="" loading="lazy" onerror="imgFail(this,'${n.categoria}')">`:catIco(n.categoria);
-  const heroImg=hero.img_url?`<img src="${hero.img_url}" alt="" onerror="imgFail(this,'${hero.categoria}')">`:catIco(hero.categoria);
+  const img=n=>n.img_url?`<img src="${safeUrl(n.img_url)}" alt="" loading="lazy" onerror="imgFail(this,'${n.categoria}')">`:catIco(n.categoria);
+  const heroImg=hero.img_url?`<img src="${safeUrl(hero.img_url)}" alt="" onerror="imgFail(this,'${hero.categoria}')">`:catIco(hero.categoria);
   let html=`<section class="top">
-    <a class="hero${getFanClass(hero)}" href="${hero.url}" target="_blank" rel="noopener" data-src="${esc(hero.fuente_nombre||'')}" data-cat="${hero.categoria||'general'}">
+    <a class="hero${getFanClass(hero)}" href="${safeUrl(hero.url)}" target="_blank" rel="noopener" data-src="${esc(hero.fuente_nombre||'')}" data-cat="${hero.categoria||'general'}">
       <div class="hmedia">${heroImg}</div><div class="hshade"></div>
       <div class="hbody">
         <div class="hmeta"><span class="${getBadge(hero)}">${getPrefix(hero)}${esc(hero.fuente_nombre||'')}</span><span>${I('pin')} ${esc(hero.ciudad_label||'Nacional')}</span><span>${timeAgo(hero.publicado_en)}</span></div>
-        <h1 class="htitle">${cl(hero.titulo)}</h1>
-        ${hero.resumen?`<p class="hsum">${hero.resumen.slice(0,200)}…</p>`:''}
+        <h1 class="htitle">${ct(hero.titulo)}</h1>
+        ${hero.resumen?`<p class="hsum">${esc(hero.resumen.slice(0,200))}…</p>`:''}
         <div class="hacts">${acts(0,hero)}</div>
       </div>
     </a>
-    <div class="side3">${secs.map((n,k)=>`<a class="sc${getFanClass(n)}" href="${n.url}" target="_blank" rel="noopener" data-src="${esc(n.fuente_nombre||'')}" data-cat="${n.categoria||'general'}"><div class="scimg">${img(n)}</div><div class="scb"><div class="scm"><span class="${getBadge(n)}">${getPrefix(n)}${esc(n.fuente_nombre||'')}</span><span class="tago">${timeAgo(n.publicado_en)}</span></div><div class="sct">${cl(n.titulo)}</div><div class="sact">${acts(k+1,n)}</div></div></a>`).join('')}</div>
+    <div class="side3">${secs.map((n,k)=>`<a class="sc${getFanClass(n)}" href="${safeUrl(n.url)}" target="_blank" rel="noopener" data-src="${esc(n.fuente_nombre||'')}" data-cat="${n.categoria||'general'}"><div class="scimg">${img(n)}</div><div class="scb"><div class="scm"><span class="${getBadge(n)}">${getPrefix(n)}${esc(n.fuente_nombre||'')}</span><span class="tago">${timeAgo(n.publicado_en)}</span></div><div class="sct">${ct(n.titulo)}</div><div class="sact">${acts(k+1,n)}</div></div></a>`).join('')}</div>
   </section>
   <div class="brief" role="button" tabindex="0" onclick="openBrief()" onkeydown="if(event.key==='Enter')openBrief()">
     <span class="bico">${I('mega')}</span>
@@ -1033,11 +1088,11 @@ function renderPortada(noticias){
   if(rest.length){
     html+=`<div class="ngrid">`;
     rest.forEach((n,i)=>{
-      html+=`<a class="ncard${getFanClass(n)}" href="${n.url}" target="_blank" rel="noopener" data-src="${esc(n.fuente_nombre||'')}" data-cat="${n.categoria||'general'}">
+      html+=`<a class="ncard${getFanClass(n)}" href="${safeUrl(n.url)}" target="_blank" rel="noopener" data-src="${esc(n.fuente_nombre||'')}" data-cat="${n.categoria||'general'}">
         <div class="nthumb">${img(n)}</div>
         <div class="nbody">
           <div class="nmeta"><span class="${getBadge(n)}">${getPrefix(n)}${esc(n.fuente_nombre||'')}</span><span class="clbl">${I('pin')} ${esc(n.ciudad_label||'Nacional')}</span></div>
-          <div class="ntitle">${cl(n.titulo)}</div>
+          <div class="ntitle">${ct(n.titulo)}</div>
           <div class="nsrc">${timeAgo(n.publicado_en)}${acts(i+4,n)}</div>
         </div></a>`;
       if(i===5)html+=adBoxMobile(boxH);                  // cuadro grande: en móvil va dentro de la lista
@@ -1063,14 +1118,14 @@ async function loadTrends(){
     const topics=Object.keys(df).filter(k=>df[k]>=2).sort((a,b)=>df[b]-df[a]||a.localeCompare(b)).slice(0,8);
     let h=H;
     if(top.length){
-      h+=`<div class="sub">Hechos que más medios cubren, de mayor a menor</div>`+top.map((x,i)=>`<a class="tr" href="${x.g[0].url}" target="_blank" rel="noopener" data-src="${esc(x.g[0].fuente_nombre||'')}" data-cat="${x.g[0].categoria||'general'}"><span class="trn">${i+1}</span><span class="trt">${cl(x.g[0].titulo)}<span class="trm">${x.src} medios</span></span></a>`).join('');
+      h+=`<div class="sub">Hechos que más medios cubren, de mayor a menor</div>`+top.map((x,i)=>`<a class="tr" href="${safeUrl(x.g[0].url)}" target="_blank" rel="noopener" data-src="${esc(x.g[0].fuente_nombre||'')}" data-cat="${x.g[0].categoria||'general'}"><span class="trn">${i+1}</span><span class="trt">${ct(x.g[0].titulo)}<span class="trm">${x.src} medios</span></span></a>`).join('');
     }
     if(topics.length){
       h+=`<h4 style="margin-top:14px">Temas del momento</h4><div class="sub">Ordenados por número de noticias</div><div class="chips">${topics.map(k=>`<button class="chip" onclick="searchTopic('${disp[k].replace(/'/g,'')}')">${disp[k].charAt(0).toUpperCase()+disp[k].slice(1)}<span class="tcount">${df[k]}</span></button>`).join('')}</div>`;
     }
     if(!esPais&&top.length<3){            // pocas notas repetidas en la ciudad: se completa con lo más reciente de ahí
       const rec=groups.filter(x=>!top.includes(x)).sort((a,b)=>b.t-a.t).slice(0,5);
-      if(rec.length)h+=`<h4 style="margin-top:${top.length?14:0}px">Lo más reciente en ${esc(nom)}</h4>`+rec.map(x=>`<a class="tr" href="${x.g[0].url}" target="_blank" rel="noopener" data-src="${esc(x.g[0].fuente_nombre||'')}" data-cat="${x.g[0].categoria||'general'}"><span class="trt">${cl(x.g[0].titulo)}<span class="trm">${esc(x.g[0].fuente_nombre||'')} · ${timeAgo(x.g[0].publicado_en)}</span></span></a>`).join('');
+      if(rec.length)h+=`<h4 style="margin-top:${top.length?14:0}px">Lo más reciente en ${esc(nom)}</h4>`+rec.map(x=>`<a class="tr" href="${safeUrl(x.g[0].url)}" target="_blank" rel="noopener" data-src="${esc(x.g[0].fuente_nombre||'')}" data-cat="${x.g[0].categoria||'general'}"><span class="trt">${ct(x.g[0].titulo)}<span class="trm">${esc(x.g[0].fuente_nombre||'')} · ${timeAgo(x.g[0].publicado_en)}</span></span></a>`).join('');
     }
     if(!top.length&&!topics.length&&(esPais||!groups.length))h+=`<div class="sub">Aún no hay suficientes noticias${esPais?'':' de '+esc(nom)} para detectar tendencias.</div>`;
     else h+=`<div class="sub" style="margin:12px 0 0">${esPais?'Últimas 24 horas en todo el país.':'Últimas 48 horas en '+esc(nom)+'.'} Se calcula según cuántos medios publican sobre cada tema. No mide lecturas.</div>`;
@@ -1159,10 +1214,10 @@ async function openBrief(){
       const g=x.g,seen=new Set(),srcs=g.filter(n=>{const f=n.fuente_nombre;if(seen.has(f))return false;seen.add(f);return true;}).slice(0,5);
       return `<div class="bitem"><div class="bnum">${k+1}</div><div>
         <div class="bmeta">${catIco(x.cat)} ${lab[x.cat]||'General'}${x.nac?' · Nacional':''} · ${timeAgo(g[0].publicado_en)}</div>
-        <div class="btit">${cl(g[0].titulo)}</div>
+        <div class="btit">${ct(g[0].titulo)}</div>
         ${BRIEF[k].sum?`<div class="bsum">${BRIEF[k].sum}</div>`:''}
-        <div class="bsrc">Fuentes: ${srcs.map(n=>`<a href="${n.url}" target="_blank" rel="noopener" data-src="${esc(n.fuente_nombre||'')}" data-cat="${x.cat}">${n.fuente_nombre}</a>`).join('')}</div>
-        <a class="bread" href="${g[0].url}" target="_blank" rel="noopener" data-src="${esc(g[0].fuente_nombre||'')}" data-cat="${x.cat}">Leer noticia completa →</a>
+        <div class="bsrc">Fuentes: ${srcs.map(n=>`<a href="${safeUrl(n.url)}" target="_blank" rel="noopener" data-src="${esc(n.fuente_nombre||'')}" data-cat="${x.cat}">${esc(n.fuente_nombre)}</a>`).join('')}</div>
+        <a class="bread" href="${safeUrl(g[0].url)}" target="_blank" rel="noopener" data-src="${esc(g[0].fuente_nombre||'')}" data-cat="${x.cat}">Leer noticia completa →</a>
       </div></div>`;}).join('')
     +`<div class="brow">${canTTS?`<button class="pri" id="btnBriefAudio" onclick="speakBrief()">${I('headphones')} Escuchar resumen</button>`:''}<button onclick="closeBrief()">Cerrar</button></div>
       <div class="bfoot">${completado?'Hay pocas notas nuevas de '+esc(nom)+', así que se completó con lo más importante del país (marcado como Nacional). ':''}Selección automática: prioriza los hechos que más medios cubren, las emergencias y la variedad de temas (no los clics). Los textos son extractos de cada medio; toca "Leer noticia completa" para ver la nota original.</div>`;
@@ -1350,7 +1405,13 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)flushTrack(
 document.addEventListener('click',e=>{
   const a=e.target.closest&&e.target.closest('a');if(!a||e.target.closest('button'))return;
   if(a.dataset.ad){track('clic_anuncio',{anuncio:a.dataset.ad,formato:a.dataset.fmt});flushTrack();}
-  else if(a.dataset.src!==undefined){track('clic_noticia',{fuente:a.dataset.src,cat:a.dataset.cat,ciudad});}
+  else if(a.dataset.src!==undefined){
+    track('clic_noticia',{fuente:a.dataset.src,cat:a.dataset.cat,ciudad});
+    if(!(e.ctrlKey||e.metaKey||e.shiftKey||e.button)&&!a.closest('#readModal,#briefModal,#histModal')){
+      const n=NEWSIDX.get(normUrl(a.href));
+      if(n&&n.tipo!=='youtube'){e.preventDefault();e.stopPropagation();openReader(n);}    // lector interno (la nota completa sigue en el medio)
+    }
+  }
 },true);
 const adSeen=new Map();let adIO=null;
 function observeAds(){
@@ -1379,7 +1440,7 @@ async function initAuth(){
     ACCT_STATE='ok';
     const {data}=await sb.auth.getSession();
     setUser(data.session?data.session.user:null);
-    sb.auth.onAuthStateChange((ev,sess)=>{setTimeout(()=>setUser(sess?sess.user:null),0);});
+    sb.auth.onAuthStateChange((ev,sess)=>{setTimeout(()=>{setUser(sess?sess.user:null);if(ev==='PASSWORD_RECOVERY'){acctMode='rec';openAcct();}},0);});
   }catch(e){ACCT_STATE='error: '+(e&&e.message);console.warn('Cuentas no disponibles:',e&&e.message);}
 }
 function setUser(u){
@@ -1397,10 +1458,18 @@ function renderAcct(msg,cls){
     box.innerHTML=`<h3>Mi cuenta</h3><p>Tus noticias guardadas, intereses y ciudad se sincronizan en todos tus dispositivos.</p><div class="acct-mail">${esc(USER.email)}</div><div class="amsg ${cls||''}">${esc(msg||'')}</div><div class="introw"><button onclick="closeAcct()">Cerrar</button><button class="pri" onclick="acctSignOut()">Cerrar sesión</button></div>`;
     return;
   }
+  if(acctMode==='rec'){
+    box.innerHTML=`<h3>Nueva contraseña</h3><p>Escribe la nueva contraseña para tu cuenta.</p>
+    <input class="fld" id="acNew" type="password" placeholder="Nueva contraseña (mínimo 6 caracteres)" autocomplete="new-password" onkeydown="if(event.key==='Enter')acctNewPass()">
+    <div class="amsg ${cls||''}" id="acMsg">${esc(msg||'')}</div>
+    <div class="introw"><button onclick="acctMode='in';closeAcct()">Cancelar</button><button class="pri" onclick="acctNewPass()">Guardar</button></div>`;
+    return;
+  }
   box.innerHTML=`<h3>${acctMode==='up'?'Crear cuenta':'Ingresar'}</h3><p>Con una cuenta guardas tus favoritos, intereses y ciudad, y los ves en cualquier dispositivo. Es gratis.</p>
     <div class="tabs"><button class="${acctMode==='in'?'on':''}" onclick="acctMode='in';renderAcct('')">Ingresar</button><button class="${acctMode==='up'?'on':''}" onclick="acctMode='up';renderAcct('')">Crear cuenta</button></div>
     <input class="fld" id="acEmail" type="email" placeholder="Correo electrónico" autocomplete="email">
     <input class="fld" id="acPass" type="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="${acctMode==='up'?'new-password':'current-password'}" onkeydown="if(event.key==='Enter')acctSubmit()">
+    ${acctMode==='in'?`<button class="lnk" onclick="acctReset()" style="background:none;border:none;color:var(--amt);font-size:12px;cursor:pointer;padding:0 0 8px">¿Olvidaste tu contraseña?</button>`:''}
     <div class="amsg ${cls||''}" id="acMsg">${esc(msg||'')}</div>
     <div class="introw"><button onclick="closeAcct()">Cancelar</button><button class="pri" id="acGo" onclick="acctSubmit()">${acctMode==='up'?'Crear cuenta':'Ingresar'}</button></div>`;
 }
@@ -1431,6 +1500,22 @@ async function acctSubmit(){
     closeAcct();showToast(E('✅ ')+'Sesión iniciada');
   }catch(e){renderAcct(acctErr(e.message),'err');const em=document.getElementById('acEmail');if(em)em.value=email;}
 }
+async function acctReset(){
+  const em=document.getElementById('acEmail'),email=em?em.value.trim():'';
+  if(!email){renderAcct('Escribe tu correo arriba y vuelve a tocar "¿Olvidaste tu contraseña?".','err');return;}
+  try{
+    const {error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});
+    if(error)throw error;
+    renderAcct('Si ese correo tiene cuenta, te enviamos un enlace para crear una nueva contraseña.','ok');
+    const e2=document.getElementById('acEmail');if(e2)e2.value=email;
+  }catch(e){renderAcct(acctErr(e.message),'err');const e2=document.getElementById('acEmail');if(e2)e2.value=email;}
+}
+async function acctNewPass(){
+  const p=document.getElementById('acNew').value;
+  if(p.length<6){renderAcct('La contraseña debe tener al menos 6 caracteres.','err');return;}
+  try{const {error}=await sb.auth.updateUser({password:p});if(error)throw error;acctMode='in';closeAcct();showToast(E('✅ ')+'Contraseña actualizada');}
+  catch(e){renderAcct(acctErr(e.message),'err');}
+}
 async function acctSignOut(){
   try{await sb.auth.signOut();}catch(e){}
   setUser(null);closeAcct();showToast('Sesión cerrada');
@@ -1455,11 +1540,13 @@ async function syncDown(){
     setFavs([...onlyLocal,...remote].slice(0,100));
     if(VIEW==='saved')renderSaved();
     showToast(E('🔄 ')+'Cuenta sincronizada');
-  }catch(e){}
+  }catch(e){syncFail();}
 }
+let syncWarn=0;
+function syncFail(){if(Date.now()-syncWarn>60000){syncWarn=Date.now();showToast('No se pudo sincronizar con tu cuenta. Se guardó en este dispositivo.');}}
 async function syncProfile(){
   if(!sb||!USER)return;
-  try{await sb.from('perfiles').upsert({user_id:USER.id,ciudad,intereses:getInterests(),actualizado_en:new Date().toISOString()});}catch(e){}
+  try{await sb.from('perfiles').upsert({user_id:USER.id,ciudad,intereses:getInterests(),actualizado_en:new Date().toISOString()});}catch(e){syncFail();}
 }
 function syncProfileSoon(){if(!USER)return;clearTimeout(syncT);syncT=setTimeout(syncProfile,900);}
 async function syncFav(n,add){
@@ -1467,10 +1554,114 @@ async function syncFav(n,add){
   try{
     if(add)await sb.from('favoritos').upsert({user_id:USER.id,news_id:n.id,data:{id:n.id,titulo:n.titulo,resumen:n.resumen,url:n.url,fuente_nombre:n.fuente_nombre,tipo:n.tipo,ciudad_label:n.ciudad_label,categoria:n.categoria,img_url:n.img_url,publicado_en:n.publicado_en}});
     else await sb.from('favoritos').delete().eq('user_id',USER.id).eq('news_id',n.id);
-  }catch(e){}
+  }catch(e){syncFail();}
 }
 window.addEventListener('load',initAuth);
 
+
+/* ═════════ LECTOR INTERNO · MODO LECTURA · HISTORIAL · REPORTES ═════════ */
+const NEWSIDX=new Map();
+function normUrl(u){try{return new URL(u).href;}catch(e){return '';}}
+function indexNews(list){(list||[]).forEach(n=>{if(n&&n.url){const k=normUrl(n.url);if(k)NEWSIDX.set(k,n);}});}
+const RD_KEY='ecua_read_v1',HIST_KEY='ecua_hist_v1',RD_FS=[15,17,19,22],RD_LH=[1.4,1.6,1.85];
+function rdPrefs(){try{return Object.assign({s:1,l:1,w:0,c:0},JSON.parse(localStorage.getItem(RD_KEY)||'{}'));}catch(e){return {s:1,l:1,w:0,c:0};}}
+function rdApply(){
+  const p=rdPrefs(),b=document.getElementById('rdBody'),box=document.getElementById('readBox');if(!b||!box)return;
+  b.style.setProperty('--rfs',RD_FS[p.s]+'px');b.style.setProperty('--rlh',RD_LH[p.l]);
+  box.classList.toggle('rd-contrast',!!p.c);box.classList.toggle('rd-wide',!!p.w);
+}
+function rdSet(k,d){
+  const p=rdPrefs();
+  if(k==='s')p.s=Math.max(0,Math.min(RD_FS.length-1,p.s+d));
+  else if(k==='l')p.l=(p.l+1)%RD_LH.length;
+  else p[k]=p[k]?0:1;
+  try{localStorage.setItem(RD_KEY,JSON.stringify(p));}catch(e){}
+  rdApply();
+}
+function getHist(){try{return JSON.parse(localStorage.getItem(HIST_KEY)||'[]');}catch(e){return [];}}
+function addHist(n){
+  const h=getHist().filter(x=>x.id!==n.id);
+  h.unshift({id:n.id,titulo:n.titulo,url:n.url,fuente_nombre:n.fuente_nombre,ciudad_label:n.ciudad_label,categoria:n.categoria,img_url:n.img_url,resumen:String(n.resumen||'').slice(0,400),tipo:n.tipo,publicado_en:n.publicado_en,ts:Date.now()});
+  try{localStorage.setItem(HIST_KEY,JSON.stringify(h.slice(0,60)));}catch(e){}
+}
+// Otras publicaciones sobre el mismo hecho (de cualquier medio), de la más antigua a la más reciente
+function relatedTo(n){
+  const t=tks(n.titulo),pool=new Map();
+  const add=l=>(l||[]).forEach(m=>{if(m&&m.url&&m.url!==n.url&&m.tipo!=='youtube')pool.set(m.url,m);});
+  add(CUR);Object.values(RC).forEach(c=>add(c.d));
+  return [...pool.values()].filter(m=>sim(t,tks(m.titulo))).sort((a,b)=>new Date(a.publicado_en)-new Date(b.publicado_en)).slice(0,8);
+}
+let RD_CUR=null;
+function openReader(n){
+  RD_CUR=n;addHist(n);
+  const rel=relatedTo(n),img=safeUrl(n.img_url),sum=String(n.resumen||'').replace(/\s+/g,' ').trim(),fav=isFav(n.id);
+  const fecha=n.publicado_en?new Date(n.publicado_en).toLocaleString('es-EC',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'}):'';
+  const medio=esc(n.fuente_nombre||'el medio');
+  const lineas=[n,...rel].sort((a,b)=>new Date(a.publicado_en)-new Date(b.publicado_en));
+  const hora=x=>x.publicado_en?new Date(x.publicado_en).toLocaleString('es-EC',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  const crono=rel.length?`<div class="rd-sec"><h4>Cobertura del hecho · ${rel.length+1} publicaciones</h4><ol class="rd-tl">${lineas.map(x=>`<li class="${x.url===n.url?'cur':''}"><span class="rd-th">${esc(hora(x))}</span> <a href="${safeUrl(x.url)}" target="_blank" rel="noopener" data-src="${esc(x.fuente_nombre||'')}" data-cat="${esc(x.categoria||'general')}"><b>${esc(x.fuente_nombre||'')}</b> — ${ct(x.titulo)}</a></li>`).join('')}</ol><div class="rd-note">Varias publicaciones sobre el mismo tema no confirman por sí solas que algo sea cierto: compara las fuentes.</div></div>`:'';
+  const box=document.getElementById('readBox');
+  box.innerHTML=`<div class="rd-top"><button class="rd-x" onclick="closeReader()" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="rd-tools" role="group" aria-label="Modo lectura"><button onclick="rdSet('s',-1)" aria-label="Letra más pequeña">A−</button><button onclick="rdSet('s',1)" aria-label="Letra más grande">A+</button><button onclick="rdSet('l')" aria-label="Interlineado">↕</button><button onclick="rdSet('w')" aria-label="Ancho del texto">↔</button><button onclick="rdSet('c')" aria-label="Alto contraste">◐</button></div></div>
+    ${img?`<img class="rd-img" src="${img}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:''}
+    <div class="rd-body" id="rdBody">
+      <div class="rd-meta"><span class="${getBadge(n)}">${getPrefix(n)}${medio}</span><span>${I('pin')} ${esc(n.ciudad_label||'Nacional')}</span></div>
+      <h2 class="rd-h">${ct(n.titulo)}</h2>
+      <div class="rd-date">${esc(fecha)}</div>
+      ${sum?`<p class="rd-p">${esc(sum)}${sum.length>=395?'…':''}</p>`:''}
+      <div class="rd-note">EcuaNews muestra un resumen. La nota completa es de ${medio} y se abre en su sitio.</div>
+      <a class="rd-go" href="${safeUrl(n.url)}" target="_blank" rel="noopener" data-src="${esc(n.fuente_nombre||'')}" data-cat="${esc(n.categoria||'general')}">Leer la nota completa en ${medio} →</a>
+      <div class="rd-acts"><button id="rdFav" onclick="readerFav()">${I('bookmark',fav)} ${fav?'Guardada':'Guardar'}</button>${canTTS?`<button id="rdAudio" onclick="rdSpeak()">${I('headphones')} Escuchar</button>`:''}<button onclick="openShare(RD_CUR)">${I('share')} Compartir</button><button onclick="rdReport()">${I('alert')} Reportar</button></div>
+      <div class="rd-rep" id="rdRep" style="display:none"><select id="rdMot"><option value="duplicada">Noticia duplicada</option><option value="enlace_roto">El enlace no funciona</option><option value="categoria_incorrecta">Categoría incorrecta</option><option value="ciudad_incorrecta">Ciudad incorrecta</option><option value="otro">Otro problema</option></select><button class="pri" onclick="rdSendReport()">Enviar reporte</button></div>
+      ${crono}
+    </div>`;
+  rdApply();
+  document.getElementById('readModal').classList.add('show');box.scrollTop=0;document.body.style.overflow='hidden';
+  track('lector',{fuente:n.fuente_nombre||'',cat:n.categoria||'general'});
+}
+function closeReader(){stopSpeak();document.getElementById('readModal').classList.remove('show');document.body.style.overflow='';}
+function rdSpeak(){const n=RD_CUR;if(!n)return;speakList([cl(n.titulo)+'. '+(n.fuente_nombre?'Fuente: '+n.fuente_nombre+'.':''),String(n.resumen||'').replace(/\s+/g,' ').slice(0,300)].filter(Boolean),'rdAudio');}
+function readerFav(){
+  const n=RD_CUR;if(!n)return;let f=getFavs();
+  if(f.some(x=>x.id===n.id)){f=f.filter(x=>x.id!==n.id);setFavs(f);syncFav(n,false);showToast('Quitada de guardadas');}
+  else{f.unshift({id:n.id,titulo:n.titulo,resumen:n.resumen,url:n.url,fuente_nombre:n.fuente_nombre,tipo:n.tipo,ciudad_label:n.ciudad_label,categoria:n.categoria,img_url:n.img_url,publicado_en:n.publicado_en});setFavs(f);syncFav(n,true);showToast('Guardada para leer después');}
+  const b=document.getElementById('rdFav'),on=isFav(n.id);if(b)b.innerHTML=I('bookmark',on)+' '+(on?'Guardada':'Guardar');
+  if(VIEW==='saved')renderSaved();
+}
+function rdReport(){const r=document.getElementById('rdRep');if(r)r.style.display=r.style.display==='none'?'flex':'none';}
+async function rdSendReport(){
+  const n=RD_CUR,m=document.getElementById('rdMot');if(!n||!m)return;
+  try{
+    const r=await fetch(`${API}/reportar`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:n.id,motivo:m.value})});
+    const j=await r.json();
+    if(!j.ok)throw new Error(j.error||'');
+    document.getElementById('rdRep').style.display='none';showToast(E('✅ ')+'Gracias, revisaremos tu reporte');
+  }catch(e){showToast('No se pudo enviar el reporte');}
+}
+// Historial de lectura (solo en este dispositivo)
+function openHistory(){
+  closeDrawer();
+  const h=getHist(),box=document.getElementById('histBox');
+  box.innerHTML=`<h3>${I('news')} Historial de lectura</h3><p>Las últimas noticias que abriste en este dispositivo.</p>`
+    +(h.length?`<div class="hlist">${h.map((x,i)=>`<button class="hrow" onclick="histOpen(${i})"><span class="hsrc">${esc(x.fuente_nombre||'')} · ${esc(timeAgo(x.publicado_en))}</span><span class="htit">${ct(x.titulo)}</span></button>`).join('')}</div>`:`<p style="margin-top:8px">Aún no has abierto noticias.</p>`)
+    +`<div class="introw">${h.length?`<button onclick="histClear()">Borrar historial</button>`:''}<button class="pri" onclick="closeHistory()">Cerrar</button></div>`;
+  document.getElementById('histModal').classList.add('show');
+}
+function closeHistory(){document.getElementById('histModal').classList.remove('show');}
+function histOpen(i){const n=getHist()[i];if(!n)return;closeHistory();openReader(n);}
+function histClear(){try{localStorage.removeItem(HIST_KEY);}catch(e){}openHistory();showToast('Historial borrado');}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeReader();closeHistory();}});
+
+/* ═════════ BÚSQUEDA AVANZADA (medio y fecha) ═════════ */
+let FUENTES_OK=false;
+async function loadFuentes(){
+  if(FUENTES_OK)return;FUENTES_OK=true;
+  try{
+    const j=await (await fetch(`${API}/fuentes`)).json(),s=document.getElementById('qFuente');if(!s)return;
+    (j.fuentes||[]).filter(f=>f.id&&f.nombre).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es')).forEach(f=>{const o=document.createElement('option');o.value=f.id;o.textContent=f.nombre;s.appendChild(o);});
+  }catch(e){FUENTES_OK=false;}
+}
+function applyFilters(){pagina=0;fetchNews();markSearch();}
 
 /* ═════════ NAVEGACIÓN COMPACTA · MENÚ MÓVIL · BÚSQUEDA ═════════ */
 const CITIES=[['todas','🇪🇨','Todo el país'],['quito','🏔️','Quito'],['guayaquil','🌊','Guayaquil'],['manta','⚓','Manta'],['portoviejo','🏙️','Portoviejo'],['cuenca','🏛️','Cuenca'],['santo domingo','🌿','Sto. Domingo'],['ambato','🌄','Ambato'],['loja','🎵','Loja'],['esmeraldas','🌴','Esmeraldas'],['machala','🍌','Machala'],['ibarra','🏘️','Ibarra']];
@@ -1482,7 +1673,7 @@ function buildNav(){
   syncNavUI();
 }
 const MQ=window.matchMedia('(max-width:760px)');
-const ACT_IDS=['btnFav','btnBell','btnInstall','btnShare','btnAcct','btnTheme','btnRef'];
+const ACT_IDS=['btnHist','btnFav','btnBell','btnInstall','btnShare','btnAcct','btnTheme','btnRef'];
 function placeNav(){
   const mob=MQ.matches;
   const cityW=document.getElementById('cityWrap'),catRow=document.getElementById('catRow'),st=document.getElementById('statusbar');
@@ -1525,13 +1716,14 @@ function closeDrawer(){
 }
 function markSearch(){
   const q=document.getElementById('q'),p=document.getElementById('searchPop');
-  document.getElementById('btnSearch').classList.toggle('on',!!q.value.trim()||p.classList.contains('show'));
+  const fd=document.getElementById('qDesde'),ff=document.getElementById('qFuente');
+  document.getElementById('btnSearch').classList.toggle('on',!!q.value.trim()||(fd&&fd.value)||(ff&&ff.value)||p.classList.contains('show'));
 }
 function toggleSearch(force){
   const p=document.getElementById('searchPop');
   const open=force===undefined?!p.classList.contains('show'):force;
   p.classList.toggle('show',open);markSearch();
-  if(open)setTimeout(()=>document.getElementById('q').focus(),30);
+  if(open){loadFuentes();setTimeout(()=>document.getElementById('q').focus(),30);}
 }
 function clearSearch(){const q=document.getElementById('q');q.value='';debounceSearch();q.focus();}
 document.addEventListener('click',e=>{

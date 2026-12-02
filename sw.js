@@ -1,8 +1,8 @@
-// EcuaNews service worker v4 — modo sin conexión
+// EcuaNews service worker v5 — modo sin conexión
 // • Cascarón de la app (index, manifest, iconos): carga instantánea, se actualiza en segundo plano.
 // • Noticias (API): siempre intenta la red primero; si no hay internet, muestra las últimas guardadas.
 // • Imágenes de noticias: se guardan (máx. 60) para verlas sin conexión.
-const VERSION = 'v4';
+const VERSION = 'v5';
 const SHELL = `ecuanews-shell-${VERSION}`;
 const DATA  = `ecuanews-data-${VERSION}`;
 const IMGS  = `ecuanews-img-${VERSION}`;
@@ -33,10 +33,13 @@ self.addEventListener('fetch', e => {
 
   // 1) API de noticias: red primero, caché si no hay conexión
   if (url.pathname.startsWith('/api/')) {
+    // Nunca se guardan rutas privadas o de administración
+    if (/^\/api\/(admin|push|track|reportar)/.test(url.pathname)) return;
     e.respondWith(
       fetch(req)
         .then(res => {
-          if (res.ok) { const copy = res.clone(); caches.open(DATA).then(c => c.put(req, copy)); }
+          // Caché de noticias con tope: solo las 40 consultas más recientes
+          if (res.ok) { const copy = res.clone(); caches.open(DATA).then(c => c.put(req, copy)).then(() => limitar(DATA, 40)); }
           return res;
         })
         .catch(() => caches.match(req).then(r => r || new Response(JSON.stringify({ noticias: [], total: 0 }), {
@@ -92,9 +95,14 @@ self.addEventListener('push', e => {
 
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  const url = (e.notification.data && e.notification.data.url) || './';
+  const destino = new URL((e.notification.data && e.notification.data.url) || './', self.registration.scope).href;
+  const propia = destino.startsWith(self.registration.scope);
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
-    for (const c of list) { if ('focus' in c && c.url.includes('EcuaNews')) { c.focus(); } }
-    return clients.openWindow(url);
+    // Enlace interno: reutiliza la ventana ya abierta de EcuaNews en vez de abrir otra
+    if (propia) {
+      const abierta = list.find(c => c.url.startsWith(self.registration.scope) && 'focus' in c);
+      if (abierta) return abierta.focus();
+    }
+    return clients.openWindow(destino);   // la noticia es de otro sitio: se abre en una ventana nueva
   }));
 });
