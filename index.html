@@ -267,18 +267,21 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 .econtop{display:flex;justify-content:space-between;gap:14px;align-items:flex-end;flex-wrap:wrap}
 .conv{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:12px}.conv input{width:120px;background:var(--soft);border:1px solid var(--bd2);color:var(--fg);border-radius:8px;padding:8px 10px;font-size:14px}
 .srcbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;background:var(--mid);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:14px}
-.srcbar small{display:block;color:var(--mute);font-size:11px}.srcbar b{font-size:13px;text-transform:capitalize}.srcbar em{font-style:normal;color:var(--mute);font-weight:500;text-transform:none}
-.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.ccard{display:grid;grid-template-columns:150px 1fr;gap:12px;background:var(--mid);border:1px solid var(--bd);border-radius:14px;padding:12px}
-.bn{margin:0}.bn img{width:100%;border-radius:6px;border:1px solid var(--bd2);display:block}.bn figcaption{font-size:10px;color:var(--mute);margin-top:4px;line-height:1.3}
-.bn.ph{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;aspect-ratio:2/1;border:1px dashed var(--bd2);border-radius:6px;background:var(--soft)}.bn.ph .fl{font-size:28px}.bn.ph b{font:800 14px 'Sora',sans-serif;color:var(--mute)}
+.srcbar small{display:block;color:var(--mute);font-size:11px}.srcbar b{display:block;font-size:13px}.srcbar b.fd::first-letter{text-transform:uppercase}.srcbar em{font-style:normal;color:var(--mute);font-weight:500;text-transform:none}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.ccard{display:flex;flex-direction:column;gap:12px;background:var(--mid);border:1px solid var(--bd);border-radius:14px;padding:12px}
+.bnote{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.bnote .bnimg{display:flex;align-items:center;justify-content:center;width:100%;height:160px;background:var(--soft);border-radius:10px;padding:10px}
+.bnote img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:4px;box-shadow:0 3px 10px rgba(0,0,0,.4)}
+.bnote figcaption{font-size:11px;color:var(--mute);text-align:center;line-height:1.3}
+.bnote.ph .bnimg{border:1px dashed var(--bd2)}.bnote.ph b{font:800 32px 'Sora',sans-serif;color:var(--mute);letter-spacing:2px}
 .cin h5{font:700 13px 'Sora',sans-serif;line-height:1.3}.cin h5 em{font-style:normal;color:var(--mute);font-weight:600}.cnote{display:block;color:var(--amt);font-size:11px;margin-top:2px}
 .crt{margin-top:8px;font-size:12.5px;color:var(--mute)}.crt b{display:block;color:var(--fg);font:800 17px 'Sora',sans-serif}.cinv{font-size:11.5px;color:var(--mute)}
 .cvr{margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);font:700 14px 'Sora',sans-serif;color:var(--amt)}
 .ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .ic2{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:var(--mid)}.ic2 small{display:block;color:var(--mute);font-size:11.5px}.ic2 b{display:block;font:800 17px 'Sora',sans-serif;margin:2px 0}.ic2 em{font-style:normal;font-size:11px;color:var(--mute);font-weight:600}
 .srvbody h4+.ig,.srvbody .cgrid+.rd-note+h4{margin-top:22px}.srvbody .rd-note+h4{margin-top:22px}
-@media(max-width:560px){.ccard{grid-template-columns:110px 1fr}.psum{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.psum{grid-template-columns:repeat(2,1fr)}.bnote .bnimg{height:140px}}
 /* clima */
 .clitop{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:12px}
 .wnow{display:flex;align-items:center;gap:10px}.wnow .wi{font-size:38px}.wnow b{font:800 32px 'Sora',sans-serif}
@@ -1829,7 +1832,7 @@ async function srvEmerg(b){
 }
 
 /* ── Economía: modelo cambiario con fecha, hora y fuente · billetes ── */
-const MON=[['USD','Dólar estadounidense','🇺🇸','usd','Moneda de Ecuador','Billete de 1 dólar'],['EUR','Euro','🇪🇺','eur','','Billete de 100 euros'],['JPY','Yen japonés','🇯🇵','jpy','','Billete de 100 yenes (serie histórica)'],['COP','Peso colombiano','🇨🇴',null],['PEN','Sol peruano','🇵🇪',null],['BRL','Real brasileño','🇧🇷',null],['MXN','Peso mexicano','🇲🇽',null]];
+const MON=[['USD','Dólar estadounidense','','usd','Moneda de Ecuador','Billete de 100 dólares'],['EUR','Euro','','eur','','Billete de 100 euros'],['JPY','Yen japonés','','jpy','','Billete de 100 yenes (serie histórica)'],['ARS','Peso argentino','','ars','Tipo de cambio oficial referencial','Billete de 2.000 pesos'],['COP','Peso colombiano','',null],['PEN','Sol peruano','','pen','','Billete de 100 soles'],['BRL','Real brasileño','','brl','','Billete de 100 reales'],['MXN','Peso mexicano','','mxn','','Billete de 200 pesos']];
 const dec=c=>(c==='JPY'||c==='COP')?0:2;
 function srvConv(){const a=parseFloat(String(document.getElementById('srvAmt').value).replace(',','.'))||0;document.querySelectorAll('#srvBody .cv').forEach(e=>{e.textContent=fnum(a*parseFloat(e.dataset.r),dec(e.dataset.c))+' '+e.dataset.c;});}
 async function srvEcon(b){
@@ -1839,14 +1842,14 @@ async function srvEcon(b){
   const fe=u=>new Date(u*1000).toLocaleString('es-EC',{timeZone:'America/Guayaquil',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const ahora=new Date().toLocaleTimeString('es-EC',{timeZone:'America/Guayaquil',hour:'2-digit',minute:'2-digit'});
   const card=m=>{const r=m[0]==='USD'?1:(ra?ra[m[0]]:0);if(!r)return '';
-    const img=m[3]?`<figure class="bn"><img src="img/billetes/${m[3]}.jpg" alt="${esc(m[5])}" loading="lazy"><figcaption>${esc(m[5])}</figcaption></figure>`:`<div class="bn ph" aria-hidden="true"><span class="fl">${m[2]}</span><b>${m[0]}</b></div>`;
-    return `<div class="ccard">${img}<div class="cin"><h5>${m[2]} ${esc(m[1])} <em>${m[0]}</em></h5>${m[4]?`<small class="cnote">${esc(m[4])}</small>`:''}
+    const img=m[3]?`<figure class="bnote"><div class="bnimg"><img src="img/billetes/${m[3]}.jpg" alt="${esc(m[5])}" loading="lazy"></div><figcaption>${esc(m[5])}</figcaption></figure>`:`<figure class="bnote ph"><div class="bnimg"><b>${m[0]}</b></div><figcaption>${esc(m[1])}</figcaption></figure>`;
+    return `<div class="ccard">${img}<div class="cin"><h5>${esc(m[1])} <em>${m[0]}</em></h5>${m[4]?`<small class="cnote">${esc(m[4])}</small>`:''}
       <div class="crt">${m[0]==='USD'?'Base de comparación':`1 USD = <b>${fnum(r,r<10?3:r<1000?2:0)} ${m[0]}</b>`}</div>
       ${m[0]==='USD'?'':`<div class="cinv">1 ${m[0]} = ${fnum(1/r,r>100?5:4)} USD</div>`}
       <div class="cvr"><span class="cv" data-r="${r}" data-c="${m[0]}"></span></div></div></div>`;};
   b.innerHTML=`<div class="econtop"><div><h4>Modelo cambiario · el dólar frente a otras monedas</h4><p class="srvhelp">Ecuador usa el dólar estadounidense. Así se compara hoy con las monedas de otros países.</p></div>
    <label class="conv">Convertir <input id="srvAmt" type="number" inputmode="decimal" min="0" value="100" oninput="srvConv()"> USD</label></div>`
-   +(ra?`<div class="srcbar"><div><small>Última actualización del modelo</small><b>${tl?esc(fe(tl)):'—'} <em>(hora de Ecuador)</em></b></div><div><small>Próxima actualización</small><b>${tn?esc(fe(tn)):'—'}</b></div><div><small>Fuente</small><b>ExchangeRate-API · open.er-api.com</b></div><div><small>Consultado en EcuaNews</small><b>hoy a las ${esc(ahora)}</b></div></div>
+   +(ra?`<div class="srcbar"><div><small>Última actualización del modelo</small><b class="fd">${tl?esc(fe(tl)):'—'} <em>(hora de Ecuador)</em></b></div><div><small>Próxima actualización</small><b class="fd">${tn?esc(fe(tn)):'—'}</b></div><div><small>Fuente</small><b>ExchangeRate-API · open.er-api.com</b></div><div><small>Consultado en EcuaNews</small><b>hoy a las ${esc(ahora)}</b></div></div>
    <div class="cgrid">${MON.map(card).join('')}</div>
    <div class="rd-note">Tipo de cambio referencial de mercado, calculado una vez al día: no es una cotización para operar ni la tasa de ningún banco. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>. Imágenes de billetes en miniatura, solo ilustrativas.</div>`:'<div class="srvmsg">No se pudo cargar el modelo cambiario. Intenta de nuevo en un momento.</div>')
    +`<h4>Indicadores de Ecuador</h4>`
