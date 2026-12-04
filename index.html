@@ -230,6 +230,17 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 .sc.live{border-color:var(--red)}.sc.live .sc-v{color:var(--red)}
 @media(max-width:900px){.strip-g{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px;scrollbar-width:none}.sc{flex:0 0 205px;scroll-snap-align:start}}
 .catb.srvpill{background:var(--am);color:var(--onam);border-color:transparent;font-weight:800}
+/* ── Menú lateral izquierdo de Servicios (celular) ── */
+.hleft{display:flex;align-items:center;gap:8px;min-width:0}
+.hambL{display:none}
+#srvDrawerOv{position:fixed;inset:0;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .2s;z-index:355}
+#srvDrawerOv.show{opacity:1;pointer-events:auto}
+#srvDrawer{position:fixed;top:0;left:0;bottom:0;width:min(86vw,340px);background:var(--bg);color:var(--fg);border-right:1px solid var(--bd2);transform:translateX(-105%);visibility:hidden;transition:transform .25s,visibility .25s;z-index:360;overflow-y:auto;padding:max(14px,env(safe-area-inset-top,0px)) 12px 28px;-webkit-overflow-scrolling:touch}
+#srvDrawer.open{transform:none;visibility:visible;box-shadow:10px 0 30px rgba(0,0,0,.35)}
+#srvDrawer .srvmi{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:none;border-radius:12px;color:var(--fg);padding:12px;cursor:pointer;font-family:inherit}
+#srvDrawer .srvmi.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--am)}
+#srvDrawer .srvmi .mi-i{font-size:26px;width:34px;text-align:center}#srvDrawer .srvmi b{display:block;font:700 15px 'Sora',sans-serif}#srvDrawer .srvmi small{color:var(--mute);font-size:12px}
+@media(max-width:760px){.hambL{display:inline-flex}.srvwrap{display:none}}
 /* ── Panel de servicios: menú hamburguesa en celular ── */
 .srvham{display:none;align-items:center;justify-content:center;background:var(--soft);border:1px solid var(--bd2);color:var(--fg);border-radius:8px;min-width:40px;height:38px;cursor:pointer}
 .srvham svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
@@ -254,6 +265,8 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 .srvtabs{display:flex;gap:6px;overflow-x:auto;flex:1;scrollbar-width:none}
 .srvtabs button{white-space:nowrap;background:var(--soft);border:1px solid var(--bd2);color:var(--fg);border-radius:999px;padding:8px 14px;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
 .srvtabs button.on{background:var(--am);color:var(--onam);border-color:transparent}
+/* en celular las pestañas van en el menú izquierdo (esta regla va DESPUÉS de .srvtabs{display:flex} para que no la anule) */
+@media(max-width:760px){.srvtabs{display:none!important}.srvmenu,.srvmenu.open{display:none!important}}
 .srvbody{flex:1;overflow:auto;width:100%;max-width:1500px;margin:0 auto;padding:18px clamp(12px,2.6vw,32px) calc(28px + env(safe-area-inset-bottom,0px))}
 .srvbody h4{font-family:'Sora',sans-serif;font-size:14px;margin:0 0 10px}
 .srvmsg{color:var(--mute);font-size:13px;padding:22px 4px;text-align:center}
@@ -284,7 +297,7 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 .psec{margin-bottom:22px}.psec h4 em{font-style:normal;color:var(--mute);font-weight:600;margin-left:6px}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:8px;background:var(--mute)}.dot.r{background:var(--red)}.dot.a{background:#F5C800}.dot.g{background:#3b8a5a}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px}
-.pt{border:1px solid var(--bd);border-radius:12px;padding:10px 14px;background:var(--mid)}.pt.live{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
+.pt{display:block;text-decoration:none;color:inherit;cursor:pointer;border:1px solid var(--bd);border-radius:12px;padding:10px 14px;background:var(--mid);transition:transform .12s,border-color .12s}.pt:hover,.pt:focus-visible{transform:translateY(-2px);border-color:var(--amt)}.pgo{margin-top:6px;font:700 11.5px 'Sora',sans-serif;color:var(--amt);text-align:right}.pt.live .pgo{color:var(--red)}.pt.live{border-color:var(--red);box-shadow:0 0 0 1px var(--red)}
 .pl2{display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--mute);margin-bottom:8px}.lv{color:var(--red);font-weight:800;font-style:normal}
 .tm{display:flex;align-items:center;gap:9px;font-size:14px;padding:3px 0}.tm img,.tmx{width:22px;height:22px;object-fit:contain;flex:none}.tm span{flex:1}.tm b{font:800 17px 'Sora',sans-serif}
 /* emergencias */
@@ -662,17 +675,18 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
 
 <header>
   <div class="hi">
+    <div class="hleft"><button class="btnico hambL" id="btnSrvMenu" onclick="openSrvDrawer()" aria-label="Abrir menú de servicios" aria-controls="srvDrawer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <a class="logo" href="./">
       <span class="logo-icon"><span class="ic" data-i="logo"></span></span>
       <div class="logo-txt">
         <div class="name">Ecua<span>News</span></div>
         <div class="tag">Noticias de Ecuador</div>
       </div>
-    </a>
+    </a></div>
     <div class="hright" id="hActs">
       <div class="ldot"></div>
       <button class="btnico" id="btnSearch" onclick="toggleSearch()" title="Buscar" aria-label="Buscar"><span class="ic" data-i="search"></span></button>
-      <button class="btnico" id="btnSrv" onclick="openSrv()" title="Mapa, deportes, emergencias, economía y clima"><span class="ic" data-i="globe"></span><span class="lbl"> Servicios</span></button>
+      <button class="btnico" id="btnSrv" onclick="srvEntrada()" title="Mapa, deportes, emergencias, economía y clima"><span class="ic" data-i="globe"></span><span class="lbl"> Servicios</span></button>
       <button class="btnico" id="btnHist" onclick="openHistory()" title="Historial de lectura"><span class="ic" data-i="news"></span><span class="lbl"> Historial</span></button>
       <button class="btnico" id="btnFav" onclick="toggleSaved()" title="Noticias guardadas"><span class="ic" data-i="bookmark"></span><span class="lbl"> Guardadas</span></button>
       <button class="btnico" id="btnBell" onclick="toggleAlertas()" title="Alertas de última hora"><span class="ic" data-i="bell"></span><span class="lbl"> Alertas</span></button>
@@ -730,6 +744,11 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
   <div class="dr-foot" id="drStatus"></div>
 </aside>
 <div id="intModal" onclick="if(event.target===this)closeInterests()"><div class="intbox"><h3>Elige tus intereses</h3><p>"Para ti" mostrará primero estos temas. Se guardan solo en tu dispositivo y puedes cambiarlos o borrarlos cuando quieras.</p><div class="intgrid" id="intGrid"></div><div class="introw"><button onclick="clearInterests()">Borrar</button><button onclick="closeInterests()">Cancelar</button><button class="pri" onclick="saveInterests()">Guardar</button></div></div></div>
+<div id="srvDrawerOv" onclick="closeSrvDrawer()"></div>
+<aside id="srvDrawer" aria-label="Menú de servicios" aria-hidden="true">
+  <div class="dr-h"><div class="dr-t">Servicios</div><button class="btnico" onclick="closeSrvDrawer()" aria-label="Cerrar menú de servicios"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div id="srvDrawerList"></div>
+</aside>
 <div id="srvModal" role="dialog" aria-modal="true" aria-label="Servicios"><div class="srvhead" id="srvHead"></div><div class="srvmenu" id="srvMenu"></div><div class="srvbody" id="srvBody"></div></div>
 <div id="readModal" onclick="if(event.target===this)closeReader()"><div class="rdbox" id="readBox" role="dialog" aria-modal="true"></div></div>
 <div id="histModal" class="mdl" onclick="if(event.target===this)closeHistory()"><div class="intbox" id="histBox"></div></div>
@@ -764,7 +783,12 @@ function fillIcons(){document.querySelectorAll('.ic').forEach(el=>{
   else if(el.dataset.e)el.textContent=EMOJI_OK?el.dataset.e:'';
 });}
 function catIco(c){return I(CAT_ICO[c]||'news');}
-function imgFail(img,c){const p=img.parentElement;if(p)p.innerHTML=catIco(c);}
+function imgFail(img,c){
+  // 1.er fallo: se reintenta a través de un proxy de imágenes gratuito (sirve cuando el medio bloquea el enlace directo); 2.º fallo: ícono
+  if(!img.dataset.px){img.dataset.px='1';const o=img.getAttribute('src')||'';
+    if(/^https?:\/\//i.test(o)&&!/wsrv\.nl/i.test(o)){img.src='https://wsrv.nl/?url='+encodeURIComponent(o.replace(/^https?:\/\//i,''))+'&w=720&output=jpg';return;}}
+  const p=img.parentElement;if(p)p.innerHTML=catIco(c);
+}
 function cl(t){t=String(t||'');return EMOJI_OK?t:t.replace(/^\u{1F4FA}\s*/u,'');}
 let ciudad='todas',cat='todas',pagina=0,totalNews=0,searchTimer=null,CUR=[];
 
@@ -1782,7 +1806,7 @@ function openHistory(){
 function closeHistory(){document.getElementById('histModal').classList.remove('show');}
 function histOpen(i){const n=getHist()[i];if(!n)return;closeHistory();openReader(n);}
 function histClear(){try{localStorage.removeItem(HIST_KEY);}catch(e){}openHistory();showToast('Historial borrado');}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeReader();closeHistory();closeSrv();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSrvDrawer();closeReader();closeHistory();closeSrv();}});
 
 /* ═════════ SERVICIOS · PANTALLA COMPLETA: MAPA · DEPORTES · EMERGENCIAS · ECONOMÍA · CLIMA ═════════ */
 const SRV_TABS=[['mapa','Mapa'],['deportes','Deportes en vivo'],['emerg','Emergencias'],['indicadores','Indicadores'],['econ','Monedas'],['clima','Clima']];
@@ -1790,6 +1814,24 @@ let SRV_TAB='mapa',SRV_TIMER=null,SRV_ALL=true;
 function openSrv(t){closeDrawer();SRV_TAB=t||SRV_TAB;document.getElementById('srvModal').classList.add('show');document.body.style.overflow='hidden';renderSrv();}
 function closeSrv(){clearInterval(SRV_TIMER);const m=document.getElementById('srvModal');if(m)m.classList.remove('show');document.body.style.overflow='';}
 function srvTab(t){SRV_TAB=t;renderSrv();}
+/* Menú izquierdo (celular): mapa · deportes · emergencias · indicadores · monedas · clima */
+const esMovil=()=>window.matchMedia('(max-width:760px)').matches;
+function srvEntrada(){if(esMovil())openSrvDrawer();else openSrv();}
+function openSrvDrawer(){
+  const modalAbierto=document.getElementById('srvModal').classList.contains('show');
+  document.getElementById('srvDrawerList').innerHTML=SRV_TABS.map(t=>{const i=SRV_INFO[t[0]],on=modalAbierto&&t[0]===SRV_TAB;return `<button class="srvmi ${on?'on':''}" onclick="srvDrawerGo('${t[0]}')"><span class="mi-i" aria-hidden="true">${i[0]}</span><span><b>${i[1]}</b><small>${i[2]}</small></span></button>`;}).join('');
+  closeDrawer();
+  document.getElementById('srvDrawer').classList.add('open');document.getElementById('srvDrawer').setAttribute('aria-hidden','false');
+  document.getElementById('srvDrawerOv').classList.add('show');
+}
+function closeSrvDrawer(){
+  const d=document.getElementById('srvDrawer');if(!d)return;
+  d.classList.remove('open');d.setAttribute('aria-hidden','true');document.getElementById('srvDrawerOv').classList.remove('show');
+}
+function srvDrawerGo(t){
+  closeSrvDrawer();
+  if(document.getElementById('srvModal').classList.contains('show'))srvTab(t);else openSrv(t);
+}
 const SRV_INFO={mapa:['🗺️','Mapa','Noticias por provincia'],deportes:['⚽','Deportes en vivo','Marcadores y resultados'],emerg:['🚨','Emergencias','Sismos y avisos por nivel'],indicadores:['📊','Indicadores','Economía de Ecuador'],econ:['💱','Monedas','Dólar y tipos de cambio'],clima:['⛅','Clima','Pronóstico de 7 días']};
 function srvMenu(force){
   const m=document.getElementById('srvMenu'),h=document.getElementById('srvHam');if(!m)return;
@@ -1798,7 +1840,7 @@ function srvMenu(force){
 }
 async function renderSrv(){
   clearInterval(SRV_TIMER);
-  document.getElementById('srvHead').innerHTML=`<button class="srvham" id="srvHam" onclick="srvMenu()" aria-label="Menú de servicios" aria-expanded="false" aria-controls="srvMenu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h2>Servicios<span class="srvcur"> · ${SRV_INFO[SRV_TAB][1]}</span></h2><div class="srvtabs" role="tablist">${SRV_TABS.map(t=>`<button role="tab" aria-selected="${t[0]===SRV_TAB}" class="${t[0]===SRV_TAB?'on':''}" onclick="srvTab('${t[0]}')">${t[1]}</button>`).join('')}</div><button class="rd-x" onclick="closeSrv()" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  document.getElementById('srvHead').innerHTML=`<button class="srvham" id="srvHam" onclick="openSrvDrawer()" aria-label="Menú de servicios" aria-controls="srvDrawer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h2>Servicios<span class="srvcur"> · ${SRV_INFO[SRV_TAB][1]}</span></h2><div class="srvtabs" role="tablist">${SRV_TABS.map(t=>`<button role="tab" aria-selected="${t[0]===SRV_TAB}" class="${t[0]===SRV_TAB?'on':''}" onclick="srvTab('${t[0]}')">${t[1]}</button>`).join('')}</div><button class="rd-x" onclick="closeSrv()" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   document.getElementById('srvMenu').innerHTML=SRV_TABS.map(t=>{const i=SRV_INFO[t[0]];return `<button class="srvmi ${t[0]===SRV_TAB?'on':''}" onclick="srvTab('${t[0]}')"><span class="mi-i" aria-hidden="true">${i[0]}</span><span><b>${i[1]}</b><small>${i[2]}</small></span></button>`;}).join('');
   srvMenu(false);
   const b=document.getElementById('srvBody');b.scrollTop=0;b.innerHTML='<div class="srvmsg">Cargando…</div>';
@@ -1849,13 +1891,13 @@ async function srvDeportes(b){
     if(!j.ok){falla('El marcador no está disponible ahora mismo (ESPN no respondió).'+(j.detalle?'<br><small>'+esc(j.detalle.join(' · '))+'</small>':''));return;}
     const TODOS=j.partidos||[],PRIN=TODOS.filter(p=>p.principal),P=(SRV_ALL||!PRIN.length)?TODOS:PRIN,hoy=new Date().toDateString(),hace24=Date.now()-24*3600000;
     const tm=(t,m)=>`<div class="tm">${t.escudo?`<img src="${safeUrl(t.escudo)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:'<i class="tmx"></i>'}<span>${esc(t.nombre)}</span>${m?`<b>${esc(t.goles||'0')}</b>`:''}</div>`;
-    const card=p=>{const m=p.estado!=='pre';return `<div class="pt ${p.estado==='in'?'live':''}"><div class="pl2"><span>${esc(p.liga)}</span><span>${p.estado==='in'?'<i class="lv">● EN VIVO</i> '+esc(p.detalle):p.estado==='post'?esc((p.detalle||'Final')+' · '+fhora(p.fecha)):esc(fhora(p.fecha))}</span></div>${tm(p.local,m)}${tm(p.visita,m)}</div>`;};
+    const card=p=>{const m=p.estado!=='pre';const href=safeUrl(p.url)||`https://www.espn.com/soccer/match/_/gameId/${encodeURIComponent(p.id)}`;return `<a class="pt ${p.estado==='in'?'live':''}" href="${href}" target="_blank" rel="noopener noreferrer" title="${p.estado==='in'?'Seguir el partido en vivo':p.estado==='post'?'Ver resumen y estadísticas del partido':'Ver detalles del partido'}"><div class="pl2"><span>${esc(p.liga)}</span><span>${p.estado==='in'?'<i class="lv">● EN VIVO</i> '+esc(p.detalle):p.estado==='post'?esc((p.detalle||'Final')+' · '+fhora(p.fecha)):esc(fhora(p.fecha))}</span></div>${tm(p.local,m)}${tm(p.visita,m)}<div class="pgo">${p.estado==='in'?'Seguir en vivo':p.estado==='post'?'Ver resumen':'Ver partido'} ↗</div></a>`;};
     const vivo=P.filter(p=>p.estado==='in'),hy=P.filter(p=>p.estado==='pre'&&new Date(p.fecha).toDateString()===hoy),prox=P.filter(p=>p.estado==='pre'&&new Date(p.fecha).toDateString()!==hoy),fin=P.filter(p=>p.estado==='post'&&new Date(p.fecha).getTime()>=hace24&&new Date(p.fecha).getTime()<=Date.now());
     const sec=(t,l,c,id)=>l.length?`<section class="psec" id="${id}"><h4><span class="dot ${c}"></span>${t} <em>${l.length}</em></h4><div class="pgrid">${l.map(card).join('')}</div></section>`:'';
     b.innerHTML=`<div class="pchips"><button class="${SRV_ALL?'on':''}" onclick="SRV_ALL=true;srvTab('deportes')">Todo el mundo (${TODOS.length})</button><button class="${!SRV_ALL?'on':''}" onclick="SRV_ALL=false;srvTab('deportes')">Ligas principales (${PRIN.length})</button></div><div class="psum"><button type="button" onclick="document.getElementById('sp-live')?.scrollIntoView({behavior:'smooth',block:'start'})" class="${vivo.length?'on':''}"><b>${vivo.length}</b><span>En vivo</span></button><button type="button" onclick="document.getElementById('sp-today')?.scrollIntoView({behavior:'smooth',block:'start'})"><b>${hy.length}</b><span>Hoy</span></button><button type="button" onclick="document.getElementById('sp-next')?.scrollIntoView({behavior:'smooth',block:'start'})"><b>${prox.length}</b><span>Próximos</span></button><button type="button" onclick="document.getElementById('sp-results')?.scrollIntoView({behavior:'smooth',block:'start'})"><b>${fin.length}</b><span>Resultados · 24 h</span></button></div>`
       +(P.length?sec('En vivo ahora',vivo,'r','sp-live')+sec('Hoy',hy,'a','sp-today')+sec('Próximos partidos',prox,'a','sp-next')+sec('Resultados recientes · últimas 24 horas',fin,'g','sp-results'):`<div class="srvmsg">No hay partidos entre ayer y pasado mañana.${j.diag?'<br><small>ESPN respondió '+j.diag.respondieron+' de '+j.diag.consultas+' consultas.</small>':''}</div>`)
       +(j.sin_partidos&&j.sin_partidos.length?`<div class="rd-note">Ligas principales sin partidos entre ayer y pasado mañana: ${esc(j.sin_partidos.join(', '))}.</div>`:'')
-      +`<div class="rd-note">Datos: ESPN. Se actualiza cada minuto y puede tener unos minutos de retraso. Los marcadores se muestran solo cuando el partido ya empezó.</div><div class="srvact"><button class="srvbtn" onclick="closeSrv();setCat('deportes')">Ver noticias de Deportes</button></div>`;
+      +`<div class="rd-note">Toca un partido para abrirlo en ESPN (en vivo, resumen o detalles). Datos: ESPN. Se actualiza cada minuto y puede tener unos minutos de retraso. Los marcadores se muestran solo cuando el partido ya empezó.</div><div class="srvact"><button class="srvbtn" onclick="closeSrv();setCat('deportes')">Ver noticias de Deportes</button></div>`;
   };
   await pintar();
   SRV_TIMER=setInterval(()=>{if(SRV_TAB==='deportes')pintar().catch(()=>{});},60000);
@@ -1864,6 +1906,7 @@ async function srvDeportes(b){
 /* ── Emergencias: rojo = más grave · naranja · amarillo ── */
 const EMERG_RE=/\b(sismo|sismos|temblor|terremoto|tsunami|erupcion|incendio|deslave|derrumbe|inundacion|desbordamiento|cierre vial|via cerrada|vias cerradas|apagon|evacuacion|alerta|emergencia)\b/;
 const SEV_ROJO=/\b(terremoto|tsunami|erupcion|colapso|fallecid\w*|muert\w*|explosion|evacuacion masiva)\b/,SEV_NAR=/\b(incendio|deslave|derrumbe|inundacion|desbordamiento|evacuacion|apagon|alerta naranja|alerta roja|temporal)\b/;
+const NEG_RE=/\b(proyecto|proyectos|estudio|estudios|cartas? de inundacion|capacitacion|taller|talleres|convenio|simulacro|simulacros|curso|charla|seminario|webinar|licitacion|rendicion de cuentas|aniversario|inauguracion|concurso|manual|guia)\b/;   // proyectos, talleres y simulacros no son emergencias
 const sevSismo=m=>m>=5?3:m>=4.5?2:1,sevNota=t=>SEV_ROJO.test(t)?3:SEV_NAR.test(t)?2:1;
 const SEV_TX={3:'Rojo · grave',2:'Naranja · alto',1:'Amarillo · moderado'};
 async function srvEmerg(b){
@@ -1877,21 +1920,25 @@ async function srvEmerg(b){
       return mainland||galapagos;
     });
   }catch(e){errS=true;}
+  let OF=[],okOF=false;try{const rj=await fetch(`${API}/emergencias`);if(rj.ok){OF=(await rj.json()).items||[];okOF=true;}}catch(e){}   // avisos de IG-EPN, INAMHI, SGR e INOCAR
   const ECUADOR_RE=/\\b(ecuador|ecuatorian\w*|quito|guayaquil|cuenca|manta|portoviejo|esmeraldas|machala|ambato|riobamba|ibarra|loja|santo domingo|babahoyo|quevedo|tulcan|latacunga|puyo|macas|zamora|galapagos|cotopaxi|sangay|reventador|tungurahua|chone|jipijapa|manabi|guayas|pichincha|azuay|carchi|imbabura|sucumbios|orellana|napo|pastaza|los rios|santa elena|el oro)\\b/;
   const FUENTES_EC=['igepn','igepn_sismos','gestion_riesgos','alertas_ecuador','alertas_sgr','inamhi','inamhi_alertas','inocar','inocar_tsunamis'];
   const rec=(await getRecent('todas')).filter(n=>{
     const txt=nrm((n.titulo||'')+' '+(n.resumen||''));
-    if(!EMERG_RE.test(txt))return false;
+    if(!EMERG_RE.test(txt)||NEG_RE.test(nrm(n.titulo||'')))return false;
+    if(okOF&&FUENTES_EC.includes(n.fuente_id))return false;   // las fuentes oficiales ya vienen evaluadas por el servidor
     if(n.categoria==='internacional'||n.ciudad==='internacional')return false;
     return ECUADOR_RE.test(txt)||FUENTES_EC.includes(n.fuente_id);
   });
   const S=sis.map(f=>{const p=f.properties||{};return {sev:sevSismo(p.mag),t:p.time,html:`<a class="em sev${sevSismo(p.mag)}" href="${safeUrl(p.url)}" target="_blank" rel="noopener"><span class="mg">${(+p.mag).toFixed(1)}</span><span><b>${esc(p.place||'')}</b><small>${esc(fhora(p.time))} · profundidad ${Math.round((f.geometry&&f.geometry.coordinates?f.geometry.coordinates[2]:0))} km · ${SEV_TX[sevSismo(p.mag)]}</small></span></a>`};}).sort((a,c)=>c.sev-a.sev||c.t-a.t);
   const N=rec.map(n=>{const s=sevNota(nrm((n.titulo||'')+' '+(n.resumen||'')));return {sev:s,t:new Date(n.publicado_en).getTime(),html:`<a class="em sev${s}" href="${safeUrl(n.url)}" target="_blank" rel="noopener" data-src="${esc(n.fuente_nombre||'')}" data-cat="${esc(n.categoria||'general')}"><span class="mg">!</span><span><b>${ct(n.titulo)}</b><small>${esc(n.fuente_nombre||'')} · ${esc(n.ciudad_label||'Nacional')} · ${esc(timeAgo(n.publicado_en))} · ${SEV_TX[s]}</small></span></a>`};}).sort((a,c)=>c.sev-a.sev||c.t-a.t);
+  const O=OF.map(o=>({sev:o.nivel,t:new Date(o.publicado_en).getTime(),url:o.url,html:`<a class="em sev${o.nivel}" href="${safeUrl(o.url)}" target="_blank" rel="noopener" data-src="${esc(o.fuente_nombre||'')}"><span class="mg">!</span><span><b>${ct(o.titulo)}</b><small>🏛️ Fuente oficial · ${esc(o.fuente_nombre||'')} · ${esc(timeAgo(o.publicado_en))} · ${SEV_TX[o.nivel]}</small></span></a>`}));
+  N.unshift(...O);N.sort((a,c)=>c.sev-a.sev||c.t-a.t);
   const cnt=s=>S.filter(x=>x.sev===s).length+N.filter(x=>x.sev===s).length;
   b.innerHTML=`<div class="sevsum"><div class="sev3"><b>${cnt(3)}</b><span>Rojo · grave</span></div><div class="sev2"><b>${cnt(2)}</b><span>Naranja · alto</span></div><div class="sev1"><b>${cnt(1)}</b><span>Amarillo · moderado</span></div></div>
    <div class="emcols"><section><h4>Sismos (últimos 7 días, magnitud 3,5 o más)</h4>${errS?'<div class="srvmsg">No se pudo consultar el servicio de sismos.</div>':S.length?S.map(x=>x.html).join(''):'<div class="srvmsg">No hubo sismos de magnitud 3,5 o más en la región esta semana.</div>'}</section>
-   <section><h4>Noticias de emergencia (últimas 24 horas)</h4>${N.length?N.slice(0,20).map(x=>x.html).join(''):'<div class="srvmsg">Sin avisos de emergencia en las noticias de hoy.</div>'}</section></div>
-   <div class="rd-note">Niveles asignados por EcuaNews: sismos por magnitud (rojo desde 5,0 · naranja 4,5–4,9 · amarillo menos de 4,5) y noticias por palabras clave. <b>No son alertas oficiales.</b> Sismos: USGS (datos preliminares, incluye zonas cercanas). Confirma siempre las alertas y evaluaciones en los organismos oficiales.</div>
+   <section><h4>Avisos y noticias de emergencia</h4>${N.length?N.slice(0,20).map(x=>x.html).join(''):'<div class="srvmsg">Sin avisos de emergencia de los organismos oficiales ni de los medios en este momento.</div>'}</section></div>
+   <div class="rd-note">Los avisos con 🏛️ provienen de IG-EPN, INAMHI, la Secretaría de Gestión de Riesgos e INOCAR (últimas 72 horas); el resto, de noticias de medios (últimas 24 horas). Niveles asignados por EcuaNews: sismos por magnitud (rojo desde 5,0 · naranja 4,5–4,9 · amarillo menos de 4,5) y noticias por palabras clave. <b>No son alertas oficiales.</b> Sismos: USGS (datos preliminares, incluye zonas cercanas). Confirma siempre las alertas y evaluaciones en los organismos oficiales.</div>
    <section class="official-emergency"><h4>Fuentes oficiales de Ecuador</h4><p>Consulta los reportes, mapas y alertas directamente en las instituciones responsables.</p><div class="official-grid">${[
     ['IG-EPN · Instituto Geofísico','https://www.igepn.edu.ec/'],['IG-EPN · Noticias de sismos','https://www.igepn.edu.ec/servicios/noticias/content/40-sismos'],['IG-EPN · Mapa de últimos sismos','https://www.igepn.edu.ec/mapa-ultimos-sismos'],['Secretaría de Gestión de Riesgos','https://www.gestionderiesgos.gob.ec/'],['Alertas Ecuador','https://alertasecuador.gob.ec/'],['SGR · Niveles de alertas vigentes','https://www.gestionderiesgos.gob.ec/niveles-de-alertas-y-declaratorias-vigentes-establecidas-por-la-sgr/'],['INAMHI · Servicios','https://servicios.inamhi.gob.ec/'],['INAMHI · Alertas','https://servicios.inamhi.gob.ec/alertas/'],['INOCAR · Instituto Oceanográfico','https://www.inocar.mil.ec/'],['INOCAR · Tsunamis','https://www.inocar.mil.ec/web/index.php/tsunamis']
    ].map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(n)} <span>↗</span></a>`).join('')}</div></section>`;
@@ -1927,7 +1974,6 @@ function srvConv(){const a=parseFloat(String(document.getElementById('srvAmt').v
 async function srvEcon(b){
   let ra=null,tl=0,tn=0;
   try{const j=await (await fetch('https://open.er-api.com/v6/latest/USD')).json();if(j&&j.rates){ra=j.rates;tl=j.time_last_update_unix||0;tn=j.time_next_update_unix||0;}}catch(e){}
-  let ind=[];try{ind=(await (await fetch(`${API}/indicadores`)).json()).indicadores||[];}catch(e){}
   const fe=u=>new Date(u*1000).toLocaleString('es-EC',{timeZone:'America/Guayaquil',weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const ahora=new Date().toLocaleTimeString('es-EC',{timeZone:'America/Guayaquil',hour:'2-digit',minute:'2-digit'});
   const card=m=>{const r=m[0]==='USD'?1:(ra?ra[m[0]]:0);if(!r)return '';
@@ -1941,8 +1987,7 @@ async function srvEcon(b){
    +(ra?`<div class="srcbar"><div><small>Última actualización del modelo</small><b class="fd">${tl?esc(fe(tl)):'—'} <em>(hora de Ecuador)</em></b></div><div><small>Próxima actualización</small><b class="fd">${tn?esc(fe(tn)):'—'}</b></div><div><small>Fuente</small><b>ExchangeRate-API · open.er-api.com</b></div><div><small>Consultado en EcuaNews</small><b>hoy a las ${esc(ahora)}</b></div></div>
    <div class="cgrid">${MON.map(card).join('')}</div>
    <div class="rd-note">Tipo de cambio referencial de mercado, calculado una vez al día: no es una cotización para operar ni la tasa de ningún banco. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>. Imágenes de billetes en miniatura, solo ilustrativas.</div>`:'<div class="srvmsg">No se pudo cargar el modelo cambiario. Intenta de nuevo en un momento.</div>')
-   +`<h4>Indicadores de Ecuador</h4>`
-   +(ind.length?`<div class="ig">${ind.map(x=>`<div class="ic2"><small>${esc(x.etiqueta)}</small><b>${x.valor?`${esc(x.valor)} <em>${esc(x.unidad||'')}</em>`:'En actualización'}</b>${x.nota?`<small>${esc(x.nota)}</small>`:'<small>Dato pendiente de validación en fuente oficial</small>'}</div>`).join('')}</div>`:'<div class="srvmsg">Los indicadores oficiales se están preparando. Consulta nuevamente más tarde.</div>');
+   +`<div class="srvact"><button class="srvbtn" onclick="srvTab('indicadores')">Ver indicadores económicos de Ecuador →</button></div>`;
   srvConv();
 }
 
@@ -1984,8 +2029,9 @@ async function stripLoad(){
       const ini=new Date(Date.now()-3*864e5).toISOString().slice(0,10);
       const j=await scGet('usgs',()=>J(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=-5.2&maxlatitude=1.7&minlongitude=-92&maxlongitude=-75&minmagnitude=3.5&orderby=time&limit=20&starttime=${ini}`),600000);
       const f=(j.features||[]).slice().sort((a,b)=>b.properties.mag-a.properties.mag),top=f[0];
-      const rec=CUR.filter(n=>EMERG_RE.test(nrm(n.titulo))),sev=Math.max(top?sevSismo(top.properties.mag):0,...rec.map(n=>sevNota(nrm((n.titulo||'')+' '+(n.resumen||'')))),0);
-      scSet('emerg',top?`Sismo M${(+top.properties.mag).toFixed(1)}`:'Sin sismos relevantes',`${top?timeAgo(new Date(top.properties.time).toISOString())+' · ':''}${rec.length} aviso${rec.length===1?'':'s'} hoy`,sev?'sev'+sev:'');
+      let OFi=[];try{OFi=(await scGet('emof',()=>J(`${API}/emergencias`),120000)).items||[];}catch(e){}
+      const rec=CUR.filter(n=>EMERG_RE.test(nrm(n.titulo))&&!NEG_RE.test(nrm(n.titulo))),sev=Math.max(top?sevSismo(top.properties.mag):0,...rec.map(n=>sevNota(nrm((n.titulo||'')+' '+(n.resumen||'')))),...OFi.map(o=>o.nivel),0);
+      const nav=rec.length+OFi.length;scSet('emerg',top?`Sismo M${(+top.properties.mag).toFixed(1)}`:OFi.length?'Aviso oficial':'Sin sismos relevantes',`${top?timeAgo(new Date(top.properties.time).toISOString())+' · ':''}${nav} aviso${nav===1?'':'s'} hoy`,sev?'sev'+sev:'');
     })(),
     (async()=>{
       const [la,lo,nom]=WX_CITIES[wk];
@@ -2027,7 +2073,7 @@ const CATS=[['todas',null,'Todas'],['parati','star','Para ti'],['seguridad','shi
 function buildNav(){
   const sn=document.getElementById('snav');
   sn.innerHTML=`<label class="cityw" id="cityWrap">${I('pin')}<select class="citysel" id="citySel" aria-label="Ciudad" onchange="setCity(this.value)">${CITIES.map(c=>`<option value="${c[0]}">${E(c[1]+' ')}${c[2]}</option>`).join('')}</select></label>
-  <div class="catrow" id="catRow"><button class="catb srvpill" onclick="openSrv()">${I('globe')} Servicios</button>${CATS.map(c=>`<button class="catb${c[0]==='farandula'?' fan':''}" data-cat="${c[0]}" onclick="pickCat('${c[0]}')">${c[1]?I(c[1])+' ':''}${c[2]}</button>`).join('')}</div>`;
+  <div class="catrow" id="catRow"><button class="catb srvpill" onclick="srvEntrada()">${I('globe')} Servicios</button>${CATS.map(c=>`<button class="catb${c[0]==='farandula'?' fan':''}" data-cat="${c[0]}" onclick="pickCat('${c[0]}')">${c[1]?I(c[1])+' ':''}${c[2]}</button>`).join('')}</div>`;
   syncNavUI();
 }
 const MQ=window.matchMedia('(max-width:760px)');
