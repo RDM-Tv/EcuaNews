@@ -1479,7 +1479,11 @@ function fillRails(){
   pushAds();observeAds();
 }
 function renderRails(){
-  const want=innerWidth>=1580&&innerHeight>=720;
+  // Reservar espacio real a ambos lados; evita que el zoom del navegador active rails
+  // cuando no existe margen físico suficiente y terminen estrechando/solapando el contenido.
+  const contentWidth=Math.min(1200, innerWidth-40);
+  const gutter=(innerWidth-contentWidth)/2;
+  const want=innerWidth>=1850&&innerHeight>=850&&gutter>=190;
   if(want===railOn)return;
   railOn=want;
   if(want)fillRails();else ['railL','railR'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML='';});
@@ -1901,7 +1905,7 @@ async function srvEcon(b){
    <div class="cgrid">${MON.map(card).join('')}</div>
    <div class="rd-note">Tipo de cambio referencial de mercado, calculado una vez al día: no es una cotización para operar ni la tasa de ningún banco. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>. Imágenes de billetes en miniatura, solo ilustrativas.</div>`:'<div class="srvmsg">No se pudo cargar el modelo cambiario. Intenta de nuevo en un momento.</div>')
    +`<h4>Indicadores de Ecuador</h4>`
-   +(ind.length?`<div class="ig">${ind.map(x=>`<div class="ic2"><small>${esc(x.etiqueta)}</small><b>${esc(x.valor)} <em>${esc(x.unidad||'')}</em></b>${x.nota?`<small>${esc(x.nota)}</small>`:''}</div>`).join('')}</div>`:'<div class="srvmsg">Aún no se han cargado indicadores oficiales (riesgo país, combustibles, salario básico). Se muestran cuando se publican.</div>');
+   +(ind.length?`<div class="ig">${ind.map(x=>`<div class="ic2"><small>${esc(x.etiqueta)}</small><b>${x.valor?`${esc(x.valor)} <em>${esc(x.unidad||'')}</em>`:'En actualización'}</b>${x.nota?`<small>${esc(x.nota)}</small>`:'<small>Dato pendiente de validación en fuente oficial</small>'}</div>`).join('')}</div>`:'<div class="srvmsg">Los indicadores oficiales se están preparando. Consulta nuevamente más tarde.</div>');
   srvConv();
 }
 
