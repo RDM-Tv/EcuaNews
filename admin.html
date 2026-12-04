@@ -60,7 +60,7 @@ svg text{fill:#8A97AE;font-size:10px}
 
 <div id="appView" class="hide">
 <header><div class="hi">
-  <div class="logo">Ecua<b>News</b><small>Panel</small></div><div class="sp"></div>
+  <div class="logo">Ecua<b>News</b><small>Panel</small></div><span class="pill" id="rolTag"></span><div class="sp"></div>
   <select id="dias" onchange="cargar()"><option value="7">Últimos 7 días</option><option value="14">Últimos 14 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option></select>
   <button class="btn" onclick="cargar()">Actualizar</button>
   <button class="btn" onclick="exportar()">Exportar CSV</button>
@@ -75,32 +75,36 @@ const API=(function(){try{const p=new URLSearchParams(location.search).get('api'
 const $=id=>document.getElementById(id);
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=v=>Number(v||0).toLocaleString('es-EC');
-let TOKEN=sessionStorage.getItem('ecua_admin')||'',TAB='resumen',RES=null,FUE=null,PING={};
+let TOKEN=sessionStorage.getItem('ecua_admin')||'',TAB='resumen',RES=null,FUE=null,PING={},ME={rol:'',permisos:[]};
+const puede=p=>ME.permisos.includes(p);
 
-async function api(path){
-  const r=await fetch(API+path,{headers:{'x-admin-token':TOKEN}});
+async function api(path,opts){
+  opts=opts||{};
+  const r=await fetch(API+path,{method:opts.method||'GET',headers:Object.assign({'x-admin-token':TOKEN},opts.body?{'content-type':'application/json'}:{}),body:opts.body?JSON.stringify(opts.body):undefined});
   const tipo=r.headers.get('content-type')||'';
   if(!/json/i.test(tipo)){
     if(r.status===404)throw new Error('El servidor todavía no tiene esta función. Sube la versión nueva de los archivos del backend (stats.js y los demás de la última entrega) y espera a que Render termine de reiniciar.');
     throw new Error('El servidor respondió algo inesperado (HTTP '+r.status+'). Si Render está reiniciando, espera 1 minuto y reintenta.');
   }
+  if(r.status===403){const j=await r.json().catch(()=>({}));throw new Error(j.error||'Tu rol no tiene permiso para esto');}
   if(r.status===401||r.status===429){const j=await r.json().catch(()=>({}));throw Object.assign(new Error(j.error||'Acceso denegado'),{auth:true});}
   if(r.status===503){const j=await r.json().catch(()=>({}));throw Object.assign(new Error(j.error||'Servicio no disponible'),{auth:true});}
-  return r.json();
+  const j=await r.json();if(opts.method&&opts.method!=='GET'&&j&&j.ok===false)throw new Error(j.error||'Error');return j;
 }
 function verClave(){const i=$('tok'),b=$('verClave'),ver=i.type==='password';i.type=ver?'text':'password';b.textContent=ver?'Ocultar':'Mostrar';i.focus();}
 async function entrar(){
   TOKEN=$('tok').value.trim();$('loginErr').textContent='';
   if(!TOKEN){$('loginErr').textContent='Escribe la clave.';return;}
-  try{PING=await api('/admin/ping');sessionStorage.setItem('ecua_admin',TOKEN);$('loginView').classList.add('hide');$('appView').classList.remove('hide');armarTabs();cargar();}
+  try{PING=await api('/admin/ping');ME=await api('/admin/yo');sessionStorage.setItem('ecua_admin',TOKEN);$('loginView').classList.add('hide');$('appView').classList.remove('hide');armarTabs();cargar();}
   catch(e){$('loginErr').textContent=e.auth?e.message:'No se pudo conectar con el servidor (si estaba dormido, espera 1 minuto y reintenta).';}
 }
 function salir(){sessionStorage.removeItem('ecua_admin');TOKEN='';location.reload();}
-const TABS=[['resumen','Resumen'],['fuentes','Fuentes de noticias'],['audiencia','Audiencia'],['contenido','Contenido y compartidos'],['publicidad','Publicidad'],['probar','Probar una fuente nueva']];
-function armarTabs(){$('tabs').innerHTML=TABS.map(t=>`<button class="${t[0]===TAB?'on':''}" onclick="TAB='${t[0]}';armarTabs();pintar()">${t[1]}</button>`).join('');}
+const TABS=[['resumen','Resumen','resumen'],['fuentes','Fuentes de noticias','fuentes'],['noticias','Noticias','noticias'],['reportes','Reportes','reportes'],['duplicados','Duplicados','duplicados'],['audiencia','Audiencia','audiencia'],['contenido','Contenido y compartidos','contenido'],['publicidad','Publicidad','publicidad'],['indicadores','Indicadores','indicadores'],['notificar','Avisos push','notificar'],['probar','Probar una fuente nueva','probar'],['sistema','Sistema','sistema'],['seguridad','Seguridad y roles','seguridad']];
+function armarTabs(){const ok=TABS.filter(t=>puede(t[2]));if(!ok.some(t=>t[0]===TAB)&&ok[0])TAB=ok[0][0];$('rolTag').textContent=ME.rol?('Rol: '+ME.rol):'';$('tabs').innerHTML=ok.map(t=>`<button class="${t[0]===TAB?'on':''}" onclick="TAB='${t[0]}';armarTabs();pintar()">${t[1]}</button>`).join('');}
 
 async function cargar(){
   $('main').innerHTML='<div class="card">Cargando…</div>';
+  if(!puede('resumen')){RES={};FUE={};pintar();return;}
   const d=$('dias').value;
   try{
     const [r,f]=await Promise.all([api('/admin/resumen?dias='+d),api('/admin/fuentes?dias='+Math.min(d,30))]);
@@ -109,6 +113,7 @@ async function cargar(){
 }
 function pintar(){
   if(!RES)return;
+  if(ASYNC_V[TAB]){$('main').innerHTML='<div class="card">Cargando…</div>';ASYNC_V[TAB]().catch(errVista);return;}
   const v={resumen:vResumen,fuentes:vFuentes,audiencia:vAudiencia,contenido:vContenido,publicidad:vPublicidad,probar:vProbar}[TAB];
   $('main').innerHTML=v();
   if(TAB==='resumen')dibujarResumen();
@@ -233,6 +238,85 @@ function vPublicidad(){
   ${fm.map(a=>`<tr><td>${esc(a.k)}</td><td><span class="pill">${esc({rail:'barra lateral',inline:'franja',box:'cuadro',banner:'banner grande'}[a.f]||a.f)}</span></td><td class="n">${N(a.vistas)}</td><td class="n">${N(a.clics)}</td><td class="n">${a.vistas?(100*a.clics/a.vistas).toFixed(2)+'%':'—'}</td></tr>`).join('')}</table></div></div>
   <div class="card"><h2>Día por día <small><select id="selAd" onchange="pintarAd()">${nombres.map(n=>`<option>${esc(n)}</option>`).join('')}</select></small></h2><div id="chAd"></div></div>`+`<script>setTimeout(pintarAd,0)<\/script>`;
 }
+/* ═════════ PANEL: NOTICIAS · REPORTES · DUPLICADOS · INDICADORES · AVISOS · SISTEMA · SEGURIDAD ═════════ */
+const CIU=['nacional','quito','guayaquil','cuenca','manta','portoviejo','ambato','loja','esmeraldas','santo domingo','machala','ibarra','riobamba','internacional'];
+const CATA=['general','seguridad','politica','economia','transito','salud','educacion','deportes','tecnologia','farandula','internacional'];
+const MOTIVO={duplicada:'Noticia duplicada',enlace_roto:'Enlace roto',categoria_incorrecta:'Categoría incorrecta',ciudad_incorrecta:'Ciudad incorrecta',otro:'Otro problema'};
+const opt=(l,sel)=>l.map(x=>`<option value="${esc(x)}" ${x===sel?'selected':''}>${esc(x)}</option>`).join('');
+const fecha=iso=>{try{return new Date(iso).toLocaleString('es-EC',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
+const ASYNC_V={noticias:()=>vNoticias(),reportes:()=>vReportes(),duplicados:()=>vDuplicados(),indicadores:()=>vIndicadores(),notificar:()=>vNotificar(),sistema:()=>vSistema(),seguridad:()=>vSeguridad()};
+const msg=(t,ok)=>`<div class="note" style="${ok?'':'background:rgba(232,37,58,.1);border-color:rgba(232,37,58,.4);color:#ffb3bb'}">${esc(t)}</div>`;
+async function accion(fn,okTxt){try{await fn();if(okTxt)alert(okTxt);}catch(e){alert('No se pudo: '+e.message);}}
+
+let NF={q:'',ciudad:'',categoria:'',off:0},NLIST=[];
+async function vNoticias(){
+  const p=new URLSearchParams({limit:30,offset:NF.off});if(NF.q)p.set('q',NF.q);if(NF.ciudad)p.set('ciudad',NF.ciudad);if(NF.categoria)p.set('categoria',NF.categoria);
+  const j=await api('/admin/noticias?'+p);NLIST=j.noticias||[];
+  const ed=puede('clasificar'),re=puede('retirar');
+  $('main').innerHTML=`<div class="card"><h2>Noticias <small>${N(j.total)} en total con este filtro</small></h2>
+   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px"><input id="nq" class="btn" style="min-width:220px;cursor:text" placeholder="Buscar en titular, resumen o medio" value="${esc(NF.q)}" onkeydown="if(event.key==='Enter')buscarN()">
+   <select id="nc"><option value="">Todas las ciudades</option>${opt(CIU,NF.ciudad)}</select><select id="nk"><option value="">Todas las categorías</option>${opt(CATA,NF.categoria)}</select><button class="btn" onclick="buscarN()">Buscar</button></div>
+   <div class="tw"><table><tr><th>Fecha</th><th>Medio</th><th>Titular</th><th>Ciudad</th><th>Categoría</th><th></th></tr>
+   ${NLIST.map((n,i)=>`<tr><td>${esc(fecha(n.publicado_en))}</td><td>${esc(n.fuente_nombre)}</td><td style="max-width:420px"><a href="${esc(n.url)}" target="_blank" rel="noopener" style="color:#fff">${esc(n.titulo)}</a></td>
+   <td>${ed?`<select id="c${i}">${opt(CIU,n.ciudad)}</select>`:esc(n.ciudad)}</td><td>${ed?`<select id="k${i}">${opt(CATA,n.categoria)}</select>`:esc(n.categoria)}</td>
+   <td style="white-space:nowrap">${ed?`<button class="btn" onclick="guardarN(${i})">Guardar</button> `:''}${re?`<button class="btn" style="border-color:#E8253A" onclick="retirarN(${i})">Retirar</button>`:''}</td></tr>`).join('')||'<tr><td colspan="6">Sin resultados.</td></tr>'}</table></div>
+   <div style="display:flex;gap:8px;margin-top:12px"><button class="btn" ${NF.off?'':'disabled'} onclick="NF.off=Math.max(0,NF.off-30);vNoticias()">← Anteriores</button><button class="btn" ${(NF.off+30)<(j.total||0)?'':'disabled'} onclick="NF.off+=30;vNoticias()">Siguientes →</button></div></div>`;
+}
+function buscarN(){NF={q:$('nq').value.trim(),ciudad:$('nc').value,categoria:$('nk').value,off:0};vNoticias().catch(errVista);}
+function guardarN(i){const n=NLIST[i];accion(async()=>{await api('/admin/noticias/'+n.id,{method:'PATCH',body:{ciudad:$('c'+i).value,categoria:$('k'+i).value}});},'Guardado.');}
+function retirarN(i){const n=NLIST[i];if(!confirm('¿Retirar esta noticia de EcuaNews?\n\n'+n.titulo))return;accion(async()=>{await api('/admin/noticias/'+n.id,{method:'DELETE'});await vNoticias();},'Noticia retirada.');}
+function errVista(e){if(e.auth){salir();return;}$('main').innerHTML=msg('No se pudo cargar esta sección: '+e.message);}
+
+async function vReportes(){
+  const j=await api('/admin/reportes?estado=pendiente');
+  $('main').innerHTML=`<div class="card"><h2>Reportes de lectores <small>pendientes</small></h2>${j.aviso?msg(j.aviso):''}
+   ${(j.reportes||[]).length?`<div class="tw"><table><tr><th>Fecha</th><th>Motivo</th><th>Noticia</th><th></th></tr>${j.reportes.map(r=>`<tr><td>${esc(fecha(r.creado_en))}</td><td>${esc(MOTIVO[r.motivo]||r.motivo)}${r.nota?`<br><span class="errtxt">${esc(r.nota)}</span>`:''}</td>
+   <td style="max-width:440px">${r.noticia?`<a href="${esc(r.noticia.url)}" target="_blank" rel="noopener" style="color:#fff">${esc(r.noticia.titulo)}</a><br><span class="pill">${esc(r.noticia.fuente_nombre)}</span> <span class="pill">${esc(r.noticia.ciudad)}</span> <span class="pill">${esc(r.noticia.categoria)}</span>`:'<i>La noticia ya no existe</i>'}</td>
+   <td style="white-space:nowrap"><button class="btn" onclick="atenderR(${r.id},'resuelto')">Resuelto</button> <button class="btn" onclick="atenderR(${r.id},'descartado')">Descartar</button></td></tr>`).join('')}</table></div>`:'<p style="color:var(--mute)">No hay reportes pendientes.</p>'}</div>`;
+}
+function atenderR(id,estado){accion(async()=>{await api('/admin/reportes/'+id,{method:'POST',body:{estado}});await vReportes();});}
+
+async function vDuplicados(){
+  const j=await api('/admin/duplicados'),re=puede('retirar');
+  $('main').innerHTML=`<div class="card"><h2>Posibles duplicados <small>mismo titular en las últimas 48 horas</small></h2>
+  ${(j.grupos||[]).length?j.grupos.map(g=>`<div style="border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:10px"><b style="font-size:13px">${esc(g[0].titulo)}</b>${g.map(n=>`<div style="display:flex;gap:10px;align-items:center;margin-top:6px;font-size:12.5px"><span class="pill">${esc(n.fuente_nombre)}</span><a href="${esc(n.url)}" target="_blank" rel="noopener" style="color:#9ec3ff;flex:1">${esc(n.titulo)}</a><span style="color:var(--mute)">${esc(fecha(n.publicado_en))}</span>${re?`<button class="btn" style="border-color:#E8253A" onclick="retirarD('${esc(n.id)}')">Retirar</button>`:''}</div>`).join('')}</div>`).join(''):'<p style="color:var(--mute)">No se detectaron duplicados.</p>'}
+  <div class="note" style="margin-top:12px">Es una ayuda: los titulares muy parecidos de medios distintos suelen ser la misma noticia. Revisa antes de retirar.</div></div>`;
+}
+function retirarD(id){if(!confirm('¿Retirar esta noticia?'))return;accion(async()=>{await api('/admin/noticias/'+id,{method:'DELETE'});await vDuplicados();});}
+
+async function vIndicadores(){
+  const j=await api('/admin/indicadores');
+  $('main').innerHTML=`<div class="card"><h2>Indicadores económicos <small>los ve el público en Servicios → Economía</small></h2>${j.aviso?msg(j.aviso):''}
+  <div class="tw"><table><tr><th>Indicador</th><th>Valor</th><th>Unidad</th><th>Nota / fuente</th><th>Actualizado</th><th></th></tr>${(j.indicadores||[]).map((x,i)=>`<tr><td><b>${esc(x.etiqueta)}</b></td><td><input id="iv${i}" class="btn" style="width:110px;cursor:text" value="${esc(x.valor||'')}" placeholder="vacío = oculto"></td><td>${esc(x.unidad||'')}</td><td><input id="in${i}" class="btn" style="width:240px;cursor:text" value="${esc(x.nota||'')}" placeholder="Ej.: Fuente BCE, nov 2026"></td><td>${x.valor?esc(fecha(x.actualizado_en)):'—'}</td><td><button class="btn" onclick="guardarI('${esc(x.clave)}',${i})">Guardar</button></td></tr>`).join('')}</table></div>
+  <div class="note" style="margin-top:12px">Solo se muestran al público los indicadores que tengan un valor. EcuaNews no inventa cifras: escribe el dato oficial y su fuente.</div></div>`;
+}
+function guardarI(clave,i){accion(async()=>{await api('/admin/indicadores/'+clave,{method:'PUT',body:{valor:$('iv'+i).value,nota:$('in'+i).value}});},'Guardado.');}
+
+async function vNotificar(){
+  $('main').innerHTML=`<div class="card"><h2>Enviar un aviso push <small>llega a los celulares y computadoras que activaron alertas</small></h2>
+  <div style="display:grid;gap:10px;max-width:560px"><input id="at" class="btn" style="cursor:text" maxlength="80" placeholder="Título (máx. 80 caracteres)"><textarea id="ac" class="btn" style="cursor:text;min-height:80px" maxlength="160" placeholder="Mensaje (máx. 160 caracteres)"></textarea><input id="au" class="btn" style="cursor:text" placeholder="Enlace opcional (https://…)">
+  <div><small style="color:var(--mute)">Solo a estas ciudades (vacío = a todos):</small><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px">${CIU.filter(c=>c!=='nacional'&&c!=='internacional').map(c=>`<label style="font-size:12.5px"><input type="checkbox" class="acc" value="${c}"> ${c}</label>`).join('')}</div></div>
+  <button class="btn" style="background:var(--am);color:#111;font-weight:700" onclick="enviarA()">Enviar aviso</button></div>
+  <div class="note" style="margin-top:14px">Úsalo solo para avisos importantes. Cada envío queda registrado con el rol de quien lo hizo.</div></div>`;
+}
+function enviarA(){const t=$('at').value.trim(),c=$('ac').value.trim();if(!t||!c){alert('Escribe el título y el mensaje.');return;}if(!confirm('¿Enviar este aviso ahora?\n\n'+t+'\n'+c))return;
+  accion(async()=>{const j=await api('/admin/notificar',{method:'POST',body:{titulo:t,cuerpo:c,url:$('au').value.trim(),ciudades:[...document.querySelectorAll('.acc:checked')].map(x=>x.value)}});alert('Enviado a '+j.enviadas+' de '+j.dispositivos+' dispositivos.');});}
+
+async function vSistema(){
+  const j=await api('/admin/sistema'),bien=j.escritura==='service_role',h=Math.floor(j.uptime_s/3600),m=Math.floor(j.uptime_s%3600/60);
+  const k=(n,l,s)=>`<div class="kpi"><div class="n">${n==null?'—':N(n)}</div><div class="l">${l}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
+  $('main').innerHTML=`<div class="kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px">${k(j.noticias_total,'Noticias guardadas')}${k(j.noticias_24h,'Noticias en 24 horas')}${k(j.reportes_pendientes,'Reportes pendientes')}${k(j.suscriptores_push,'Dispositivos con alertas')}${k(j.fuentes_total,'Fuentes activas',N(j.fuentes_con_falla)+' con falla')}</div>
+  <div class="card"><h2>Estado del servidor</h2><table><tr><td>Versión</td><td>${esc(j.version)} · Node ${esc(j.node)}</td></tr><tr><td>Tiempo encendido</td><td>${h} h ${m} min</td></tr>
+  <tr><td>Escritura en la base</td><td><span class="dot ${bien?'ok':'bad'}"></span>${bien?'Con la clave service_role (correcto)':esc(j.escritura)}</td></tr></table></div>`;
+}
+
+async function vSeguridad(){
+  const j=await api('/admin/seguridad');
+  $('main').innerHTML=`<div class="card"><h2>Roles y permisos</h2><div class="tw"><table><tr><th>Rol</th><th>Qué puede hacer</th><th>Clave</th></tr>${j.roles.map(r=>`<tr><td><b>${esc(r.rol)}</b></td><td>${esc(r.descripcion)}</td><td><span class="dot ${r.clave_configurada?'ok':'na'}"></span>${r.clave_configurada?'configurada':'sin configurar'}</td></tr>`).join('')}</table></div>
+  <div class="note" style="margin-top:12px">Para crear claves de otros roles, en Render → Environment agrega <code>ROLE_TOKENS</code> con este formato (cada clave de 12 o más caracteres, distinta a la tuya):<br><code>{"editor":"clave-larga-1","moderador":"clave-larga-2"}</code><br>Cada persona entra a este panel con la clave de su rol y solo ve lo que ese rol permite.</div></div>
+  <div class="card"><h2>Registro de acciones <small>últimas 100</small></h2>${j.aviso?msg(j.aviso):''}${(j.auditoria||[]).length?`<div class="tw"><table><tr><th>Cuándo</th><th>Rol</th><th>Acción</th><th>Objetivo</th></tr>${j.auditoria.map(a=>`<tr><td>${esc(fecha(a.creado_en))}</td><td>${esc(a.rol)}</td><td>${esc(a.accion)}</td><td>${esc(a.objetivo||'')}</td></tr>`).join('')}</table></div>`:'<p style="color:var(--mute)">Aún no hay acciones registradas.</p>'}</div>`;
+}
+
 function pintarAd(){
   const s=$('selAd');if(!s||!$('chAd'))return;const dia=(RES.anuncios_diario||[]).filter(x=>x.k===s.value);
   $('chAd').innerHTML=dia.length?chart(dia.map(x=>x.dia),[{n:'Impresiones',c:'#4C8DFF',v:dia.map(x=>x.vistas)},{n:'Clics',c:'#F5C800',v:dia.map(x=>x.clics)}],180):'<div style="color:var(--mute);font-size:13px">Sin datos.</div>';
@@ -242,5 +326,5 @@ async function exportar(){
     const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='ecuanews-estadisticas.csv';a.click();}
   catch(e){alert('No se pudo exportar: '+e.message);}
 }
-if(TOKEN){api('/admin/ping').then(p=>{PING=p;$('loginView').classList.add('hide');$('appView').classList.remove('hide');armarTabs();cargar();}).catch(()=>{sessionStorage.removeItem('ecua_admin');TOKEN='';});}
+if(TOKEN){api('/admin/ping').then(async p=>{PING=p;ME=await api('/admin/yo');$('loginView').classList.add('hide');$('appView').classList.remove('hide');armarTabs();cargar();}).catch(()=>{sessionStorage.removeItem('ecua_admin');TOKEN='';});}
 </script></body></html>

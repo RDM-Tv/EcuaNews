@@ -213,6 +213,40 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 .rdbox.rd-contrast .rd-date,.rdbox.rd-contrast .rd-meta,.rdbox.rd-contrast .rd-note,.rdbox.rd-contrast .rd-th{color:#ddd}
 
 /* ── Servicios: pantalla completa ── */
+/* ── Franja de servicios (portada) ── */
+.srvwrap{max-width:1240px;margin:0 auto;padding:14px 16px 0}
+.strip-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.strip-h h3{font-family:'Sora',sans-serif;font-size:13px;letter-spacing:.3px;text-transform:uppercase;color:var(--mute)}
+.strip-all{background:none;border:none;color:var(--amt);font:700 12.5px 'Sora',sans-serif;cursor:pointer;padding:4px 2px}
+.strip-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.sc{display:grid;grid-template-columns:34px 1fr;grid-template-areas:"i t" "i v" "i s";column-gap:10px;align-items:center;text-align:left;background:var(--mid);color:var(--fg);border:1px solid var(--bd);border-radius:14px;padding:11px 12px;cursor:pointer;font-family:inherit;transition:transform .12s,border-color .12s}
+.sc:hover{transform:translateY(-2px);border-color:var(--am)}
+.sc-i{grid-area:i;font-size:26px;line-height:1;text-align:center}
+.sc-t{grid-area:t;font:700 10.5px 'Sora',sans-serif;color:var(--mute);text-transform:uppercase;letter-spacing:.4px}
+.sc-v{grid-area:v;font:800 15px 'Sora',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc-s{grid-area:s;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sc.sev3{border-color:#E8253A;box-shadow:0 0 0 1px #E8253A inset}.sc.sev3 .sc-v{color:#E8253A}
+.sc.sev2{border-color:#F28C1B}.sc.sev2 .sc-v{color:#F28C1B}.sc.sev1{border-color:#F5C800}
+.sc.live{border-color:var(--red)}.sc.live .sc-v{color:var(--red)}
+@media(max-width:900px){.strip-g{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;padding-bottom:6px;scrollbar-width:none}.sc{flex:0 0 205px;scroll-snap-align:start}}
+.catb.srvpill{background:var(--am);color:var(--onam);border-color:transparent;font-weight:800}
+/* ── Panel de servicios: menú hamburguesa en celular ── */
+.srvham{display:none;align-items:center;justify-content:center;background:var(--soft);border:1px solid var(--bd2);color:var(--fg);border-radius:8px;min-width:40px;height:38px;cursor:pointer}
+.srvham svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round}
+.srvcur{display:none;color:var(--amt)}
+.srvhead .rd-x{margin-left:auto}
+.srvmenu{display:none}
+@media(max-width:760px){
+  .srvham{display:flex}.srvcur{display:inline}.srvtabs{display:none}.srvhead h2{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis}.srvhead .rd-x{margin-left:0}
+  .srvmenu.open{display:block;position:absolute;left:0;right:0;top:58px;z-index:6;background:var(--mid);border-bottom:1px solid var(--bd);box-shadow:0 14px 30px rgba(0,0,0,.45);padding:8px}
+  .srvmi{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:none;border-radius:12px;color:var(--fg);padding:12px;cursor:pointer;font-family:inherit}
+  .srvmi.on{background:var(--soft);box-shadow:inset 3px 0 0 var(--am)}
+  .srvmi .mi-i{font-size:26px;width:34px;text-align:center}.srvmi b{display:block;font:700 15px 'Sora',sans-serif}.srvmi small{color:var(--mute);font-size:12px}
+}
+.pchips{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.pchips button{background:var(--soft);border:1px solid var(--bd2);color:var(--fg);border-radius:999px;padding:7px 14px;font:600 12.5px 'Sora',sans-serif;cursor:pointer}
+.pchips button.on{background:var(--am);color:var(--onam);border-color:transparent}
+
 #srvModal{position:fixed;inset:0;z-index:340;display:none;flex-direction:column;background:var(--bg);color:var(--fg)}
 #srvModal.show{display:flex}
 .srvhead{display:flex;align-items:center;gap:12px;padding:10px clamp(10px,2.4vw,28px);background:var(--mid);border-bottom:1px solid var(--bd);padding-top:max(10px,env(safe-area-inset-top,0px))}
@@ -670,6 +704,7 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
 </div>
 -->
 
+<div class="srvwrap"><section id="srvStrip" class="srvstrip" aria-label="Servicios de EcuaNews"></section></div>
 <div class="main">
   <div id="container">
     <div class="loadwrap"><div class="spinner"></div><div class="loadtxt">Cargando noticias de Ecuador…</div></div>
@@ -693,7 +728,7 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
   <div class="dr-foot" id="drStatus"></div>
 </aside>
 <div id="intModal" onclick="if(event.target===this)closeInterests()"><div class="intbox"><h3>Elige tus intereses</h3><p>"Para ti" mostrará primero estos temas. Se guardan solo en tu dispositivo y puedes cambiarlos o borrarlos cuando quieras.</p><div class="intgrid" id="intGrid"></div><div class="introw"><button onclick="clearInterests()">Borrar</button><button onclick="closeInterests()">Cancelar</button><button class="pri" onclick="saveInterests()">Guardar</button></div></div></div>
-<div id="srvModal" role="dialog" aria-modal="true" aria-label="Servicios"><div class="srvhead" id="srvHead"></div><div class="srvbody" id="srvBody"></div></div>
+<div id="srvModal" role="dialog" aria-modal="true" aria-label="Servicios"><div class="srvhead" id="srvHead"></div><div class="srvmenu" id="srvMenu"></div><div class="srvbody" id="srvBody"></div></div>
 <div id="readModal" onclick="if(event.target===this)closeReader()"><div class="rdbox" id="readBox" role="dialog" aria-modal="true"></div></div>
 <div id="histModal" class="mdl" onclick="if(event.target===this)closeHistory()"><div class="intbox" id="histBox"></div></div>
 <div id="instModal" onclick="if(event.target===this)closeInstall()"><div class="intbox" id="instBox"></div></div>
@@ -851,7 +886,7 @@ function syncNavUI(){
   const sel=document.getElementById('citySel');if(sel)sel.value=ciudad;
   document.querySelectorAll('.catb').forEach(b=>b.classList.toggle('on',b.dataset.cat===cat));
 }
-function setCity(c){leaveSaved();ciudad=c;syncProfileSoon();pagina=0;renderSponsor();syncNavUI();closeDrawer();fetchNews();loadWeather();}
+function setCity(c){leaveSaved();ciudad=c;setTimeout(()=>{if(typeof stripLoad==='function')stripLoad();},300);syncProfileSoon();pagina=0;renderSponsor();syncNavUI();closeDrawer();fetchNews();loadWeather();}
 function setCat(c){leaveSaved();cat=c;pagina=0;syncNavUI();closeDrawer();fetchNews();}
 function pickCat(id){if(id==='parati')setForYou();else setCat(id);}
 function debounceSearch(){leaveSaved();markSearch();clearTimeout(searchTimer);searchTimer=setTimeout(()=>{pagina=0;fetchNews(false);},400);}
@@ -1745,13 +1780,21 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeReader();close
 
 /* ═════════ SERVICIOS · PANTALLA COMPLETA: MAPA · DEPORTES · EMERGENCIAS · ECONOMÍA · CLIMA ═════════ */
 const SRV_TABS=[['mapa','Mapa'],['deportes','Deportes en vivo'],['emerg','Emergencias'],['econ','Economía'],['clima','Clima']];
-let SRV_TAB='mapa',SRV_TIMER=null;
+let SRV_TAB='mapa',SRV_TIMER=null,SRV_ALL=false;
 function openSrv(t){closeDrawer();SRV_TAB=t||SRV_TAB;document.getElementById('srvModal').classList.add('show');document.body.style.overflow='hidden';renderSrv();}
 function closeSrv(){clearInterval(SRV_TIMER);const m=document.getElementById('srvModal');if(m)m.classList.remove('show');document.body.style.overflow='';}
 function srvTab(t){SRV_TAB=t;renderSrv();}
+const SRV_INFO={mapa:['🗺️','Mapa','Noticias por provincia'],deportes:['⚽','Deportes en vivo','Marcadores y resultados'],emerg:['🚨','Emergencias','Sismos y avisos por nivel'],econ:['💵','Economía','Dólar, monedas e indicadores'],clima:['⛅','Clima','Pronóstico de 7 días']};
+function srvMenu(force){
+  const m=document.getElementById('srvMenu'),h=document.getElementById('srvHam');if(!m)return;
+  const abrir=typeof force==='boolean'?force:!m.classList.contains('open');
+  m.classList.toggle('open',abrir);if(h)h.setAttribute('aria-expanded',String(abrir));
+}
 async function renderSrv(){
   clearInterval(SRV_TIMER);
-  document.getElementById('srvHead').innerHTML=`<button class="rd-x" onclick="closeSrv()" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><h2>Servicios</h2><div class="srvtabs" role="tablist">${SRV_TABS.map(t=>`<button role="tab" aria-selected="${t[0]===SRV_TAB}" class="${t[0]===SRV_TAB?'on':''}" onclick="srvTab('${t[0]}')">${t[1]}</button>`).join('')}</div>`;
+  document.getElementById('srvHead').innerHTML=`<button class="srvham" id="srvHam" onclick="srvMenu()" aria-label="Menú de servicios" aria-expanded="false" aria-controls="srvMenu"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h2>Servicios<span class="srvcur"> · ${SRV_INFO[SRV_TAB][1]}</span></h2><div class="srvtabs" role="tablist">${SRV_TABS.map(t=>`<button role="tab" aria-selected="${t[0]===SRV_TAB}" class="${t[0]===SRV_TAB?'on':''}" onclick="srvTab('${t[0]}')">${t[1]}</button>`).join('')}</div><button class="rd-x" onclick="closeSrv()" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  document.getElementById('srvMenu').innerHTML=SRV_TABS.map(t=>{const i=SRV_INFO[t[0]];return `<button class="srvmi ${t[0]===SRV_TAB?'on':''}" onclick="srvTab('${t[0]}')"><span class="mi-i" aria-hidden="true">${i[0]}</span><span><b>${i[1]}</b><small>${i[2]}</small></span></button>`;}).join('');
+  srvMenu(false);
   const b=document.getElementById('srvBody');b.scrollTop=0;b.innerHTML='<div class="srvmsg">Cargando…</div>';
   const fn={mapa:srvMapa,deportes:srvDeportes,emerg:srvEmerg,econ:srvEcon,clima:srvClima}[SRV_TAB],tab=SRV_TAB;
   try{await fn(b);}catch(e){if(SRV_TAB===tab)b.innerHTML='<div class="srvmsg">No se pudo cargar esta sección. Intenta de nuevo en un momento.</div>';}
@@ -1798,14 +1841,14 @@ async function srvDeportes(b){
     if(r.status===404){falla('El servidor aún no tiene el servicio de marcadores. Falta subir <b>servicios.js</b> e <b>index.js</b> al backend.');return;}
     const j=await r.json().catch(()=>({ok:false}));
     if(!j.ok){falla('El marcador no está disponible ahora mismo (ESPN no respondió).'+(j.detalle?'<br><small>'+esc(j.detalle.join(' · '))+'</small>':''));return;}
-    const P=j.partidos||[],hoy=new Date().toDateString();
+    const TODOS=j.partidos||[],PRIN=TODOS.filter(p=>p.principal),P=(SRV_ALL||!PRIN.length)?TODOS:PRIN,hoy=new Date().toDateString();
     const tm=(t,m)=>`<div class="tm">${t.escudo?`<img src="${safeUrl(t.escudo)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">`:'<i class="tmx"></i>'}<span>${esc(t.nombre)}</span>${m?`<b>${esc(t.goles||'0')}</b>`:''}</div>`;
     const card=p=>{const m=p.estado!=='pre';return `<div class="pt ${p.estado==='in'?'live':''}"><div class="pl2"><span>${esc(p.liga)}</span><span>${p.estado==='in'?'<i class="lv">● EN VIVO</i> '+esc(p.detalle):p.estado==='post'?esc((p.detalle||'Final')+' · '+fhora(p.fecha)):esc(fhora(p.fecha))}</span></div>${tm(p.local,m)}${tm(p.visita,m)}</div>`;};
     const vivo=P.filter(p=>p.estado==='in'),hy=P.filter(p=>p.estado==='pre'&&new Date(p.fecha).toDateString()===hoy),prox=P.filter(p=>p.estado==='pre'&&new Date(p.fecha).toDateString()!==hoy),fin=P.filter(p=>p.estado==='post');
     const sec=(t,l,c)=>l.length?`<section class="psec"><h4><span class="dot ${c}"></span>${t} <em>${l.length}</em></h4><div class="pgrid">${l.map(card).join('')}</div></section>`:'';
-    b.innerHTML=`<div class="psum"><div class="${vivo.length?'on':''}"><b>${vivo.length}</b><span>En vivo</span></div><div><b>${hy.length}</b><span>Hoy</span></div><div><b>${prox.length}</b><span>Próximos</span></div><div><b>${fin.length}</b><span>Resultados</span></div></div>`
-      +(P.length?sec('En vivo ahora',vivo,'r')+sec('Hoy',hy,'a')+sec('Próximos partidos',prox,'a')+sec('Resultados recientes',fin,'g'):'<div class="srvmsg">No hay partidos en estos días.</div>')
-      +(j.sin_partidos&&j.sin_partidos.length?`<div class="rd-note">Sin partidos entre 3 días atrás y 6 días adelante: ${esc(j.sin_partidos.join(', '))}.</div>`:'')
+    b.innerHTML=`<div class="pchips"><button class="${!SRV_ALL?'on':''}" onclick="SRV_ALL=false;srvTab('deportes')">Ligas principales (${PRIN.length})</button><button class="${SRV_ALL?'on':''}" onclick="SRV_ALL=true;srvTab('deportes')">Todo el mundo (${TODOS.length})</button></div><div class="psum"><div class="${vivo.length?'on':''}"><b>${vivo.length}</b><span>En vivo</span></div><div><b>${hy.length}</b><span>Hoy</span></div><div><b>${prox.length}</b><span>Próximos</span></div><div><b>${fin.length}</b><span>Resultados</span></div></div>`
+      +(P.length?sec('En vivo ahora',vivo,'r')+sec('Hoy',hy,'a')+sec('Próximos partidos',prox,'a')+sec('Resultados recientes',fin,'g'):`<div class="srvmsg">No hay partidos entre ayer y pasado mañana.${j.diag?'<br><small>ESPN respondió '+j.diag.respondieron+' de '+j.diag.consultas+' consultas.</small>':''}</div>`)
+      +(j.sin_partidos&&j.sin_partidos.length?`<div class="rd-note">Ligas principales sin partidos entre ayer y pasado mañana: ${esc(j.sin_partidos.join(', '))}.</div>`:'')
       +`<div class="rd-note">Datos: ESPN. Se actualiza cada minuto y puede tener unos minutos de retraso. Los marcadores se muestran solo cuando el partido ya empezó.</div><div class="srvact"><button class="srvbtn" onclick="closeSrv();setCat('deportes')">Ver noticias de Deportes</button></div>`;
   };
   await pintar();
@@ -1832,7 +1875,7 @@ async function srvEmerg(b){
 }
 
 /* ── Economía: modelo cambiario con fecha, hora y fuente · billetes ── */
-const MON=[['USD','Dólar estadounidense','','usd','Moneda de Ecuador','Billete de 100 dólares'],['EUR','Euro','','eur','','Billete de 100 euros'],['JPY','Yen japonés','','jpy','','Billete de 100 yenes (serie histórica)'],['ARS','Peso argentino','','ars','Tipo de cambio oficial referencial','Billete de 2.000 pesos'],['COP','Peso colombiano','',null],['PEN','Sol peruano','','pen','','Billete de 100 soles'],['BRL','Real brasileño','','brl','','Billete de 100 reales'],['MXN','Peso mexicano','','mxn','','Billete de 200 pesos']];
+const MON=[['USD','Dólar estadounidense','','usd','Moneda de Ecuador','Billete de 100 dólares'],['EUR','Euro','','eur','','Billete de 100 euros'],['JPY','Yen japonés','','jpy','','Billete de 100 yenes (serie histórica)'],['ARS','Peso argentino','','ars','Tipo de cambio oficial referencial','Billete de 2.000 pesos'],['COP','Peso colombiano','','cop','','Billete de 1.000 pesos'],['PEN','Sol peruano','','pen','','Billete de 100 soles'],['BRL','Real brasileño','','brl','','Billete de 100 reales'],['MXN','Peso mexicano','','mxn','','Billete de 200 pesos']];
 const dec=c=>(c==='JPY'||c==='COP')?0:2;
 function srvConv(){const a=parseFloat(String(document.getElementById('srvAmt').value).replace(',','.'))||0;document.querySelectorAll('#srvBody .cv').forEach(e=>{e.textContent=fnum(a*parseFloat(e.dataset.r),dec(e.dataset.c))+' '+e.dataset.c;});}
 async function srvEcon(b){
@@ -1877,6 +1920,50 @@ async function srvClima(b,key){
    <div class="rd-note">Pronóstico de modelo (Open-Meteo). Los avisos son automáticos y no reemplazan las alertas oficiales del INAMHI.</div>`;
 }
 
+/* ═════════ FRANJA DE SERVICIOS: visible en la portada, con datos en vivo ═════════ */
+const SC={};
+async function scGet(k,fn,ttl=300000){const c=SC[k];if(c&&Date.now()-c.t<ttl)return c.v;const v=await fn();SC[k]={t:Date.now(),v};return v;}
+const STRIP=[['emerg','🚨','Emergencias'],['clima','⛅','Clima'],['econ','💵','Economía'],['deportes','⚽','Deportes en vivo'],['mapa','🗺️','Mapa de noticias']];
+function stripBase(){
+  const el=document.getElementById('srvStrip');if(!el)return;
+  el.innerHTML=`<div class="strip-h"><h3>Servicios de EcuaNews</h3><button class="strip-all" onclick="openSrv()">Ver todo →</button></div><div class="strip-g">${STRIP.map(s=>`<button class="sc" id="sc-${s[0]}" onclick="openSrv('${s[0]}')"><span class="sc-i" aria-hidden="true">${s[1]}</span><span class="sc-t">${s[2]}</span><span class="sc-v">Cargando…</span><span class="sc-s"></span></button>`).join('')}</div>`;
+}
+function scSet(k,v,s,cls){const e=document.getElementById('sc-'+k);if(!e)return;e.querySelector('.sc-v').innerHTML=v;e.querySelector('.sc-s').innerHTML=s||'';e.className='sc'+(cls?' '+cls:'');}
+async function stripLoad(){
+  if(!document.getElementById('sc-emerg'))stripBase();
+  const wk=(ciudad!=='todas'&&WX_CITIES[ciudad])?ciudad:'quito';
+  const J=async u=>{const r=await fetch(u);if(!r.ok)throw new Error('http');return r.json();};
+  await Promise.allSettled([
+    (async()=>{
+      const ini=new Date(Date.now()-3*864e5).toISOString().slice(0,10);
+      const j=await scGet('usgs',()=>J(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=-5.2&maxlatitude=1.7&minlongitude=-92&maxlongitude=-75&minmagnitude=3.5&orderby=time&limit=20&starttime=${ini}`),600000);
+      const f=(j.features||[]).slice().sort((a,b)=>b.properties.mag-a.properties.mag),top=f[0];
+      const rec=CUR.filter(n=>EMERG_RE.test(nrm(n.titulo))),sev=Math.max(top?sevSismo(top.properties.mag):0,...rec.map(n=>sevNota(nrm((n.titulo||'')+' '+(n.resumen||'')))),0);
+      scSet('emerg',top?`Sismo M${(+top.properties.mag).toFixed(1)}`:'Sin sismos relevantes',`${top?timeAgo(new Date(top.properties.time).toISOString())+' · ':''}${rec.length} aviso${rec.length===1?'':'s'} hoy`,sev?'sev'+sev:'');
+    })(),
+    (async()=>{
+      const [la,lo,nom]=WX_CITIES[wk];
+      const j=await scGet('wx-'+wk,()=>J('https://api.open-meteo.com/v1/forecast?'+new URLSearchParams({latitude:la,longitude:lo,current:'temperature_2m,weathercode',daily:'precipitation_probability_max',timezone:'America/Guayaquil',forecast_days:1})),600000);
+      const w=wxInfo(j.current.weathercode);
+      scSet('clima',`${w[0]} ${Math.round(j.current.temperature_2m)}°`,`${esc(nom)} · lluvia ${j.daily.precipitation_probability_max[0]??0}%`);
+    })(),
+    (async()=>{
+      const j=await scGet('fx',()=>J('https://open.er-api.com/v6/latest/USD'),1800000);
+      scSet('econ',`1 USD = ${fnum(j.rates.EUR,3)} EUR`,`COP ${fnum(j.rates.COP,0)} · JPY ${fnum(j.rates.JPY,1)}`);
+    })(),
+    (async()=>{
+      const j=await scGet('dep',()=>J(`${API}/deportes`),90000);const P=(j.partidos||[]),pr=P.filter(p=>p.principal);
+      const vivo=P.filter(p=>p.estado==='in'),hoy=P.filter(p=>p.estado==='pre'&&new Date(p.fecha).toDateString()===new Date().toDateString());
+      scSet('deportes',vivo.length?`${vivo.length} en vivo`:hoy.length?`${hoy.length} hoy`:'Sin partidos ahora',`${pr.length} en ligas principales`,vivo.length?'live':'');
+    })(),
+    (async()=>{
+      const j=await scGet('prov',()=>J(`${API}/provincias`),600000);const t=(j.provincias||[]).slice().sort((a,b)=>b.total-a.total)[0];
+      scSet('mapa',t?esc(t.nombre):'—',t?`${t.total} noticias · 48 h`:'');
+    })(),
+  ]);
+  STRIP.forEach(s=>{const e=document.getElementById('sc-'+s[0]);if(e&&e.querySelector('.sc-v').textContent==='Cargando…')e.querySelector('.sc-v').textContent='Ver detalle';});
+}
+
 /* ═════════ BÚSQUEDA AVANZADA (medio y fecha) ═════════ */
 let FUENTES_OK=false;
 async function loadFuentes(){
@@ -1894,7 +1981,7 @@ const CATS=[['todas',null,'Todas'],['parati','star','Para ti'],['seguridad','shi
 function buildNav(){
   const sn=document.getElementById('snav');
   sn.innerHTML=`<label class="cityw" id="cityWrap">${I('pin')}<select class="citysel" id="citySel" aria-label="Ciudad" onchange="setCity(this.value)">${CITIES.map(c=>`<option value="${c[0]}">${E(c[1]+' ')}${c[2]}</option>`).join('')}</select></label>
-  <div class="catrow" id="catRow">${CATS.map(c=>`<button class="catb${c[0]==='farandula'?' fan':''}" data-cat="${c[0]}" onclick="pickCat('${c[0]}')">${c[1]?I(c[1])+' ':''}${c[2]}</button>`).join('')}</div>`;
+  <div class="catrow" id="catRow"><button class="catb srvpill" onclick="openSrv()">${I('globe')} Servicios</button>${CATS.map(c=>`<button class="catb${c[0]==='farandula'?' fan':''}" data-cat="${c[0]}" onclick="pickCat('${c[0]}')">${c[1]?I(c[1])+' ':''}${c[2]}</button>`).join('')}</div>`;
   syncNavUI();
 }
 const MQ=window.matchMedia('(max-width:760px)');
@@ -1966,6 +2053,7 @@ startAds();
 renderSponsor();
 setInterval(()=>fetchNews(false),10*60*1000);
 fetchNews();
+stripBase();setTimeout(stripLoad,700);setInterval(stripLoad,5*60*1000);
 </script>
 <aside class="rail" id="railL" aria-label="Publicidad"></aside>
 <aside class="rail" id="railR" aria-label="Publicidad"></aside>
