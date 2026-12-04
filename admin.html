@@ -288,9 +288,10 @@ async function vIndicadores(){
   const j=await api('/admin/indicadores');
   $('main').innerHTML=`<div class="card"><h2>Indicadores económicos <small>los ve el público en Servicios → Economía</small></h2>${j.aviso?msg(j.aviso):''}
   <div class="tw"><table><tr><th>Indicador</th><th>Valor</th><th>Unidad</th><th>Nota / fuente</th><th>Actualizado</th><th></th></tr>${(j.indicadores||[]).map((x,i)=>`<tr><td><b>${esc(x.etiqueta)}</b></td><td><input id="iv${i}" class="btn" style="width:110px;cursor:text" value="${esc(x.valor||'')}" placeholder="vacío = oculto"></td><td>${esc(x.unidad||'')}</td><td><input id="in${i}" class="btn" style="width:240px;cursor:text" value="${esc(x.nota||'')}" placeholder="Ej.: Fuente BCE, nov 2026"></td><td>${x.valor?esc(fecha(x.actualizado_en)):'—'}</td><td><button class="btn" onclick="guardarI('${esc(x.clave)}',${i})">Guardar</button></td></tr>`).join('')}</table></div>
-  <div class="note" style="margin-top:12px">Solo se muestran al público los indicadores que tengan un valor. EcuaNews no inventa cifras: escribe el dato oficial y su fuente.</div></div>`;
+  <div class="note" style="margin-top:12px">La revisión automática corre diariamente a las 06:15 (hora de Ecuador). Solo se reemplazan valores cuando el extractor encuentra una cifra verificable; si una fuente falla, se conserva el último dato. Combustibles y WTI quedan pendientes de una fuente estable.</div><button class="btn" style="margin-top:10px" onclick="actualizarIndicadoresAhora()">Actualizar indicadores ahora</button></div>`;
 }
 function guardarI(clave,i){accion(async()=>{await api('/admin/indicadores/'+clave,{method:'PUT',body:{valor:$('iv'+i).value,nota:$('in'+i).value}});},'Guardado.');}
+async function actualizarIndicadoresAhora(){accion(async()=>{const r=await api('/admin/indicadores/actualizar',{method:'POST'});await vIndicadores();return r;},'Revisión automática finalizada. Revisa los resultados y las fechas de actualización.');}
 
 async function vNotificar(){
   $('main').innerHTML=`<div class="card"><h2>Enviar un aviso push <small>llega a los celulares y computadoras que activaron alertas</small></h2>

@@ -653,6 +653,8 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
 .sh-row{display:flex;flex-wrap:wrap;gap:8px}
 .sh-row button{flex:1;min-width:110px;background:transparent;border:1px solid var(--bd2);color:var(--fg);border-radius:10px;padding:10px;font-family:'Sora',sans-serif;font-weight:700;font-size:12.5px;cursor:pointer}
 .sh-hint{font-size:11px;color:var(--mute);margin-top:12px;line-height:1.45}
+
+.official-emergency{margin-top:16px;padding:14px;border:1px solid var(--bd);border-radius:12px;background:var(--card)}.official-emergency h4{margin:0 0 5px}.official-emergency p{font-size:12px;color:var(--mute);margin:0 0 10px}.official-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px}.official-grid a{display:flex;justify-content:space-between;gap:8px;padding:10px;border:1px solid var(--bd);border-radius:9px;color:inherit;text-decoration:none;font-size:12px}.official-grid a:hover{border-color:var(--am)}.official-grid span{color:var(--am)}
 </style>
 </head>
 <body>
@@ -1871,7 +1873,10 @@ async function srvEmerg(b){
   b.innerHTML=`<div class="sevsum"><div class="sev3"><b>${cnt(3)}</b><span>Rojo · grave</span></div><div class="sev2"><b>${cnt(2)}</b><span>Naranja · alto</span></div><div class="sev1"><b>${cnt(1)}</b><span>Amarillo · moderado</span></div></div>
    <div class="emcols"><section><h4>Sismos (últimos 7 días, magnitud 3,5 o más)</h4>${errS?'<div class="srvmsg">No se pudo consultar el servicio de sismos.</div>':S.length?S.map(x=>x.html).join(''):'<div class="srvmsg">No hubo sismos de magnitud 3,5 o más en la región esta semana.</div>'}</section>
    <section><h4>Noticias de emergencia (últimas 24 horas)</h4>${N.length?N.slice(0,20).map(x=>x.html).join(''):'<div class="srvmsg">Sin avisos de emergencia en las noticias de hoy.</div>'}</section></div>
-   <div class="rd-note">Niveles asignados por EcuaNews: sismos por magnitud (rojo desde 5,0 · naranja 4,5–4,9 · amarillo menos de 4,5) y noticias por palabras clave. <b>No son alertas oficiales.</b> Sismos: USGS (datos preliminares, incluye zonas cercanas). La información oficial la dan el IG-EPN y la Secretaría de Gestión de Riesgos.</div>`;
+   <div class="rd-note">Niveles asignados por EcuaNews: sismos por magnitud (rojo desde 5,0 · naranja 4,5–4,9 · amarillo menos de 4,5) y noticias por palabras clave. <b>No son alertas oficiales.</b> Sismos: USGS (datos preliminares, incluye zonas cercanas). Confirma siempre las alertas y evaluaciones en los organismos oficiales.</div>
+   <section class="official-emergency"><h4>Fuentes oficiales de Ecuador</h4><p>Consulta los reportes, mapas y alertas directamente en las instituciones responsables.</p><div class="official-grid">${[
+    ['IG-EPN · Instituto Geofísico','https://www.igepn.edu.ec/'],['IG-EPN · Noticias de sismos','https://www.igepn.edu.ec/servicios/noticias/content/40-sismos'],['IG-EPN · Mapa de últimos sismos','https://www.igepn.edu.ec/mapa-ultimos-sismos'],['Secretaría de Gestión de Riesgos','https://www.gestionderiesgos.gob.ec/'],['Alertas Ecuador','https://alertasecuador.gob.ec/'],['SGR · Niveles de alertas vigentes','https://www.gestionderiesgos.gob.ec/niveles-de-alertas-y-declaratorias-vigentes-establecidas-por-la-sgr/'],['INAMHI · Servicios','https://servicios.inamhi.gob.ec/'],['INAMHI · Alertas','https://servicios.inamhi.gob.ec/alertas/'],['INOCAR · Instituto Oceanográfico','https://www.inocar.mil.ec/'],['INOCAR · Tsunamis','https://www.inocar.mil.ec/web/index.php/tsunamis']
+   ].map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(n)} <span>↗</span></a>`).join('')}</div></section>`;
 }
 
 /* ── Economía: modelo cambiario con fecha, hora y fuente · billetes ── */
