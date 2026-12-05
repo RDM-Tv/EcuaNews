@@ -327,6 +327,7 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 .cvr{margin-top:8px;padding-top:8px;border-top:1px solid var(--bd);font:700 14px 'Sora',sans-serif;color:var(--amt)}
 .ig{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
 .ic2{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:var(--mid)}.ic2 small{display:block;color:var(--mute);font-size:11.5px}.ic2 b{display:block;font:800 17px 'Sora',sans-serif;margin:2px 0}.ic2 em{font-style:normal;font-size:11px;color:var(--mute);font-weight:600}
+.ic2{overflow:hidden}.ic2 .indimg{display:flex;align-items:center;justify-content:center;height:104px;margin:-10px -12px 10px;padding:8px;background:#F4F5F7;border-bottom:1px solid var(--bd)}.ic2 .indimg img{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;mix-blend-mode:multiply}.ic2 .indimg .emo{font-size:46px}
 .srvbody h4+.ig,.srvbody .cgrid+.rd-note+h4{margin-top:22px}.srvbody .rd-note+h4{margin-top:22px}
 @media(max-width:560px){.psum{grid-template-columns:repeat(2,1fr)}.bnote .bnimg{height:140px}}
 /* clima */
@@ -1961,9 +1962,14 @@ async function srvIndicadores(b){
     petroleo_wti:'Diaria · FRED',
     inflacion:'Mensual · INEC'
   };
+  // Imagen de cada indicador (img/indicadores/). Canasta y petróleo no tienen imagen propia: llevan un ícono.
+  const IMG={riesgo_pais:'riesgo_pais',gasolina_extra:'gasolina_extra',gasolina_ecopais:'gasolina_ecopais',gasolina_super:'gasolina_super',diesel:'diesel',sbu:'salario_basico',inflacion:'inflacion_anual'};
+  const EMO={canasta_basica:'🛒',petroleo_wti:'🛢️'};
+  const banner=x=>IMG[x.clave]?`<div class="indimg"><img src="img/indicadores/${IMG[x.clave]}.webp" alt="${esc(x.etiqueta)}" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'"></div>`
+    :EMO[x.clave]?`<div class="indimg" aria-hidden="true"><span class="emo">${EMO[x.clave]}</span></div>`:'';
   const formato=x=>x.valor==null||x.valor===''?'En actualización':`${esc(x.valor)} ${esc(x.unidad||'')}`;
   b.innerHTML=`<div class="econtop"><div><h4>Indicadores económicos del Ecuador</h4><p class="srvhelp">Datos económicos con fuente, fecha de publicación y periodicidad de actualización. Si una fuente no publica un dato nuevo, se conserva el último valor verificado.</p></div><button class="srvbtn" onclick="srvIndicadores(document.getElementById('srvBody'))">Actualizar</button></div>`
-    +(lista.length?`<div class="ig">${lista.map(x=>`<article class="ic2"><small>${esc(x.etiqueta)}</small><b>${formato(x)}</b><small>${esc(frecuencia[x.clave]||'Según publicación de la fuente')}</small><small>${esc(x.nota||'Fuente pendiente de verificación')}</small><small>Última actualización: ${x.actualizado_en?esc(new Date(x.actualizado_en).toLocaleString('es-EC',{timeZone:'America/Guayaquil'})):'Sin registro'}</small></article>`).join('')}</div>`:'<div class="srvmsg">No se encontraron indicadores. Comprueba que se haya ejecutado la migración de Supabase.</div>')
+    +(lista.length?`<div class="ig">${lista.map(x=>`<article class="ic2">${banner(x)}<small>${esc(x.etiqueta)}</small><b>${formato(x)}</b><small>${esc(frecuencia[x.clave]||'Según publicación de la fuente')}</small><small>${esc(x.nota||'Fuente pendiente de verificación')}</small><small>Última actualización: ${x.actualizado_en?esc(new Date(x.actualizado_en).toLocaleString('es-EC',{timeZone:'America/Guayaquil'})):'Sin registro'}</small></article>`).join('')}</div>`:'<div class="srvmsg">No se encontraron indicadores. Comprueba que se haya ejecutado la migración de Supabase.</div>')
     +`<div class="rd-note">Los valores de gasolina Extra, Ecopaís y diésel corresponden al precio nacional de venta al público cuando la fuente de referencia lo confirma. La gasolina Súper no tiene un precio único oficial porque es liberalizada.</div>`;
 }
 
