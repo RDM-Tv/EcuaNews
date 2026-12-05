@@ -1909,20 +1909,20 @@ const SEV_ROJO=/\b(terremoto|tsunami|erupcion|colapso|fallecid\w*|muert\w*|explo
 const NEG_RE=/\b(proyecto|proyectos|estudio|estudios|cartas? de inundacion|capacitacion|taller|talleres|convenio|simulacro|simulacros|curso|charla|seminario|webinar|licitacion|rendicion de cuentas|aniversario|inauguracion|concurso|manual|guia)\b/;   // proyectos, talleres y simulacros no son emergencias
 const sevSismo=m=>m>=5?3:m>=4.5?2:1,sevNota=t=>SEV_ROJO.test(t)?3:SEV_NAR.test(t)?2:1;
 const SEV_TX={3:'Rojo · grave',2:'Naranja · alto',1:'Amarillo · moderado'};
+async function getSismos(dias){
+  const desde=Date.now()-dias*864e5;
+  try{const r=await fetch(`${API}/sismos`);if(r.ok){const j=await r.json();if(j.ok&&Array.isArray(j.sismos))return j.sismos.filter(x=>x.t>=desde);}}catch(e){}
+  const ini=new Date(desde).toISOString().slice(0,10);    // respaldo: si el servidor no responde, se consulta USGS directamente
+  const r=await fetch(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=-5.2&maxlatitude=1.7&minlongitude=-92&maxlongitude=-75&minmagnitude=3.5&orderby=time&limit=30&starttime=${ini}`);
+  if(!r.ok)throw new Error('sin sismos');
+  return ((await r.json()).features||[]).map(f=>{const p=f.properties||{},c=f.geometry?.coordinates||[];return {mag:+p.mag,lugar:p.place||'',t:p.time,lat:+c[1],lon:+c[0],prof:+c[2]||0,url:p.url,fuentes:['USGS']};})
+    .filter(x=>{const m=x.lon>=-81.3&&x.lon<=-75&&x.lat>=-5.2&&x.lat<=1.8,g=x.lon>=-92.2&&x.lon<=-89&&x.lat>=-2.2&&x.lat<=1.8;return m||g;});
+}
 async function srvEmerg(b){
-  const ini=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
-  const u=`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=-5.2&maxlatitude=1.7&minlongitude=-92&maxlongitude=-75&minmagnitude=3.5&orderby=time&limit=30&starttime=${ini}`;
-  let sis=[],errS=false;try{
-    sis=(await (await fetch(u)).json()).features||[];
-    sis=sis.filter(f=>{const c=f.geometry?.coordinates||[],lon=+c[0],lat=+c[1];
-      const mainland=lon>=-81.3&&lon<=-75.0&&lat>=-5.2&&lat<=1.8;
-      const galapagos=lon>=-92.2&&lon<=-89.0&&lat>=-2.2&&lat<=1.8;
-      return mainland||galapagos;
-    });
-  }catch(e){errS=true;}
+  let sis=[],errS=false;try{sis=await getSismos(7);}catch(e){errS=true;}   // USGS + EMSC + GEOFON
   let OF=[],okOF=false;try{const rj=await fetch(`${API}/emergencias`);if(rj.ok){OF=(await rj.json()).items||[];okOF=true;}}catch(e){}   // avisos de IG-EPN, INAMHI, SGR e INOCAR
   const ECUADOR_RE=/\\b(ecuador|ecuatorian\w*|quito|guayaquil|cuenca|manta|portoviejo|esmeraldas|machala|ambato|riobamba|ibarra|loja|santo domingo|babahoyo|quevedo|tulcan|latacunga|puyo|macas|zamora|galapagos|cotopaxi|sangay|reventador|tungurahua|chone|jipijapa|manabi|guayas|pichincha|azuay|carchi|imbabura|sucumbios|orellana|napo|pastaza|los rios|santa elena|el oro)\\b/;
-  const FUENTES_EC=['igepn','igepn_sismos','gestion_riesgos','alertas_ecuador','alertas_sgr','inamhi','inamhi_alertas','inocar','inocar_tsunamis'];
+  const FUENTES_EC=['igepn','igepn_sismos','igepn_ultimos','gestion_riesgos','alertas_ecuador','alertas_sgr','inamhi','inamhi_alertas','inocar','inocar_tsunamis','inocar_eventos','tsunami_ptwc','ecu911','defensa','salud_msp'];
   const rec=(await getRecent('todas')).filter(n=>{
     const txt=nrm((n.titulo||'')+' '+(n.resumen||''));
     if(!EMERG_RE.test(txt)||NEG_RE.test(nrm(n.titulo||'')))return false;
@@ -1930,7 +1930,7 @@ async function srvEmerg(b){
     if(n.categoria==='internacional'||n.ciudad==='internacional')return false;
     return ECUADOR_RE.test(txt)||FUENTES_EC.includes(n.fuente_id);
   });
-  const S=sis.map(f=>{const p=f.properties||{};return {sev:sevSismo(p.mag),t:p.time,html:`<a class="em sev${sevSismo(p.mag)}" href="${safeUrl(p.url)}" target="_blank" rel="noopener"><span class="mg">${(+p.mag).toFixed(1)}</span><span><b>${esc(p.place||'')}</b><small>${esc(fhora(p.time))} · profundidad ${Math.round((f.geometry&&f.geometry.coordinates?f.geometry.coordinates[2]:0))} km · ${SEV_TX[sevSismo(p.mag)]}</small></span></a>`};}).sort((a,c)=>c.sev-a.sev||c.t-a.t);
+  const S=sis.map(x=>{const sv=sevSismo(x.mag);return {sev:sv,t:x.t,html:`<a class="em sev${sv}" href="${safeUrl(x.url)}" target="_blank" rel="noopener"><span class="mg">${(+x.mag).toFixed(1)}</span><span><b>${esc(x.lugar||'')}</b><small>${esc(fhora(x.t))} · profundidad ${Math.round(x.prof||0)} km · ${SEV_TX[sv]} · ${esc((x.fuentes||[]).join(' + '))}</small></span></a>`};}).sort((a,c)=>c.sev-a.sev||c.t-a.t);
   const N=rec.map(n=>{const s=sevNota(nrm((n.titulo||'')+' '+(n.resumen||'')));return {sev:s,t:new Date(n.publicado_en).getTime(),html:`<a class="em sev${s}" href="${safeUrl(n.url)}" target="_blank" rel="noopener" data-src="${esc(n.fuente_nombre||'')}" data-cat="${esc(n.categoria||'general')}"><span class="mg">!</span><span><b>${ct(n.titulo)}</b><small>${esc(n.fuente_nombre||'')} · ${esc(n.ciudad_label||'Nacional')} · ${esc(timeAgo(n.publicado_en))} · ${SEV_TX[s]}</small></span></a>`};}).sort((a,c)=>c.sev-a.sev||c.t-a.t);
   const O=OF.map(o=>({sev:o.nivel,t:new Date(o.publicado_en).getTime(),url:o.url,html:`<a class="em sev${o.nivel}" href="${safeUrl(o.url)}" target="_blank" rel="noopener" data-src="${esc(o.fuente_nombre||'')}"><span class="mg">!</span><span><b>${ct(o.titulo)}</b><small>🏛️ Fuente oficial · ${esc(o.fuente_nombre||'')} · ${esc(timeAgo(o.publicado_en))} · ${SEV_TX[o.nivel]}</small></span></a>`}));
   N.unshift(...O);N.sort((a,c)=>c.sev-a.sev||c.t-a.t);
@@ -1938,9 +1938,9 @@ async function srvEmerg(b){
   b.innerHTML=`<div class="sevsum"><div class="sev3"><b>${cnt(3)}</b><span>Rojo · grave</span></div><div class="sev2"><b>${cnt(2)}</b><span>Naranja · alto</span></div><div class="sev1"><b>${cnt(1)}</b><span>Amarillo · moderado</span></div></div>
    <div class="emcols"><section><h4>Sismos (últimos 7 días, magnitud 3,5 o más)</h4>${errS?'<div class="srvmsg">No se pudo consultar el servicio de sismos.</div>':S.length?S.map(x=>x.html).join(''):'<div class="srvmsg">No hubo sismos de magnitud 3,5 o más en la región esta semana.</div>'}</section>
    <section><h4>Avisos y noticias de emergencia</h4>${N.length?N.slice(0,20).map(x=>x.html).join(''):'<div class="srvmsg">Sin avisos de emergencia de los organismos oficiales ni de los medios en este momento.</div>'}</section></div>
-   <div class="rd-note">Los avisos con 🏛️ provienen de IG-EPN, INAMHI, la Secretaría de Gestión de Riesgos e INOCAR (últimas 72 horas); el resto, de noticias de medios (últimas 24 horas). Niveles asignados por EcuaNews: sismos por magnitud (rojo desde 5,0 · naranja 4,5–4,9 · amarillo menos de 4,5) y noticias por palabras clave. <b>No son alertas oficiales.</b> Sismos: USGS (datos preliminares, incluye zonas cercanas). Confirma siempre las alertas y evaluaciones en los organismos oficiales.</div>
+   <div class="rd-note">Los avisos con 🏛️ provienen de IG-EPN, INAMHI, la Secretaría de Gestión de Riesgos, INOCAR, ECU 911, el Ministerio de Defensa, el de Salud y el Centro de Alerta de Tsunamis del Pacífico (últimas 72 horas); el resto, de noticias de medios (últimas 24 horas). Niveles asignados por EcuaNews: sismos por magnitud (rojo desde 5,0 · naranja 4,5–4,9 · amarillo menos de 4,5) y noticias por palabras clave. <b>No son alertas oficiales.</b> Sismos: USGS, EMSC y GEOFON (datos preliminares, incluye zonas cercanas). Confirma siempre las alertas y evaluaciones en los organismos oficiales.</div>
    <section class="official-emergency"><h4>Fuentes oficiales de Ecuador</h4><p>Consulta los reportes, mapas y alertas directamente en las instituciones responsables.</p><div class="official-grid">${[
-    ['IG-EPN · Instituto Geofísico','https://www.igepn.edu.ec/'],['IG-EPN · Noticias de sismos','https://www.igepn.edu.ec/servicios/noticias/content/40-sismos'],['IG-EPN · Mapa de últimos sismos','https://www.igepn.edu.ec/mapa-ultimos-sismos'],['Secretaría de Gestión de Riesgos','https://www.gestionderiesgos.gob.ec/'],['Alertas Ecuador','https://alertasecuador.gob.ec/'],['SGR · Niveles de alertas vigentes','https://www.gestionderiesgos.gob.ec/niveles-de-alertas-y-declaratorias-vigentes-establecidas-por-la-sgr/'],['INAMHI · Servicios','https://servicios.inamhi.gob.ec/'],['INAMHI · Alertas','https://servicios.inamhi.gob.ec/alertas/'],['INOCAR · Instituto Oceanográfico','https://www.inocar.mil.ec/'],['INOCAR · Tsunamis','https://www.inocar.mil.ec/web/index.php/tsunamis']
+    ['IG-EPN · Instituto Geofísico','https://www.igepn.edu.ec/'],['IG-EPN · Noticias de sismos','https://www.igepn.edu.ec/servicios/noticias/content/40-sismos'],['IG-EPN · Mapa de últimos sismos','https://www.igepn.edu.ec/mapa-ultimos-sismos'],['Secretaría de Gestión de Riesgos','https://www.gestionderiesgos.gob.ec/'],['Alertas Ecuador','https://alertasecuador.gob.ec/'],['SGR · Niveles de alertas vigentes','https://www.gestionderiesgos.gob.ec/niveles-de-alertas-y-declaratorias-vigentes-establecidas-por-la-sgr/'],['INAMHI · Servicios','https://servicios.inamhi.gob.ec/'],['INAMHI · Alertas','https://servicios.inamhi.gob.ec/alertas/'],['INOCAR · Instituto Oceanográfico','https://www.inocar.mil.ec/'],['INOCAR · Tsunamis','https://www.inocar.mil.ec/web/index.php/tsunamis'],['INOCAR · Eventos de tsunami','https://www.inocar.mil.ec/tsunamis/eventos.php'],['IG-EPN · Últimos sismos','https://www.igepn.edu.ec/ultimos-sismos'],['ECU 911','https://www.ecu911.gob.ec/category/noticias/'],['Ministerio de Defensa · Noticias','https://www.defensa.gob.ec/noticias/'],['Ministerio de Salud · Noticias','https://www.salud.gob.ec/noticias/'],['Centro de Alerta de Tsunamis (PTWC)','https://www.tsunami.gov/'],['USGS · Mapa de sismos','https://earthquake.usgs.gov/earthquakes/map/'],['EMSC · Sismos','https://www.emsc-csem.org/'],['GEOFON · GFZ','https://geofon.gfz.de/']
    ].map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(n)} <span>↗</span></a>`).join('')}</div></section>`;
 }
 
@@ -2027,11 +2027,10 @@ async function stripLoad(){
   await Promise.allSettled([
     (async()=>{
       const ini=new Date(Date.now()-3*864e5).toISOString().slice(0,10);
-      const j=await scGet('usgs',()=>J(`https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&minlatitude=-5.2&maxlatitude=1.7&minlongitude=-92&maxlongitude=-75&minmagnitude=3.5&orderby=time&limit=20&starttime=${ini}`),600000);
-      const f=(j.features||[]).slice().sort((a,b)=>b.properties.mag-a.properties.mag),top=f[0];
+      const f=(await scGet('sismos',()=>getSismos(3),600000)).slice().sort((a,b)=>b.mag-a.mag),top=f[0];
       let OFi=[];try{OFi=(await scGet('emof',()=>J(`${API}/emergencias`),120000)).items||[];}catch(e){}
-      const rec=CUR.filter(n=>EMERG_RE.test(nrm(n.titulo))&&!NEG_RE.test(nrm(n.titulo))),sev=Math.max(top?sevSismo(top.properties.mag):0,...rec.map(n=>sevNota(nrm((n.titulo||'')+' '+(n.resumen||'')))),...OFi.map(o=>o.nivel),0);
-      const nav=rec.length+OFi.length;scSet('emerg',top?`Sismo M${(+top.properties.mag).toFixed(1)}`:OFi.length?'Aviso oficial':'Sin sismos relevantes',`${top?timeAgo(new Date(top.properties.time).toISOString())+' · ':''}${nav} aviso${nav===1?'':'s'} hoy`,sev?'sev'+sev:'');
+      const rec=CUR.filter(n=>EMERG_RE.test(nrm(n.titulo))&&!NEG_RE.test(nrm(n.titulo))),sev=Math.max(top?sevSismo(top.mag):0,...rec.map(n=>sevNota(nrm((n.titulo||'')+' '+(n.resumen||'')))),...OFi.map(o=>o.nivel),0);
+      const nav=rec.length+OFi.length;scSet('emerg',top?`Sismo M${(+top.mag).toFixed(1)}`:OFi.length?'Aviso oficial':'Sin sismos relevantes',`${top?timeAgo(new Date(top.t).toISOString())+' · ':''}${nav} aviso${nav===1?'':'s'} hoy`,sev?'sev'+sev:'');
     })(),
     (async()=>{
       const [la,lo,nom]=WX_CITIES[wk];
