@@ -202,9 +202,13 @@ function vFuentes(){
     else if(f.ok===true&&sinHist){est='ok';txt='Funciona';}
     else if(f.ok===true&&hrs===null){
       if((f.antiguas||0)>0&&(f.antiguas||0)>=(f.leidas||0)){est='na';txt='Sus notas más recientes tienen más de 7 días';}
+      else if((f.leidas||0)>0&&(f.count||0)===0&&(f.invalidas||0)>=(f.leidas||0)/2){est='warn';txt='Sus notas no traen un enlace válido';}
+      else if((f.leidas||0)>0&&(f.count||0)===0&&((f.duplicadas||0)+(f.desalineadas||0))>0&&((f.duplicadas||0)+(f.desalineadas||0)+(f.filtradas||0)+(f.antiguas||0)+(f.invalidas||0))>=(f.leidas||0)){est='ok';txt='Funciona: sus notas ya estaban guardadas';}
+      else if((f.leidas||0)>0&&(f.count||0)===0&&(f.filtradas||0)>0&&((f.filtradas||0)+(f.antiguas||0))>=(f.leidas||0)){est='ok';txt='Funciona: sin avisos nuevos que mencionen Ecuador';}
       else if((f.leidas||0)>0||(f.count||0)>0){est='warn';txt='Leyó notas pero no se guardaron';}
       else{est='na';txt='Sin notas de los últimos 7 días';}
     }
+    else if(f.ok===true&&hrs>72&&f.soloAlertas){est='ok';txt='Funciona: sin avisos recientes (es lo normal)';}
     else if(f.ok===true&&hrs>72){est='warn';txt='Sin notas nuevas (3+ días)';}
     else if(f.ok===true){est='ok';txt=hrs>24?'Funciona (publica poco)':'Funciona';}
     const c=cic[f.id],pct=c&&c.ciclos?Math.round(100*c.ok/c.ciclos):null;
