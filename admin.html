@@ -199,6 +199,7 @@ function vFuentes(){
     let est='na',txt='Sin revisar';
     if(f.referencia){est='na';txt='Portal oficial (consulta directa)';}
     else if(f.ok===false){est='bad';txt='Falla';}
+    else if(f.ok===true&&f.generado&&!f.generadorVivo&&f.edadFeedH!=null&&f.edadFeedH>12){est='warn';txt='Feed sin contenido nuevo hace '+Math.round(f.edadFeedH)+' h (revisa el generador)';}
     else if(f.ok===true&&sinHist){est='ok';txt='Funciona';}
     else if(f.ok===true&&hrs===null){
       if((f.antiguas||0)>0&&(f.antiguas||0)>=(f.leidas||0)){est='na';txt='Sus notas más recientes tienen más de 7 días';}
