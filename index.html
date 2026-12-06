@@ -849,7 +849,7 @@ async function fetchNews(loader=true){
     if(!res.ok)throw new Error(`Error ${res.status}`);
     const data=await res.json();
     if(requestId!==window.__ecuaNewsRequestId)return;
-    let lista=data.noticias||[];
+    let lista=ocultarSilenciadas(data.noticias||[]);
     indexNews(lista);
     notificarSeguimientos(lista);
     if(forYou){
@@ -1847,6 +1847,19 @@ function openFollowSettings(){
  box.innerHTML=`<h3>Seguir temas, instituciones o personas</h3><p>EcuaNews buscará estas palabras en los titulares y resúmenes de las noticias que ya consulta. Los seguimientos se guardan en este dispositivo, no se envían a un servicio externo.</p><div style="display:flex;gap:8px;margin:12px 0"><input id="followInput" maxlength="60" placeholder="Ej. Asamblea, Quito, nombre de institución" style="flex:1;min-width:0;padding:11px;border-radius:8px;border:1px solid var(--bd2);background:var(--bg);color:var(--fg)"><button class="pri" onclick="addSeguimiento()">Añadir</button></div><div id="followItems">${renderSeguimientos(items)}</div><div class="introw"><button onclick="clearSeguimientos()">Borrar todos</button><button onclick="activarNotificaciones()">Activar notificaciones</button><button class="pri" onclick="closeFollowSettings()">Listo</button></div><p class="rd-note">Las notificaciones del navegador requieren permiso explícito. Si no las activas, los seguimientos solo se consultan al navegar por las noticias.</p>`;
  document.getElementById('followModal').classList.add('show');
 }
+
+const MUTE_KEY='ecua_mute_topics_v1';
+function getMutes(){try{return JSON.parse(localStorage.getItem(MUTE_KEY)||'[]').filter(x=>typeof x==='string').slice(0,30);}catch(e){return [];}}
+function saveMutes(a){try{localStorage.setItem(MUTE_KEY,JSON.stringify([...new Set(a.map(x=>x.trim()).filter(Boolean))].slice(0,30)));}catch(e){showToast('No se pudo guardar en este dispositivo');}}
+const _normT=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function ocultarSilenciadas(lista){const m=getMutes().map(_normT);if(!m.length)return lista;return lista.filter(n=>{const t=_normT(`${n.titulo} ${n.resumen||''}`);return !m.some(w=>t.includes(w));});}
+function addMute(){const i=document.getElementById('muteInput'),v=(i?.value||'').trim();if(!v)return;saveMutes([...getMutes(),v]);openFollowSettings();fetchNews(false);}
+function removeMute(k){const a=getMutes();a.splice(k,1);saveMutes(a);openFollowSettings();fetchNews(false);}
+const _openFollowBase=openFollowSettings;
+openFollowSettings=function(){_openFollowBase();const box=document.getElementById('followBox');if(!box)return;const mm=getMutes();
+ const bloque=document.createElement('div');bloque.style.cssText='margin-top:18px;border-top:1px solid var(--bd2);padding-top:14px';
+ bloque.innerHTML=`<h3 style="font-size:16px">Ocultar temas que no te interesan</h3><p class="rd-note">Las noticias cuyo titular o resumen contenga estas palabras no se mostrarán en este dispositivo. Siguen existiendo en EcuaNews.</p><div style="display:flex;gap:8px;margin:10px 0"><input id="muteInput" maxlength="40" placeholder="Ej. farándula, reality" style="flex:1;min-width:0;padding:11px;border-radius:8px;border:1px solid var(--bd2);background:var(--bg);color:var(--fg)"><button class="pri" onclick="addMute()">Ocultar</button></div>${mm.length?mm.map((x,k)=>`<span style="display:inline-flex;gap:6px;align-items:center;background:var(--soft);padding:7px 9px;border-radius:18px;margin:3px">${esc(x)} <button aria-label="Quitar ${esc(x)}" onclick="removeMute(${k})">×</button></span>`).join(''):'<p class="srvmsg">No ocultas ningún tema.</p>'}`;
+ box.appendChild(bloque);};
 function renderSeguimientos(a){return a.length?a.map((x,i)=>`<span style="display:inline-flex;gap:6px;align-items:center;background:var(--soft);padding:7px 9px;border-radius:18px;margin:3px">${esc(x)} <button aria-label="Eliminar ${esc(x)}" onclick="removeSeguimiento(${i})">×</button></span>`).join(''):'<p class="srvmsg">Todavía no sigues ningún tema.</p>';}
 function addSeguimiento(){const i=document.getElementById('followInput'),v=(i?.value||'').trim();if(!v)return;const a=getSeguimientos();if(!a.some(x=>x.toLowerCase()===v.toLowerCase()))a.push(v);saveSeguimientos(a);openFollowSettings();}
 function removeSeguimiento(i){const a=getSeguimientos();a.splice(i,1);saveSeguimientos(a);openFollowSettings();}
@@ -1860,11 +1873,24 @@ function notificarSeguimientos(lista){
  (lista||[]).slice(0,80).forEach(n=>{if(n?.id)set.add(String(n.id));});try{localStorage.setItem(ALERT_SEEN,JSON.stringify([...set].slice(-500)));}catch(e){}
 }
 function closeFollowSettings(){document.getElementById('followModal').classList.remove('show');}
+
+function verifHtml(v){
+ if(!v)return '';
+ const E={un_solo_medio:['#64748b','Un solo medio'],dos_medios:['#b45309','Dos medios: contrastar'],varios_medios:['#16865b','Varios medios coinciden en el tema'],en_desarrollo:['#2563eb','En desarrollo']}[v.estado]||['#64748b','Sin clasificar'];
+ const hora=t=>new Date(t).toLocaleTimeString('es-EC',{hour:'2-digit',minute:'2-digit',timeZone:'America/Guayaquil'});
+ const disc=(v.discrepancias||[]).map(d=>`<div style="margin:6px 0;padding:8px 10px;border-left:3px solid #b45309;background:var(--soft);border-radius:6px"><b>Cifras distintas · ${esc(d.unidad)}</b><br>${d.cifras.map(c=>`${esc(String(c.valor))} <small style="color:var(--mute)">(${esc(c.medios.join(', '))})</small>`).join(' · ')}<br><small style="color:var(--mute)">Puede ser un error de un medio o la evolución del hecho: confirma en fuentes oficiales.</small></div>`).join('');
+ return `<div style="margin:8px 0;display:flex;gap:6px;flex-wrap:wrap"><span style="font-size:11px;font-weight:700;color:${E[0]};border:1px solid ${E[0]};border-radius:12px;padding:2px 9px">● ${E[1]}</span>${(v.fuentes_oficiales||[]).length?`<span style="font-size:11px;font-weight:700;color:#16865b;border:1px solid #16865b;border-radius:12px;padding:2px 9px">Fuente institucional: ${esc(v.fuentes_oficiales.join(', '))}</span>`:''}${v.titulares_distintos>1?`<span style="font-size:11px;color:var(--mute);border:1px solid var(--bd2);border-radius:12px;padding:2px 9px">${v.titulares_distintos} titulares distintos</span>`:''}</div>`
+ +(v.primera_publicacion?`<p class="rd-note">Primera publicación detectada: <b>${esc(v.primera_publicacion.medio||'Medio')}</b> a las ${hora(v.primera_publicacion.en)}.</p>`:'')
+ +((v.coincidencias||[]).length?`<p class="rd-note">Coinciden en: ${v.coincidencias.map(w=>`<span style="background:var(--soft);padding:2px 7px;border-radius:10px;margin:2px;display:inline-block">${esc(w)}</span>`).join('')}</p>`:'')
+ +disc
+ +((v.linea_tiempo||[]).length>1?`<details style="margin:6px 0"><summary style="cursor:pointer;font-weight:600">Línea de tiempo (${v.linea_tiempo.length})</summary>${v.linea_tiempo.map(x=>`<div style="padding:5px 0 5px 10px;border-left:2px solid var(--bd2);margin-left:4px"><small style="color:var(--mute)">${hora(x.en)} · ${esc(x.medio||'Medio')}</small><br>${esc(x.titulo)}</div>`).join('')}</details>`:'')
+ +`<p class="rd-note" style="font-size:11px">${esc(v.aviso||'')}</p>`;
+}
 async function openCoverage(){
  const box=document.getElementById('coverageBox');box.innerHTML='<h3>Comparador de coberturas</h3><p>Buscando publicaciones relacionadas de los últimos tres días…</p>';
  document.getElementById('coverageModal').classList.add('show');
  try{const r=await fetch(`${API}/coberturas?limit=500`,{cache:'no-store'});if(!r.ok)throw new Error('No se pudo consultar el comparador');const j=await r.json();const groups=j.coberturas||[];
- box.innerHTML=`<h3>Comparador de coberturas</h3><p>${j.noticias_analizadas||0} noticias analizadas. Las agrupaciones son automáticas por similitud de texto y tiempo; no significan que varias notas confirmen un hecho.</p>${groups.length?groups.map((g,i)=>`<article style="border:1px solid var(--bd2);border-radius:10px;padding:12px;margin:12px 0"><b>${esc(g.titular)}</b><small style="display:block;color:var(--mute);margin:5px 0">${g.cantidad_publicaciones} publicaciones · ${g.cantidad_medios} medios · ${esc(g.categoria)}</small>${g.comparacion.map(n=>`<div style="padding:9px 0;border-top:1px solid var(--bd)"><small>${esc(n.fuente_nombre||'Medio')} · ${esc(timeAgo(n.publicado_en))}</small><p>${esc(n.titulo)}</p>${n.resumen?`<p class="rd-note">${esc(String(n.resumen).slice(0,220))}</p>`:''}<a href="${safeUrl(n.url)}" target="_blank" rel="noopener">Leer en el medio ↗</a></div>`).join('')}<p class="rd-note">${esc(g.nota)}</p></article>`).join(''):'<div class="srvmsg">Todavía no hay suficientes publicaciones similares para formar coberturas.</div>'}<div class="introw"><button class="pri" onclick="closeCoverage()">Cerrar</button></div>`;
+ box.innerHTML=`<h3>Comparador de coberturas</h3><p>${j.noticias_analizadas||0} noticias analizadas. Las agrupaciones son automáticas por similitud de texto y tiempo; no significan que varias notas confirmen un hecho.</p>${groups.length?groups.map((g,i)=>`<article style="border:1px solid var(--bd2);border-radius:10px;padding:12px;margin:12px 0"><b>${esc(g.titular)}</b><small style="display:block;color:var(--mute);margin:5px 0">${g.cantidad_publicaciones} publicaciones · ${g.cantidad_medios} medios · ${esc(g.categoria)}</small>${verifHtml(g.verificacion)}${g.comparacion.map(n=>`<div style="padding:9px 0;border-top:1px solid var(--bd)"><small>${esc(n.fuente_nombre||'Medio')} · ${esc(timeAgo(n.publicado_en))}</small><p>${esc(n.titulo)}</p>${n.resumen?`<p class="rd-note">${esc(String(n.resumen).slice(0,220))}</p>`:''}<a href="${safeUrl(n.url)}" target="_blank" rel="noopener">Leer en el medio ↗</a></div>`).join('')}<p class="rd-note">${esc(g.nota)}</p></article>`).join(''):'<div class="srvmsg">Todavía no hay suficientes publicaciones similares para formar coberturas.</div>'}<div class="introw"><button class="pri" onclick="closeCoverage()">Cerrar</button></div>`;
  }catch(e){box.innerHTML=`<h3>Comparador de coberturas</h3><p>${esc(e.message)}</p><div class="introw"><button class="pri" onclick="closeCoverage()">Cerrar</button></div>`;}
 }
 function closeCoverage(){document.getElementById('coverageModal').classList.remove('show');}
@@ -1912,7 +1938,15 @@ function ihDibujar(){
     const px=p[0]/W*r.width,tw=tip.offsetWidth;tip.style.left=Math.max(4,Math.min(r.width-tw-4,px-tw/2))+'px';tip.style.top=Math.max(0,p[1]/H*r.height-tip.offsetHeight-14)+'px';};
   const salir=()=>{tip.style.display='none';cur.style.display='none';dot.style.display='none';};
   svg.addEventListener('mousemove',mover);svg.addEventListener('mouseleave',salir);svg.addEventListener('touchstart',mover,{passive:true});svg.addEventListener('touchmove',mover,{passive:true});svg.addEventListener('touchend',salir);
-  tab.innerHTML=`<h4>Últimos registros</h4><div class="ih-rows">${s.slice(-10).reverse().map(x=>`<div><span>${esc(ihFecha(x.t))}</span><b>${esc(ihFmt(x.v,IH.unidad))} ${esc(IH.unidad)}</b><small>${esc(x.f||'')}</small></div>`).join('')}</div>`;
+  tab.innerHTML=`<h4>Últimos registros</h4><div class="ih-rows">${s.slice(-10).reverse().map(x=>`<div><span>${esc(ihFecha(x.t))}</span><b>${esc(ihFmt(x.v,IH.unidad))} ${esc(IH.unidad)}</b><small>${esc(x.f||'')}</small></div>`).join('')}</div>${ihMensual()}`;
+}
+
+function ihMensual(){
+  const por=new Map();for(const x of IH.pts){const v=Number(x.valor),t=Date.parse(x.registrado_en);if(!Number.isFinite(v)||!Number.isFinite(t))continue;const k=new Date(t).toISOString().slice(0,7);if(!por.has(k))por.set(k,[]);por.get(k).push(v);}
+  const filas=[...por].sort((a,b)=>a[0]<b[0]?-1:1).map(([k,a])=>({k,prom:a.reduce((p,c)=>p+c,0)/a.length,n:a.length}));
+  if(filas.length<2)return '';
+  const nom=k=>{const[y,m]=k.split('-');return new Date(Date.UTC(+y,+m-1,15)).toLocaleDateString('es-EC',{month:'long',year:'numeric',timeZone:'UTC'});};
+  return `<h4>Comparación mensual (promedio)</h4><div class="ih-rows">${filas.slice(-12).reverse().map((f,i,arr)=>{const prev=arr[i+1];const d=prev?(f.prom-prev.prom):null,p=prev&&prev.prom?d/prev.prom*100:null;return `<div><span style="text-transform:capitalize">${esc(nom(f.k))}</span><b>${esc(ihFmt(f.prom,IH.unidad))} ${esc(IH.unidad)}</b><small style="color:${d>0?'var(--red)':d<0?'var(--grn)':'var(--mute)'}">${d===null?'':(d>0?'▲ +':d<0?'▼ −':'■ ')+Math.abs(p).toFixed(2)+' %'}</small></div>`;}).join('')}</div>`;
 }
 function cerrarHistorialIndicador(){const m=document.getElementById('ihModal');if(m)m.classList.remove('show');}
 window.addEventListener('resize',()=>{if(document.getElementById('ihModal')?.classList.contains('show'))ihDibujar();});
