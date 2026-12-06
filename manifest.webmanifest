@@ -5,12 +5,44 @@
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait",
+  "orientation": "any",
+  "categories": [
+    "news",
+    "education"
+  ],
   "background_color": "#0B1120",
   "theme_color": "#0B1120",
   "lang": "es",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
-  ]
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Últimas noticias",
+      "short_name": "Noticias",
+      "url": "./"
+    },
+    {
+      "name": "Resumen del día",
+      "short_name": "Resumen",
+      "url": "./?vista=resumen"
+    },
+    {
+      "name": "Comparar coberturas",
+      "short_name": "Coberturas",
+      "url": "./?vista=coberturas"
+    }
+  ],
+  "prefer_related_applications": false
 }

@@ -9,7 +9,7 @@
 <meta property="og:type" content="website"><meta property="og:site_name" content="EcuaNews"><meta property="og:locale" content="es_EC">
 <link rel="canonical" href="https://rdm-tv.github.io/EcuaNews/">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"EcuaNews","url":"https://rdm-tv.github.io/EcuaNews/","inLanguage":"es-EC","description":"Todas las noticias de Ecuador en un solo lugar: ciudades, categorías y alertas de última hora."}</script>
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' https:; style-src 'self' 'unsafe-inline' https:; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta property="og:title" content="EcuaNews — Noticias de Ecuador"><meta property="og:description" content="Todas las noticias de Ecuador en un solo lugar: ciudades, categorías, alertas de última hora y el resumen del día en 60 segundos.">
 <meta property="og:image" content="https://rdm-tv.github.io/EcuaNews/og-ecuanews.png"><meta property="og:url" content="https://rdm-tv.github.io/EcuaNews/">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="EcuaNews — Noticias de Ecuador"><meta name="twitter:image" content="https://rdm-tv.github.io/EcuaNews/og-ecuanews.png">
@@ -741,7 +741,7 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
   <div class="dr-s"><div class="dr-l">Categorías</div><div id="drCats"></div></div>
   <div class="dr-s"><button class="dr-brief" onclick="closeDrawer();openBrief()"><span class="ic" data-i="mega"></span> Entérate en 60 segundos <span class="dr-go">→</span></button></div>
   <div class="dr-s"><div class="trend dr-card"><div data-wxbox></div><div data-trbody><h4>Tendencias en Ecuador</h4><div class="sub">Cargando…</div></div></div></div>
-  <div class="dr-s"><div class="dr-l">Opciones</div><div id="drActions"></div></div>
+  <div class="dr-s"><div class="dr-l">Opciones</div><div id="drActions"></div><button class="btnico" style="width:100%;margin:6px 0" onclick="openCoverage()">📰 Comparar coberturas</button><button class="btnico" style="width:100%;margin:6px 0" onclick="openFollowSettings()">🔔 Seguir temas y alertas</button></div>
   <div class="dr-foot" id="drStatus"></div>
 </aside>
 <div id="intModal" onclick="if(event.target===this)closeInterests()"><div class="intbox"><h3>Elige tus intereses</h3><p>"Para ti" mostrará primero estos temas. Se guardan solo en tu dispositivo y puedes cambiarlos o borrarlos cuando quieras.</p><div class="intgrid" id="intGrid"></div><div class="introw"><button onclick="clearInterests()">Borrar</button><button onclick="closeInterests()">Cancelar</button><button class="pri" onclick="saveInterests()">Guardar</button></div></div></div>
@@ -757,6 +757,8 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
 <div id="shareOv" onclick="if(event.target===this)closeShare()"><div class="sharebox" id="shareBox"></div></div>
 <div id="acctModal" onclick="if(event.target===this)closeAcct()"><div class="intbox" id="acctBox"></div></div>
 <div id="briefModal" onclick="if(event.target===this)closeBrief()"><div class="briefbox" id="briefBox"></div></div>
+<div id="coverageModal" class="mdl" onclick="if(event.target===this)closeCoverage()"><div class="intbox" id="coverageBox"></div></div>
+<div id="followModal" class="mdl" onclick="if(event.target===this)closeFollowSettings()"><div class="intbox" id="followBox"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -810,6 +812,9 @@ function getPrefix(n){return n.tipo==='youtube'?I('play',true)+' ':'';}
 
 async function fetchNews(loader=true){
   if(VIEW==='saved'){renderSaved();return;}
+  // Cada consulta invalida las anteriores: evita que una respuesta lenta de un filtro previo
+  // sobrescriba las noticias de la ciudad/categoría elegida más recientemente.
+  const requestId = (window.__ecuaNewsRequestId = (window.__ecuaNewsRequestId || 0) + 1);
   const q=document.getElementById('q').value.trim();
   if(loader)setContainer(`<div class="loadwrap"><div class="spinner"></div><div class="loadtxt">Cargando noticias…</div></div>`);
   try{
@@ -823,8 +828,10 @@ async function fetchNews(loader=true){
     const res=await fetch(`${API}/noticias?${params}`);
     if(!res.ok)throw new Error(`Error ${res.status}`);
     const data=await res.json();
+    if(requestId!==window.__ecuaNewsRequestId)return;
     let lista=data.noticias||[];
     indexNews(lista);
+    notificarSeguimientos(lista);
     if(forYou){
       const it=getInterests();
       lista=lista.filter(n=>it.includes(n.categoria));
@@ -839,6 +846,7 @@ async function fetchNews(loader=true){
     renderPag();
     updateStatus(true,lista.length);
   }catch(e){
+    if(requestId!==window.__ecuaNewsRequestId)return;
     updateStatus(false);
     setContainer(`<div class="empty"><div style="margin-bottom:12px">${I('alert',false,'big')}</div><p style="color:var(--mute)">${e.message}</p></div>`);
   }
@@ -1810,6 +1818,44 @@ function histClear(){try{localStorage.removeItem(HIST_KEY);}catch(e){}openHistor
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSrvDrawer();closeReader();closeHistory();closeSrv();}});
 
 /* ═════════ SERVICIOS · PANTALLA COMPLETA: MAPA · DEPORTES · EMERGENCIAS · ECONOMÍA · CLIMA ═════════ */
+// ── Coberturas comparadas y seguimiento local, sin servicios de IA ni costes por tokens ──
+const FOLLOW_KEY='ecua_follow_topics_v1', ALERT_SEEN='ecua_follow_seen_v1';
+function getSeguimientos(){try{return JSON.parse(localStorage.getItem(FOLLOW_KEY)||'[]').filter(x=>typeof x==='string').slice(0,30);}catch(e){return [];}}
+function saveSeguimientos(a){try{localStorage.setItem(FOLLOW_KEY,JSON.stringify([...new Set(a.map(x=>x.trim()).filter(Boolean))].slice(0,30)));}catch(e){showToast('No se pudo guardar en este dispositivo');}}
+function openFollowSettings(){
+ const box=document.getElementById('followBox'),items=getSeguimientos();
+ box.innerHTML=`<h3>Seguir temas, instituciones o personas</h3><p>EcuaNews buscará estas palabras en los titulares y resúmenes de las noticias que ya consulta. Los seguimientos se guardan en este dispositivo, no se envían a un servicio externo.</p><div style="display:flex;gap:8px;margin:12px 0"><input id="followInput" maxlength="60" placeholder="Ej. Asamblea, Quito, nombre de institución" style="flex:1;min-width:0;padding:11px;border-radius:8px;border:1px solid var(--bd2);background:var(--bg);color:var(--fg)"><button class="pri" onclick="addSeguimiento()">Añadir</button></div><div id="followItems">${renderSeguimientos(items)}</div><div class="introw"><button onclick="clearSeguimientos()">Borrar todos</button><button onclick="activarNotificaciones()">Activar notificaciones</button><button class="pri" onclick="closeFollowSettings()">Listo</button></div><p class="rd-note">Las notificaciones del navegador requieren permiso explícito. Si no las activas, los seguimientos solo se consultan al navegar por las noticias.</p>`;
+ document.getElementById('followModal').classList.add('show');
+}
+function renderSeguimientos(a){return a.length?a.map((x,i)=>`<span style="display:inline-flex;gap:6px;align-items:center;background:var(--soft);padding:7px 9px;border-radius:18px;margin:3px">${esc(x)} <button aria-label="Eliminar ${esc(x)}" onclick="removeSeguimiento(${i})">×</button></span>`).join(''):'<p class="srvmsg">Todavía no sigues ningún tema.</p>';}
+function addSeguimiento(){const i=document.getElementById('followInput'),v=(i?.value||'').trim();if(!v)return;const a=getSeguimientos();if(!a.some(x=>x.toLowerCase()===v.toLowerCase()))a.push(v);saveSeguimientos(a);openFollowSettings();}
+function removeSeguimiento(i){const a=getSeguimientos();a.splice(i,1);saveSeguimientos(a);openFollowSettings();}
+function clearSeguimientos(){saveSeguimientos([]);try{localStorage.removeItem(ALERT_SEEN);}catch(e){}openFollowSettings();}
+async function activarNotificaciones(){if(!('Notification'in window)){showToast('Este navegador no admite notificaciones');return;}try{const p=await Notification.requestPermission();showToast(p==='granted'?'Notificaciones activadas':'No se concedió permiso');}catch(e){showToast('No se pudo solicitar permiso');}}
+function notificarSeguimientos(lista){
+ const terms=getSeguimientos();if(!terms.length||!('Notification'in window)||Notification.permission!=='granted')return;
+ let vistos=[];try{vistos=JSON.parse(localStorage.getItem(ALERT_SEEN)||'[]');}catch(e){}const set=new Set(vistos);
+ const matches=(lista||[]).filter(n=>{const id=String(n.id||'');if(!id||set.has(id))return false;const t=(n.titulo+' '+(n.resumen||'')).toLocaleLowerCase('es');return terms.some(k=>t.includes(k.toLocaleLowerCase('es')));}).slice(0,3);
+ for(const n of matches){try{const no=new Notification('EcuaNews · '+(n.fuente_nombre||'Nueva noticia'),{body:String(n.titulo||'').slice(0,130),tag:'ecua-'+n.id});no.onclick=()=>{window.focus();openReader(n);no.close();};}catch(e){}}
+ (lista||[]).slice(0,80).forEach(n=>{if(n?.id)set.add(String(n.id));});try{localStorage.setItem(ALERT_SEEN,JSON.stringify([...set].slice(-500)));}catch(e){}
+}
+function closeFollowSettings(){document.getElementById('followModal').classList.remove('show');}
+async function openCoverage(){
+ const box=document.getElementById('coverageBox');box.innerHTML='<h3>Comparador de coberturas</h3><p>Buscando publicaciones relacionadas de los últimos tres días…</p>';
+ document.getElementById('coverageModal').classList.add('show');
+ try{const r=await fetch(`${API}/coberturas?limit=500`,{cache:'no-store'});if(!r.ok)throw new Error('No se pudo consultar el comparador');const j=await r.json();const groups=j.coberturas||[];
+ box.innerHTML=`<h3>Comparador de coberturas</h3><p>${j.noticias_analizadas||0} noticias analizadas. Las agrupaciones son automáticas por similitud de texto y tiempo; no significan que varias notas confirmen un hecho.</p>${groups.length?groups.map((g,i)=>`<article style="border:1px solid var(--bd2);border-radius:10px;padding:12px;margin:12px 0"><b>${esc(g.titular)}</b><small style="display:block;color:var(--mute);margin:5px 0">${g.cantidad_publicaciones} publicaciones · ${g.cantidad_medios} medios · ${esc(g.categoria)}</small>${g.comparacion.map(n=>`<div style="padding:9px 0;border-top:1px solid var(--bd)"><small>${esc(n.fuente_nombre||'Medio')} · ${esc(timeAgo(n.publicado_en))}</small><p>${esc(n.titulo)}</p>${n.resumen?`<p class="rd-note">${esc(String(n.resumen).slice(0,220))}</p>`:''}<a href="${safeUrl(n.url)}" target="_blank" rel="noopener">Leer en el medio ↗</a></div>`).join('')}<p class="rd-note">${esc(g.nota)}</p></article>`).join(''):'<div class="srvmsg">Todavía no hay suficientes publicaciones similares para formar coberturas.</div>'}<div class="introw"><button class="pri" onclick="closeCoverage()">Cerrar</button></div>`;
+ }catch(e){box.innerHTML=`<h3>Comparador de coberturas</h3><p>${esc(e.message)}</p><div class="introw"><button class="pri" onclick="closeCoverage()">Cerrar</button></div>`;}
+}
+function closeCoverage(){document.getElementById('coverageModal').classList.remove('show');}
+async function verHistorialIndicador(clave){
+ const body=document.getElementById('srvBody');if(!body)return;let panel=document.getElementById('indHistory');if(!panel){panel=document.createElement('div');panel.id='indHistory';panel.className='rd-sec';body.appendChild(panel);}panel.innerHTML='<h4>Histórico del indicador</h4><p class="srvmsg">Consultando registros históricos…</p>';
+ try{const r=await fetch(`${API}/indicadores/historial?clave=${encodeURIComponent(clave)}&dias=365`);const j=await r.json();if(!r.ok)throw new Error(j.error||'Histórico no disponible');const pts=j.puntos||[];if(!pts.length){panel.innerHTML='<h4>Histórico del indicador</h4><p class="srvmsg">No hay suficientes registros históricos todavía. Se acumularán automáticamente a partir de esta entrega, cuando la migración esté aplicada.</p>';return;}
+ const vals=pts.map(x=>Number(x.valor)).filter(Number.isFinite),min=Math.min(...vals),max=Math.max(...vals),range=max-min||1,w=640,h=150;const coords=pts.map((x,i)=>`${(i/(Math.max(1,pts.length-1))*(w-24)+12).toFixed(1)},${(h-12-(Number(x.valor)-min)/range*(h-24)).toFixed(1)}`).join(' ');
+ panel.innerHTML=`<h4>Histórico · ${esc(clave)}</h4><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Evolución histórica de ${esc(clave)}" style="width:100%;height:auto"><polyline points="${coords}" fill="none" stroke="var(--am)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="rd-note">${pts.length} registros · mínimo ${min} · máximo ${max} · ${esc(pts[0].unidad||'')}</p><ol>${pts.slice(-8).reverse().map(x=>`<li>${esc(new Date(x.registrado_en).toLocaleDateString('es-EC'))}: <b>${esc(x.valor)}</b> · ${esc(x.fuente||'Fuente no indicada')}</li>`).join('')}</ol>`;
+ }catch(e){panel.innerHTML=`<h4>Histórico del indicador</h4><p class="srvmsg">${esc(e.message)}</p>`;}
+}
+
 const SRV_TABS=[['mapa','Mapa'],['deportes','Deportes en vivo'],['emerg','Emergencias'],['indicadores','Indicadores'],['econ','Monedas'],['clima','Clima']];
 let SRV_TAB='mapa',SRV_TIMER=null,SRV_ALL=true;
 function openSrv(t){closeDrawer();SRV_TAB=t||SRV_TAB;document.getElementById('srvModal').classList.add('show');document.body.style.overflow='hidden';renderSrv();}
@@ -1968,9 +2014,17 @@ async function srvIndicadores(b){
   const banner=x=>IMG[x.clave]?`<div class="indimg"><img src="img/indicadores/${IMG[x.clave]}.webp" alt="${esc(x.etiqueta)}" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'"></div>`
     :EMO[x.clave]?`<div class="indimg" aria-hidden="true"><span class="emo">${EMO[x.clave]}</span></div>`:'';
   const formato=x=>x.valor==null||x.valor===''?'En actualización':`${esc(x.valor)} ${esc(x.unidad||'')}`;
-  b.innerHTML=`<div class="econtop"><div><h4>Indicadores económicos del Ecuador</h4><p class="srvhelp">Datos económicos con fuente, fecha de publicación y periodicidad de actualización. Si una fuente no publica un dato nuevo, se conserva el último valor verificado.</p></div><button class="srvbtn" onclick="srvIndicadores(document.getElementById('srvBody'))">Actualizar</button></div>`
-    +(lista.length?`<div class="ig">${lista.map(x=>`<article class="ic2">${banner(x)}<small>${esc(x.etiqueta)}</small><b>${formato(x)}</b><small>${esc(frecuencia[x.clave]||'Según publicación de la fuente')}</small><small>${esc(x.nota||'Fuente pendiente de verificación')}</small><small>Última actualización: ${x.actualizado_en?esc(new Date(x.actualizado_en).toLocaleString('es-EC',{timeZone:'America/Guayaquil'})):'Sin registro'}</small></article>`).join('')}</div>`:'<div class="srvmsg">No se encontraron indicadores. Comprueba que se haya ejecutado la migración de Supabase.</div>')
-    +`<div class="rd-note">Los valores de gasolina Extra, Ecopaís y diésel corresponden al precio nacional de venta al público cuando la fuente de referencia lo confirma. La gasolina Súper no tiene un precio único oficial porque es liberalizada.</div>`;
+  const frescura=x=>{
+    const estado=x.estado_frescura||'sin_dato';
+    const edad=x.edad_horas!==null&&x.edad_horas!==undefined&&Number.isFinite(Number(x.edad_horas))?Number(x.edad_horas):null;
+    const hace=edad===null?'Sin verificación':edad<1?'Verificado hace menos de 1 h':edad<48?`Verificado hace ${edad} h`:`Verificado hace ${Math.floor(edad/24)} días`;
+    const color=estado==='vigente'?'#16865b':estado==='desactualizado'?'#b45309':'#64748b';
+    const texto=estado==='vigente'?'Dato vigente':estado==='desactualizado'?'Revisar antigüedad':'Sin dato verificado';
+    return `<span style="display:inline-flex;align-items:center;gap:5px;color:${color};font-weight:700;font-size:11px" title="${esc(hace)}">● ${texto}</span><small>${esc(hace)} · ${x.actualizado_en?esc(new Date(x.actualizado_en).toLocaleString('es-EC',{timeZone:'America/Guayaquil'})):'sin fecha'}</small>`;
+  };
+  b.innerHTML=`<div class="econtop"><div><h4>Indicadores económicos del Ecuador</h4><p class="srvhelp">Datos económicos con fuente, periodo y estado de frescura. “Verificado” indica cuándo EcuaNews consultó la fuente; no sustituye la fecha de publicación del dato.</p></div><button class="srvbtn" onclick="srvIndicadores(document.getElementById('srvBody'))">Actualizar</button></div>`
+    +(lista.length?`<div class="ig">${lista.map(x=>`<article class="ic2">${banner(x)}<small>${esc(x.etiqueta)}</small><b>${formato(x)}</b><small>${esc(frecuencia[x.clave]||'Según publicación de la fuente')}</small>${frescura(x)}<small>${esc(x.nota||'Fuente pendiente de verificación')}</small><button class="srvbtn" style="margin-top:8px" onclick="verHistorialIndicador('${esc(x.clave)}')">Ver evolución histórica</button></article>`).join('')}</div>`:`<div class="srvmsg">${esc(j.aviso||'No hay indicadores cargados todavía. Ejecuta la migración supabase_indicadores.sql en Supabase y configura SUPABASE_SERVICE_KEY en el backend para habilitar la actualización automática.')}</div>`)
+    +`<div class="rd-note">Los valores de gasolina Extra, Ecopaís y diésel corresponden al precio nacional de venta al público cuando la fuente de referencia lo confirma. La gasolina Súper no tiene un precio único oficial porque es liberalizada. La antigüedad se calcula desde la última verificación realizada por EcuaNews; no significa que el organismo haya publicado un dato nuevo ese día.</div>`;
 }
 
 /* ── Economía: modelo cambiario con fecha, hora y fuente · billetes ── */
@@ -2150,6 +2204,7 @@ startAds();
 renderSponsor();
 setInterval(()=>fetchNews(false),10*60*1000);
 fetchNews();
+const vistaInicial=new URLSearchParams(location.search).get('vista');if(vistaInicial==='resumen')setTimeout(openBrief,900);else if(vistaInicial==='coberturas')setTimeout(openCoverage,900);
 stripBase();setTimeout(stripLoad,700);setInterval(stripLoad,5*60*1000);
 </script>
 <aside class="rail" id="railL" aria-label="Publicidad"></aside>
