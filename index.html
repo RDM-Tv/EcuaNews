@@ -258,6 +258,25 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 .pchips button{background:var(--soft);border:1px solid var(--bd2);color:var(--fg);border-radius:999px;padding:7px 14px;font:600 12.5px 'Sora',sans-serif;cursor:pointer}
 .pchips button.on{background:var(--am);color:var(--onam);border-color:transparent}
 
+
+#ihModal{position:fixed;inset:0;z-index:380;display:none;flex-direction:column;background:var(--bg);color:var(--fg)}
+#ihModal.show{display:flex}
+.ih-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--bd2);background:var(--mid)}
+.ih-head h3{margin:0;font-size:18px}.ih-x{background:transparent;border:1px solid var(--bd2);color:var(--fg);border-radius:10px;padding:8px 14px;font:600 13px 'Sora',sans-serif;cursor:pointer}
+.ih-body{flex:1;overflow:auto;padding:18px 20px 40px;max-width:1160px;width:100%;margin:0 auto}
+.ih-rangos{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.ih-rangos button{background:transparent;border:1px solid var(--bd2);color:var(--mute);border-radius:20px;padding:6px 14px;font:600 12px 'Sora',sans-serif;cursor:pointer}
+.ih-rangos button.on{background:var(--am);color:var(--onam);border-color:var(--am)}
+.ih-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.ih-st{background:var(--mid);border:1px solid var(--bd2);border-radius:12px;padding:10px 14px}.ih-st span{display:block;font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.6px}.ih-st b{font-size:17px}.ih-st small{color:var(--mute);font-weight:500}
+.ih-st.up b{color:var(--grn)}.ih-st.down b{color:var(--red)}
+.ih-chart{position:relative;background:var(--mid);border:1px solid var(--bd2);border-radius:14px;padding:12px 8px 4px}
+.ih-grid{stroke:var(--bd2);stroke-dasharray:3 4;stroke-width:1}.ih-ax{fill:var(--mute);font:11px 'Sora',sans-serif}.ih-cur{stroke:var(--mute);stroke-width:1;stroke-dasharray:4 3}
+.ih-line{filter:drop-shadow(0 3px 6px rgba(0,0,0,.25))}
+.ih-tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--bd2);border-radius:10px;padding:8px 12px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px;white-space:nowrap;z-index:2}
+.ih-tip b{display:block;font-size:14px}.ih-tip span,.ih-tip small{display:block;color:var(--mute)}
+.ih-nota{font-size:12px;color:var(--mute);margin:10px 2px}.ih-empty{padding:40px 20px;text-align:center;color:var(--mute);line-height:1.6;background:var(--mid);border:1px dashed var(--bd2);border-radius:14px}.ih-empty b{color:var(--fg)}
+.ih-tabla h4{margin:18px 0 8px}.ih-rows>div{display:grid;grid-template-columns:130px 1fr auto;gap:10px;padding:8px 4px;border-bottom:1px solid var(--bd);font-size:13px}.ih-rows small{color:var(--mute)}
+@media(max-width:600px){.ih-body{padding:14px 10px 30px}.ih-rows>div{grid-template-columns:100px 1fr}.ih-rows small{display:none}}
 #srvModal{position:fixed;inset:0;z-index:340;display:none;flex-direction:column;background:var(--bg);color:var(--fg)}
 #srvModal.show{display:flex}
 .srvhead{display:flex;align-items:center;gap:12px;padding:10px clamp(10px,2.4vw,28px);background:var(--mid);border-bottom:1px solid var(--bd);padding-top:max(10px,env(safe-area-inset-top,0px))}
@@ -750,6 +769,7 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
   <div class="dr-h"><div class="dr-t">Servicios</div><button class="btnico" onclick="closeSrvDrawer()" aria-label="Cerrar menú de servicios"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="srvDrawerList"></div>
 </aside>
+<div id="ihModal" role="dialog" aria-modal="true" aria-labelledby="ihTitulo"><div class="ih-head"><h3 id="ihTitulo">Evolución</h3><button class="ih-x" onclick="cerrarHistorialIndicador()" aria-label="Cerrar">✕ Cerrar</button></div><div class="ih-body" id="ihCuerpo"></div></div>
 <div id="srvModal" role="dialog" aria-modal="true" aria-label="Servicios"><div class="srvhead" id="srvHead"></div><div class="srvmenu" id="srvMenu"></div><div class="srvbody" id="srvBody"></div></div>
 <div id="readModal" onclick="if(event.target===this)closeReader()"><div class="rdbox" id="readBox" role="dialog" aria-modal="true"></div></div>
 <div id="histModal" class="mdl" onclick="if(event.target===this)closeHistory()"><div class="intbox" id="histBox"></div></div>
@@ -1848,12 +1868,69 @@ async function openCoverage(){
  }catch(e){box.innerHTML=`<h3>Comparador de coberturas</h3><p>${esc(e.message)}</p><div class="introw"><button class="pri" onclick="closeCoverage()">Cerrar</button></div>`;}
 }
 function closeCoverage(){document.getElementById('coverageModal').classList.remove('show');}
+/* ── Histórico de indicadores: pantalla completa con gráfico ── */
+const HIST_RANGOS=[['1M','1 mes',30],['3M','3 meses',90],['6M','6 meses',180],['1A','1 año',365],['MAX','Todo',99999]];
+let IH={clave:'',etq:'',unidad:'',pts:[],rango:'1A',nota:'',aviso:''};
+function ihFmt(v,u){const n=Number(v);if(!Number.isFinite(n))return '—';const d=Math.abs(n)>=1000?0:(u==='USD/galón'?3:2);return n.toLocaleString('es-EC',{minimumFractionDigits:d,maximumFractionDigits:d});}
+function ihFecha(t,corta){return new Date(t).toLocaleDateString('es-EC',corta?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric',timeZone:'America/Guayaquil'});}
+function ihCurva(p){ /* spline monótona: curvas suaves sin "rebotes" falsos entre datos */
+  if(p.length<2)return '';if(p.length===2)return `M${p[0][0]},${p[0][1]}L${p[1][0]},${p[1][1]}`;
+  const n=p.length,dx=[],m=[],t=[];for(let i=0;i<n-1;i++){dx.push(p[i+1][0]-p[i][0]);m.push((p[i+1][1]-p[i][1])/(dx[i]||1));}
+  t.push(m[0]);for(let i=1;i<n-1;i++)t.push(m[i-1]*m[i]<=0?0:(m[i-1]+m[i])/2);t.push(m[n-2]);
+  for(let i=0;i<n-1;i++){if(m[i]===0){t[i]=0;t[i+1]=0;continue;}const a=t[i]/m[i],b=t[i+1]/m[i],s=a*a+b*b;if(s>9){const k=3/Math.sqrt(s);t[i]=k*a*m[i];t[i+1]=k*b*m[i];}}
+  let d=`M${p[0][0].toFixed(1)},${p[0][1].toFixed(1)}`;
+  for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${(p[i][0]+h).toFixed(1)},${(p[i][1]+t[i]*h).toFixed(1)} ${(p[i+1][0]-h).toFixed(1)},${(p[i+1][1]-t[i+1]*h).toFixed(1)} ${p[i+1][0].toFixed(1)},${p[i+1][1].toFixed(1)}`;}
+  return d;
+}
+function ihTicks(min,max,n){const span=max-min||1,raw=span/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/mag,paso=(f<1.5?1:f<3?2:f<7?5:10)*mag;const a=Math.floor(min/paso)*paso,out=[];for(let v=a;v<=max+paso*.5;v+=paso)out.push(+v.toFixed(6));return out;}
+function ihSerie(){const r=HIST_RANGOS.find(x=>x[0]===IH.rango)||HIST_RANGOS[3],desde=Date.now()-r[2]*864e5;let s=IH.pts.filter(x=>Date.parse(x.registrado_en)>=desde);if(s.length<2&&IH.pts.length>=2)s=IH.pts.slice(-Math.min(IH.pts.length,30));return s;}
+function ihDibujar(){
+  const box=document.getElementById('ihChart'),stats=document.getElementById('ihStats'),tab=document.getElementById('ihTabla');if(!box)return;
+  const s=ihSerie().map(x=>({t:Date.parse(x.registrado_en),v:Number(x.valor),f:x.fuente})).filter(x=>Number.isFinite(x.t)&&Number.isFinite(x.v));
+  document.querySelectorAll('#ihRangos button').forEach(b=>b.classList.toggle('on',b.dataset.r===IH.rango));
+  if(!s.length){box.innerHTML='<div class="ih-empty"><b>Aún no hay registros de este indicador.</b><br>EcuaNews guarda un punto en cada verificación automática (diaria), así que la curva aparecerá en cuanto se acumulen datos reales. No se inventan valores.</div>';stats.innerHTML='';tab.innerHTML='';return;}
+  const vals=s.map(x=>x.v),min=Math.min(...vals),max=Math.max(...vals),prom=vals.reduce((a,b)=>a+b,0)/vals.length,ini=s[0].v,fin=s.at(-1).v,dv=fin-ini,dp=ini?dv/ini*100:0;
+  const cls=dv>0?'up':dv<0?'down':'flat',flecha=dv>0?'▲':dv<0?'▼':'■';
+  stats.innerHTML=[['Último valor',ihFmt(fin,IH.unidad)+' <small>'+esc(IH.unidad)+'</small>',''],['Variación',`${flecha} ${ihFmt(Math.abs(dv),IH.unidad)} (${dp>=0?'+':'−'}${Math.abs(dp).toFixed(2)} %)`,cls],['Máximo',ihFmt(max,IH.unidad),''],['Mínimo',ihFmt(min,IH.unidad),''],['Promedio',ihFmt(prom,IH.unidad),'']].map(x=>`<div class="ih-st ${x[2]}"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('');
+  const W=Math.max(320,Math.min(1100,box.clientWidth||800)),H=Math.max(240,Math.min(420,Math.round(W*.42))),M={l:58,r:18,t:16,b:34};
+  const pad=(max-min)*.12||Math.abs(max)*.05||1,y0=min-pad,y1=max+pad,t0=s[0].t,t1=s.at(-1).t||t0+1;
+  const X=t=>M.l+(s.length===1?(W-M.l-M.r)/2:(t-t0)/((t1-t0)||1)*(W-M.l-M.r)),Y=v=>H-M.b-(v-y0)/(y1-y0)*(H-M.t-M.b);
+  const P=s.map(x=>[X(x.t),Y(x.v)]),ticks=ihTicks(y0,y1,5).filter(v=>v>=y0&&v<=y1),nx=Math.min(6,Math.max(2,Math.floor(W/130)));
+  const color=dv<0?'var(--red)':'var(--grn)';
+  let g='';ticks.forEach(v=>{g+=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="ih-grid"/><text x="${M.l-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" class="ih-ax">${esc(ihFmt(v,IH.unidad))}</text>`;});
+  if(s.length>1)for(let i=0;i<nx;i++){const t=t0+(t1-t0)*i/(nx-1);g+=`<text x="${X(t).toFixed(1)}" y="${H-10}" text-anchor="${i===0?'start':i===nx-1?'end':'middle'}" class="ih-ax">${esc(ihFecha(t,true))}</text>`;}
+  const linea=ihCurva(P),area=P.length>1?`${linea}L${P.at(-1)[0].toFixed(1)},${H-M.b}L${P[0][0].toFixed(1)},${H-M.b}Z`:'';
+  const puntos=s.length<=60?P.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="${color}" class="ih-dot"/>`).join(''):'';
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" id="ihSvg" role="img" aria-label="Evolución de ${esc(IH.etq)}" style="width:100%;height:${H}px;display:block;touch-action:pan-y">
+   <defs><linearGradient id="ihGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".38"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>${g}
+   ${area?`<path d="${area}" fill="url(#ihGrad)"/>`:''}${linea?`<path d="${linea}" fill="none" stroke="${color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" class="ih-line"/>`:''}${puntos}
+   <line id="ihCur" y1="${M.t}" y2="${H-M.b}" class="ih-cur" style="display:none"/><circle id="ihCurDot" r="6" fill="${color}" stroke="var(--mid)" stroke-width="2.5" style="display:none"/></svg><div id="ihTip" class="ih-tip" style="display:none"></div>`;
+  const svg=document.getElementById('ihSvg'),tip=document.getElementById('ihTip'),cur=document.getElementById('ihCur'),dot=document.getElementById('ihCurDot');
+  const mover=ev=>{const r=svg.getBoundingClientRect(),cx=((ev.touches?ev.touches[0].clientX:ev.clientX)-r.left)*(W/r.width);let k=0,dm=1e9;P.forEach((p,i)=>{const d=Math.abs(p[0]-cx);if(d<dm){dm=d;k=i;}});const p=P[k],x=s[k];
+    cur.setAttribute('x1',p[0]);cur.setAttribute('x2',p[0]);cur.style.display='';dot.setAttribute('cx',p[0]);dot.setAttribute('cy',p[1]);dot.style.display='';
+    tip.innerHTML=`<b>${esc(ihFmt(x.v,IH.unidad))} ${esc(IH.unidad)}</b><span>${esc(ihFecha(x.t))}</span>${x.f?`<small>${esc(x.f)}</small>`:''}`;tip.style.display='block';
+    const px=p[0]/W*r.width,tw=tip.offsetWidth;tip.style.left=Math.max(4,Math.min(r.width-tw-4,px-tw/2))+'px';tip.style.top=Math.max(0,p[1]/H*r.height-tip.offsetHeight-14)+'px';};
+  const salir=()=>{tip.style.display='none';cur.style.display='none';dot.style.display='none';};
+  svg.addEventListener('mousemove',mover);svg.addEventListener('mouseleave',salir);svg.addEventListener('touchstart',mover,{passive:true});svg.addEventListener('touchmove',mover,{passive:true});svg.addEventListener('touchend',salir);
+  tab.innerHTML=`<h4>Últimos registros</h4><div class="ih-rows">${s.slice(-10).reverse().map(x=>`<div><span>${esc(ihFecha(x.t))}</span><b>${esc(ihFmt(x.v,IH.unidad))} ${esc(IH.unidad)}</b><small>${esc(x.f||'')}</small></div>`).join('')}</div>`;
+}
+function cerrarHistorialIndicador(){const m=document.getElementById('ihModal');if(m)m.classList.remove('show');}
+window.addEventListener('resize',()=>{if(document.getElementById('ihModal')?.classList.contains('show'))ihDibujar();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')cerrarHistorialIndicador();});
 async function verHistorialIndicador(clave){
- const body=document.getElementById('srvBody');if(!body)return;let panel=document.getElementById('indHistory');if(!panel){panel=document.createElement('div');panel.id='indHistory';panel.className='rd-sec';body.appendChild(panel);}panel.innerHTML='<h4>Histórico del indicador</h4><p class="srvmsg">Consultando registros históricos…</p>';
- try{const r=await fetch(`${API}/indicadores/historial?clave=${encodeURIComponent(clave)}&dias=365`);const j=await r.json();if(!r.ok)throw new Error(j.error||'Histórico no disponible');const pts=j.puntos||[];if(!pts.length){panel.innerHTML='<h4>Histórico del indicador</h4><p class="srvmsg">No hay suficientes registros históricos todavía. Se acumularán automáticamente a partir de esta entrega, cuando la migración esté aplicada.</p>';return;}
- const vals=pts.map(x=>Number(x.valor)).filter(Number.isFinite),min=Math.min(...vals),max=Math.max(...vals),range=max-min||1,w=640,h=150;const coords=pts.map((x,i)=>`${(i/(Math.max(1,pts.length-1))*(w-24)+12).toFixed(1)},${(h-12-(Number(x.valor)-min)/range*(h-24)).toFixed(1)}`).join(' ');
- panel.innerHTML=`<h4>Histórico · ${esc(clave)}</h4><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Evolución histórica de ${esc(clave)}" style="width:100%;height:auto"><polyline points="${coords}" fill="none" stroke="var(--am)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><p class="rd-note">${pts.length} registros · mínimo ${min} · máximo ${max} · ${esc(pts[0].unidad||'')}</p><ol>${pts.slice(-8).reverse().map(x=>`<li>${esc(new Date(x.registrado_en).toLocaleDateString('es-EC'))}: <b>${esc(x.valor)}</b> · ${esc(x.fuente||'Fuente no indicada')}</li>`).join('')}</ol>`;
- }catch(e){panel.innerHTML=`<h4>Histórico del indicador</h4><p class="srvmsg">${esc(e.message)}</p>`;}
+  const m=document.getElementById('ihModal'),cab=document.getElementById('ihTitulo'),cuerpo=document.getElementById('ihCuerpo');if(!m)return;
+  const etq=({riesgo_pais:'Riesgo país',gasolina_extra:'Gasolina Extra',gasolina_ecopais:'Gasolina Ecopaís',gasolina_super:'Gasolina Súper (referencial)',diesel:'Diésel Premium',sbu:'Salario básico unificado',canasta_basica:'Canasta familiar básica',petroleo_wti:'Petróleo WTI',inflacion:'Inflación anual'})[clave]||clave;
+  IH={clave,etq,unidad:'',pts:[],rango:'1A',nota:'',aviso:''};cab.textContent='Evolución · '+etq;m.classList.add('show');
+  cuerpo.innerHTML='<div class="ih-empty">Consultando registros históricos…</div>';
+  try{
+    const r=await fetch(`${API}/indicadores/historial?clave=${encodeURIComponent(clave)}&dias=1825`,{cache:'no-store'});
+    const txt=await r.text();let j=null;try{j=JSON.parse(txt);}catch(_){}
+    if(!j)throw new Error('El servidor respondió algo que no es JSON (probablemente el backend publicado aún no incluye el histórico). Despliega la versión 3.3.1 del backend en Render y vuelve a intentarlo.');
+    if(!r.ok||!j.ok)throw new Error(j.error||'Histórico no disponible');
+    IH.pts=j.puntos||[];IH.unidad=j.unidad||'';IH.etq=j.etiqueta||etq;IH.nota=j.nota||'';IH.aviso=j.aviso||'';cab.textContent='Evolución · '+IH.etq;
+    cuerpo.innerHTML=`<div class="ih-rangos" id="ihRangos">${HIST_RANGOS.map(x=>`<button data-r="${x[0]}" onclick="IH.rango='${x[0]}';ihDibujar()">${x[1]}</button>`).join('')}</div><div class="ih-stats" id="ihStats"></div><div class="ih-chart" id="ihChart"></div><p class="ih-nota">${esc(IH.nota)}${IH.aviso?' · '+esc(IH.aviso):''}${IH.pts.length===1?' · Solo hay 1 registro: la curva se irá formando con cada verificación.':''}</p><div id="ihTabla" class="ih-tabla"></div>`;
+    ihDibujar();
+  }catch(e){cuerpo.innerHTML=`<div class="ih-empty"><b>No se pudo cargar el histórico</b><br>${esc(e.message)}<div style="margin-top:12px"><button class="srvbtn" onclick="verHistorialIndicador('${esc(clave)}')">Reintentar</button></div></div>`;}
 }
 
 const SRV_TABS=[['mapa','Mapa'],['deportes','Deportes en vivo'],['emerg','Emergencias'],['indicadores','Indicadores'],['econ','Monedas'],['clima','Clima']];
@@ -2010,13 +2087,15 @@ async function srvIndicadores(b){
   };
   // Imagen de cada indicador (img/indicadores/). Canasta y petróleo no tienen imagen propia: llevan un ícono.
   const IMG={riesgo_pais:'riesgo_pais',gasolina_extra:'gasolina_extra',gasolina_ecopais:'gasolina_ecopais',gasolina_super:'gasolina_super',diesel:'diesel',sbu:'salario_basico',inflacion:'inflacion_anual'};
-  const EMO={canasta_basica:'🛒',petroleo_wti:'🛢️'};
+  const EMO={canasta_basica:'<svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 10h8l6 32h28l6-24H16"/><circle cx="24" cy="52" r="4"/><circle cx="44" cy="52" r="4"/></svg>',petroleo_wti:'<svg viewBox="0 0 64 64" width="64" height="64" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M32 6C32 6 14 28 14 40a18 18 0 0 0 36 0C50 28 32 6 32 6Z"/><path d="M24 42a8 8 0 0 0 8 8"/></svg>'};
   const banner=x=>IMG[x.clave]?`<div class="indimg"><img src="img/indicadores/${IMG[x.clave]}.webp" alt="${esc(x.etiqueta)}" loading="lazy" decoding="async" onerror="this.parentElement.style.display='none'"></div>`
-    :EMO[x.clave]?`<div class="indimg" aria-hidden="true"><span class="emo">${EMO[x.clave]}</span></div>`:'';
+    :EMO[x.clave]?`<div class="indimg" aria-hidden="true"><span class="emo" style="color:var(--amt)">${EMO[x.clave]}</span></div>`:'';
   const formato=x=>x.valor==null||x.valor===''?'En actualización':`${esc(x.valor)} ${esc(x.unidad||'')}`;
   const frescura=x=>{
-    const estado=x.estado_frescura||'sin_dato';
-    const edad=x.edad_horas!==null&&x.edad_horas!==undefined&&Number.isFinite(Number(x.edad_horas))?Number(x.edad_horas):null;
+    const LIM={riesgo_pais:72,petroleo_wti:168,sbu:9600};
+    let edad=x.edad_horas!==null&&x.edad_horas!==undefined&&Number.isFinite(Number(x.edad_horas))?Number(x.edad_horas):null;
+    if(edad===null&&x.actualizado_en){const ts=Date.parse(x.actualizado_en);if(Number.isFinite(ts))edad=Math.max(0,Math.round((Date.now()-ts)/36e5));}
+    const estado=x.estado_frescura||(x.valor==null||x.valor===''||edad===null?'sin_dato':edad>(LIM[x.clave]||1440)?'desactualizado':'vigente');
     const hace=edad===null?'Sin verificación':edad<1?'Verificado hace menos de 1 h':edad<48?`Verificado hace ${edad} h`:`Verificado hace ${Math.floor(edad/24)} días`;
     const color=estado==='vigente'?'#16865b':estado==='desactualizado'?'#b45309':'#64748b';
     const texto=estado==='vigente'?'Dato vigente':estado==='desactualizado'?'Revisar antigüedad':'Sin dato verificado';
