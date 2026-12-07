@@ -299,7 +299,7 @@ async function vIndicadores(){
 }
 function guardarI(clave,i){accion(async()=>{await api('/admin/indicadores/'+clave,{method:'PUT',body:{valor:$('iv'+i).value,nota:$('in'+i).value}});},'Guardado.');}
 
-async function actualizarMercadosAhora(){accion(async()=>{const r=await api('/admin/mercados/actualizar',{method:'POST'});return r;},'Mercados actualizados. Revisa Servicios → Mercados en la web.');}
+async function actualizarMercadosAhora(){try{const r=await api('/admin/mercados/actualizar',{method:'POST'});const f=(r.resultados||[]).filter(x=>!x.ok);alert(`Mercados: ${r.actualizados||0} actualizados de ${(r.resultados||[]).length}.`+(f.length?'\n\nFallaron:\n'+f.map(x=>'• '+x.clave+': '+x.motivo).join('\n'):''));}catch(e){alert('No se pudo: '+e.message);}}
 /* ── Tasas de interés por entidad (hipotecario · ahorro · plazo fijo) ── */
 const TASA_TIPOS={hipotecario:'Hipotecario',ahorro:'Ahorro',plazo_fijo:'Plazo fijo'};
 let TASAS_ADM=[];

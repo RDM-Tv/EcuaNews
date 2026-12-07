@@ -2200,8 +2200,9 @@ function mercPintar(b){
   const suf={cripto:'',metales:'/ onza',acciones:''}[MERC_SUB];
   const ayuda={cripto:'Las 3 criptomonedas de mayor capitalización de mercado (sin stablecoins). Pueden cambiar de puesto.',metales:'Oro, plata y platino.',acciones:'Las 8 empresas más valiosas de la bolsa de EE. UU. por capitalización de mercado.'}[MERC_SUB];
   b.innerHTML=`<div class="econtop"><div><h4>Mercados</h4><p class="srvhelp">${ayuda} Datos informativos: no constituyen asesoría de inversión.</p></div><button class="srvbtn" onclick="srvMercados(document.getElementById('srvBody'))">Actualizar</button></div>${pills}<div class="mkst">${estado}</div>`
-   +(j.aviso?`<div class="srvmsg">${esc(j.aviso)}</div>`:lista.length?`<div class="mkgrid">${lista.map(x=>mercCard(x,suf)).join('')}</div>`:`<div class="srvmsg">Cargando los primeros datos de este grupo… vuelve a intentarlo en unos segundos.</div>`)
+   +(j.aviso?`<div class="srvmsg">${esc(j.aviso)}</div>`:lista.length?`<div class="mkgrid">${lista.map(x=>mercCard(x,suf)).join('')}</div>`:`<div class="srvmsg">${(j.fallos||[]).length?'Las fuentes de este grupo no respondieron por ahora y se reintentará automáticamente. Puedes pulsar “Actualizar” en unos minutos.':'Cargando los primeros datos de este grupo… vuelve a intentarlo en unos segundos.'}</div>`)
    +`<div class="srvact" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"><button class="srvbtn" onclick="srvTab('indicadores')">← Indicadores de Ecuador</button><button class="srvbtn" onclick="srvTab('tasas')">Tasas de interés por banco →</button></div>`
+   +(lista.length&&MERC_SUB==='acciones'&&lista.length<8?`<div class="rd-note">Se muestran ${lista.length} de 8 empresas: las demás se completarán en la siguiente actualización.</div>`:'')
    +`<div class="rd-note">Fuentes públicas gratuitas (CoinGecko, Gold-API, Yahoo Finance y Stooq). Si una fuente no responde, se conserva el último valor y se indica su antigüedad. Los precios pueden diferir de los de tu casa de valores o plataforma.</div>`;
   b.scrollTop=top;
 }
