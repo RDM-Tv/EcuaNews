@@ -218,7 +218,7 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 .strip-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .strip-h h3{font-family:'Sora',sans-serif;font-size:13px;letter-spacing:.3px;text-transform:uppercase;color:var(--mute)}
 .strip-all{background:none;border:none;color:var(--amt);font:700 12.5px 'Sora',sans-serif;cursor:pointer;padding:4px 2px}
-.strip-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.strip-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .sc{display:grid;grid-template-columns:34px 1fr;grid-template-areas:"i t" "i v" "i s";column-gap:10px;align-items:center;text-align:left;background:var(--mid);color:var(--fg);border:1px solid var(--bd);border-radius:14px;padding:11px 12px;cursor:pointer;font-family:inherit;transition:transform .12s,border-color .12s}
 .sc:hover{transform:translateY(-2px);border-color:var(--am)}
 .sc-i{grid-area:i;font-size:26px;line-height:1;text-align:center}
@@ -360,6 +360,34 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 
 #histModal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:360;padding:16px}
 #histModal.show{display:flex}
+/* Ventanas de Coberturas y Seguir temas (antes sin estilos: quedaban como cajas sueltas al final de la página) */
+
+/* ═════════ MERCADOS (cripto · metales · acciones) Y TASAS DE INTERÉS ═════════ */
+.subpills{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 14px}
+.subpills button{background:var(--soft);border:1px solid var(--bd2);color:var(--fg);border-radius:999px;padding:8px 14px;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;cursor:pointer}
+.subpills button.on{background:var(--am);color:var(--onam);border-color:transparent}
+.mkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.mk{border:1px solid var(--bd);border-radius:14px;padding:14px;background:var(--mid);display:flex;flex-direction:column;gap:6px}
+.mk-h{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}.mk-h b{font:700 14px 'Sora',sans-serif;line-height:1.3}
+.mk-p{font:800 24px 'Sora',sans-serif;line-height:1.1}.mk-p small{font-size:12px;font-weight:600;color:var(--mute);margin-left:4px}
+.mk small{display:block;color:var(--mute);font-size:11.5px;line-height:1.45}
+.chg{display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:3px 9px;font:700 12px 'Sora',sans-serif;white-space:nowrap;background:var(--soft);color:var(--mute)}
+.chg.up{background:rgba(22,134,91,.16);color:#16865b}.chg.dn{background:rgba(220,38,38,.14);color:#dc2626}
+.mkst{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin:0 0 12px}
+.dotv{display:inline-block;width:8px;height:8px;border-radius:50%;background:#16865b;margin-right:5px}.dotv.off{background:#b45309}
+.tkgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.tk{border:1px solid var(--bd);border-radius:14px;background:var(--mid);overflow:hidden}
+.tk-h{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--bd)}.tk-h b{font:700 14px 'Sora',sans-serif}
+.tk-tag{font-size:10.5px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;border:1px solid var(--bd2);border-radius:999px;padding:2px 8px;color:var(--mute);white-space:nowrap}
+.tk-r{display:flex;justify-content:space-between;gap:12px;padding:9px 14px;border-bottom:1px solid var(--bd);align-items:flex-start}
+.tk-r:last-of-type{border-bottom:0}
+.tk-r span{font-size:13px;line-height:1.35}.tk-r span small{display:block;color:var(--mute);font-size:11.5px;margin-top:1px}
+.tk-r strong{font:800 15px 'Sora',sans-serif;white-space:nowrap;text-align:right}.tk-r strong small{display:block;font:600 10.5px 'Sora',sans-serif;color:var(--mute)}
+.tk-f{padding:9px 14px;background:var(--soft);font-size:11.5px;color:var(--mute);line-height:1.5}
+.best{border:1px solid var(--amt);border-radius:12px;padding:10px 12px;background:var(--soft);font-size:13px;margin:0 0 12px;line-height:1.5}
+#coverageModal,#followModal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:420;padding:16px}
+#coverageModal.show,#followModal.show{display:flex}
+#coverageModal .intbox,#followModal .intbox{max-width:720px;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
 .hlist{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;max-height:50vh;overflow:auto}
 .hrow{display:block;text-align:left;background:var(--soft);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;color:var(--fg);cursor:pointer;width:100%}
 .hsrc{display:block;font-size:11px;color:var(--mute)}.htit{display:block;font-size:13px;font-weight:600;line-height:1.35;margin-top:2px}
@@ -691,7 +719,7 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-news" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></symbol><symbol id="i-bookmark" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></symbol><symbol id="i-dollar" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol><symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol><symbol id="i-health" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol><symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20M2 12h20"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-mega" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol><symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol><symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></symbol><symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol><symbol id="i-pin" viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="i-news" viewBox="0 0 24 24"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/></symbol><symbol id="i-bookmark" viewBox="0 0 24 24"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z"/></symbol><symbol id="i-headphones" viewBox="0 0 24 24"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol><symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></symbol><symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol><symbol id="i-landmark" viewBox="0 0 24 24"><line x1="3" y1="22" x2="21" y2="22"/><line x1="6" y1="18" x2="6" y2="11"/><line x1="10" y1="18" x2="10" y2="11"/><line x1="14" y1="18" x2="14" y2="11"/><line x1="18" y1="18" x2="18" y2="11"/><polygon points="12 2 20 7 4 7"/></symbol><symbol id="i-dollar" viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol><symbol id="i-car" viewBox="0 0 24 24"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></symbol><symbol id="i-health" viewBox="0 0 24 24"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></symbol><symbol id="i-ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20M2 12h20"/></symbol><symbol id="i-laptop" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></symbol><symbol id="i-star" viewBox="0 0 24 24"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.8 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol><symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol><symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol><symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol><symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol><symbol id="i-mega" viewBox="0 0 24 24"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></symbol><symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></symbol><symbol id="i-compare" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/><path d="M5.5 9h2M5.5 13h2M16.5 9h2M16.5 13h2"/></symbol><symbol id="i-tags" viewBox="0 0 24 24"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V4h9l8.6 8.6a2 2 0 0 1 0 .8Z"/><circle cx="7.5" cy="8.5" r="1.2"/></symbol><symbol id="i-book" viewBox="0 0 24 24"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></symbol></svg>
 
 <header>
   <div class="hi">
@@ -709,6 +737,8 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
       <button class="btnico" id="btnSrv" onclick="srvEntrada()" title="Mapa, deportes, emergencias, economía y clima"><span class="ic" data-i="globe"></span><span class="lbl"> Servicios</span></button>
       <button class="btnico" id="btnHist" onclick="openHistory()" title="Historial de lectura"><span class="ic" data-i="news"></span><span class="lbl"> Historial</span></button>
       <button class="btnico" id="btnFav" onclick="toggleSaved()" title="Noticias guardadas"><span class="ic" data-i="bookmark"></span><span class="lbl"> Guardadas</span></button>
+      <button class="btnico" id="btnCob" onclick="openCoverage()" title="Comparar coberturas: qué dice cada medio sobre un mismo hecho" aria-label="Comparar coberturas"><span class="ic" data-i="compare"></span><span class="lbl"> Comparar coberturas</span></button>
+      <button class="btnico" id="btnSeg" onclick="openFollowSettings()" title="Seguir temas y alertas" aria-label="Seguir temas y alertas"><span class="ic" data-i="tags"></span><span class="lbl"> Seguir temas y alertas</span></button>
       <button class="btnico" id="btnBell" onclick="toggleAlertas()" title="Alertas de última hora"><span class="ic" data-i="bell"></span><span class="lbl"> Alertas</span></button>
       <button class="btnico" id="btnInstall" onclick="installApp()" style="display:none" title="Instalar app"><span class="ic" data-i="download"></span><span class="lbl"> Instalar</span></button>
       <button class="btnico" id="btnShare" onclick="shareApp()" title="Compartir EcuaNews"><span class="ic" data-i="share"></span><span class="lbl"> Compartir</span></button>
@@ -760,7 +790,7 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
   <div class="dr-s"><div class="dr-l">Categorías</div><div id="drCats"></div></div>
   <div class="dr-s"><button class="dr-brief" onclick="closeDrawer();openBrief()"><span class="ic" data-i="mega"></span> Entérate en 60 segundos <span class="dr-go">→</span></button></div>
   <div class="dr-s"><div class="trend dr-card"><div data-wxbox></div><div data-trbody><h4>Tendencias en Ecuador</h4><div class="sub">Cargando…</div></div></div></div>
-  <div class="dr-s"><div class="dr-l">Opciones</div><div id="drActions"></div><button class="btnico" style="width:100%;margin:6px 0" onclick="openCoverage()">📰 Comparar coberturas</button><button class="btnico" style="width:100%;margin:6px 0" onclick="openFollowSettings()">🔔 Seguir temas y alertas</button></div>
+  <div class="dr-s"><div class="dr-l">Opciones</div><div id="drActions"></div></div>
   <div class="dr-foot" id="drStatus"></div>
 </aside>
 <div id="intModal" onclick="if(event.target===this)closeInterests()"><div class="intbox"><h3>Elige tus intereses</h3><p>"Para ti" mostrará primero estos temas. Se guardan solo en tu dispositivo y puedes cambiarlos o borrarlos cuando quieras.</p><div class="intgrid" id="intGrid"></div><div class="introw"><button onclick="clearInterests()">Borrar</button><button onclick="closeInterests()">Cancelar</button><button class="pri" onclick="saveInterests()">Guardar</button></div></div></div>
@@ -794,7 +824,7 @@ const E=t=>EMOJI_OK?t:'';
 const API='https://ecual-backend.onrender.com/api';
 const PAGE_SIZE=30;
 const CAT_ICO={seguridad:'shield',politica:'landmark',economia:'dollar',transito:'car',salud:'health',deportes:'ball',tecnologia:'laptop',farandula:'star',internacional:'globe',educacion:'book',general:'news'};
-const EMO={user:'👤',sun:'☀️',moon:'🌙',bell:'🔔',download:'⬇',share:'↗',refresh:'⟳',search:'🔍',find:'🔎',pin:'📍',tack:'📌',news:'📰',bookmark:'🔖',headphones:'🎧',stop:'⏹',shield:'🚔',landmark:'🏛️',dollar:'💰',car:'🚗',health:'🏥',ball:'⚽',laptop:'💻',star:'🌟',play:'▶',alert:'⚠️',mega:'📢',globe:'🌍',book:'🎓',logo:'🦅'};
+const EMO={user:'👤',sun:'☀️',moon:'🌙',bell:'🔔',download:'⬇',share:'↗',refresh:'⟳',search:'🔍',find:'🔎',pin:'📍',tack:'📌',news:'📰',bookmark:'🔖',headphones:'🎧',stop:'⏹',shield:'🚔',landmark:'🏛️',dollar:'💰',car:'🚗',health:'🏥',ball:'⚽',laptop:'💻',star:'🌟',play:'▶',alert:'⚠️',mega:'📢',globe:'🌍',book:'🎓',logo:'🦅',compare:'⚖️',tags:'🏷️',chart:'📊'};
 const SVGALIAS={logo:'news',tack:'pin',find:'search'};
 function I(n,fill,cls){
   if(EMOJI_OK&&EMO[n])return `<span class="emo${cls==='big'?' big':''}">${EMO[n]}</span>`;
@@ -1147,6 +1177,7 @@ function renderSaved(){
   renderNews(favs);
 }
 function toggleSaved(){
+  closeDrawer();window.scrollTo({top:0,behavior:'auto'});
   VIEW=VIEW==='saved'?'feed':'saved';
   document.getElementById('btnFav').classList.toggle('on',VIEW==='saved');
   if(VIEW==='saved')renderSaved();else fetchNews();
@@ -1835,7 +1866,7 @@ function openHistory(){
 function closeHistory(){document.getElementById('histModal').classList.remove('show');}
 function histOpen(i){const n=getHist()[i];if(!n)return;closeHistory();openReader(n);}
 function histClear(){try{localStorage.removeItem(HIST_KEY);}catch(e){}openHistory();showToast('Historial borrado');}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSrvDrawer();closeReader();closeHistory();closeSrv();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSrvDrawer();closeReader();closeHistory();closeSrv();closeCoverage();closeFollowSettings();}});
 
 /* ═════════ SERVICIOS · PANTALLA COMPLETA: MAPA · DEPORTES · EMERGENCIAS · ECONOMÍA · CLIMA ═════════ */
 // ── Coberturas comparadas y seguimiento local, sin servicios de IA ni costes por tokens ──
@@ -1856,7 +1887,7 @@ function ocultarSilenciadas(lista){const m=getMutes().map(_normT);if(!m.length)r
 function addMute(){const i=document.getElementById('muteInput'),v=(i?.value||'').trim();if(!v)return;saveMutes([...getMutes(),v]);openFollowSettings();fetchNews(false);}
 function removeMute(k){const a=getMutes();a.splice(k,1);saveMutes(a);openFollowSettings();fetchNews(false);}
 const _openFollowBase=openFollowSettings;
-openFollowSettings=function(){_openFollowBase();const box=document.getElementById('followBox');if(!box)return;const mm=getMutes();
+openFollowSettings=function(){closeDrawer();document.body.style.overflow='hidden';_openFollowBase();const box=document.getElementById('followBox');if(!box)return;const mm=getMutes();
  const bloque=document.createElement('div');bloque.style.cssText='margin-top:18px;border-top:1px solid var(--bd2);padding-top:14px';
  bloque.innerHTML=`<h3 style="font-size:16px">Ocultar temas que no te interesan</h3><p class="rd-note">Las noticias cuyo titular o resumen contenga estas palabras no se mostrarán en este dispositivo. Siguen existiendo en EcuaNews.</p><div style="display:flex;gap:8px;margin:10px 0"><input id="muteInput" maxlength="40" placeholder="Ej. farándula, reality" style="flex:1;min-width:0;padding:11px;border-radius:8px;border:1px solid var(--bd2);background:var(--bg);color:var(--fg)"><button class="pri" onclick="addMute()">Ocultar</button></div>${mm.length?mm.map((x,k)=>`<span style="display:inline-flex;gap:6px;align-items:center;background:var(--soft);padding:7px 9px;border-radius:18px;margin:3px">${esc(x)} <button aria-label="Quitar ${esc(x)}" onclick="removeMute(${k})">×</button></span>`).join(''):'<p class="srvmsg">No ocultas ningún tema.</p>'}`;
  box.appendChild(bloque);};
@@ -1872,7 +1903,7 @@ function notificarSeguimientos(lista){
  for(const n of matches){try{const no=new Notification('EcuaNews · '+(n.fuente_nombre||'Nueva noticia'),{body:String(n.titulo||'').slice(0,130),tag:'ecua-'+n.id});no.onclick=()=>{window.focus();openReader(n);no.close();};}catch(e){}}
  (lista||[]).slice(0,80).forEach(n=>{if(n?.id)set.add(String(n.id));});try{localStorage.setItem(ALERT_SEEN,JSON.stringify([...set].slice(-500)));}catch(e){}
 }
-function closeFollowSettings(){document.getElementById('followModal').classList.remove('show');}
+function closeFollowSettings(){document.getElementById('followModal').classList.remove('show');document.body.style.overflow='';}
 
 function verifHtml(v){
  if(!v)return '';
@@ -1887,13 +1918,14 @@ function verifHtml(v){
  +`<p class="rd-note" style="font-size:11px">${esc(v.aviso||'')}</p>`;
 }
 async function openCoverage(){
+ closeDrawer();document.body.style.overflow='hidden';
  const box=document.getElementById('coverageBox');box.innerHTML='<h3>Comparador de coberturas</h3><p>Buscando publicaciones relacionadas de los últimos tres días…</p>';
  document.getElementById('coverageModal').classList.add('show');
  try{const r=await fetch(`${API}/coberturas?limit=500`,{cache:'no-store'});if(!r.ok)throw new Error('No se pudo consultar el comparador');const j=await r.json();const groups=j.coberturas||[];
  box.innerHTML=`<h3>Comparador de coberturas</h3><p>${j.noticias_analizadas||0} noticias analizadas. Las agrupaciones son automáticas por similitud de texto y tiempo; no significan que varias notas confirmen un hecho.</p>${groups.length?groups.map((g,i)=>`<article style="border:1px solid var(--bd2);border-radius:10px;padding:12px;margin:12px 0"><b>${esc(g.titular)}</b><small style="display:block;color:var(--mute);margin:5px 0">${g.cantidad_publicaciones} publicaciones · ${g.cantidad_medios} medios · ${esc(g.categoria)}</small>${verifHtml(g.verificacion)}${g.comparacion.map(n=>`<div style="padding:9px 0;border-top:1px solid var(--bd)"><small>${esc(n.fuente_nombre||'Medio')} · ${esc(timeAgo(n.publicado_en))}</small><p>${esc(n.titulo)}</p>${n.resumen?`<p class="rd-note">${esc(String(n.resumen).slice(0,220))}</p>`:''}<a href="${safeUrl(n.url)}" target="_blank" rel="noopener">Leer en el medio ↗</a></div>`).join('')}<p class="rd-note">${esc(g.nota)}</p></article>`).join(''):'<div class="srvmsg">Todavía no hay suficientes publicaciones similares para formar coberturas.</div>'}<div class="introw"><button class="pri" onclick="closeCoverage()">Cerrar</button></div>`;
  }catch(e){box.innerHTML=`<h3>Comparador de coberturas</h3><p>${esc(e.message)}</p><div class="introw"><button class="pri" onclick="closeCoverage()">Cerrar</button></div>`;}
 }
-function closeCoverage(){document.getElementById('coverageModal').classList.remove('show');}
+function closeCoverage(){document.getElementById('coverageModal').classList.remove('show');document.body.style.overflow='';}
 /* ── Histórico de indicadores: pantalla completa con gráfico ── */
 const HIST_RANGOS=[['1M','1 mes',30],['3M','3 meses',90],['6M','6 meses',180],['1A','1 año',365],['MAX','Todo',99999]];
 let IH={clave:'',etq:'',unidad:'',pts:[],rango:'1A',nota:'',aviso:''};
@@ -1967,7 +1999,7 @@ async function verHistorialIndicador(clave){
   }catch(e){cuerpo.innerHTML=`<div class="ih-empty"><b>No se pudo cargar el histórico</b><br>${esc(e.message)}<div style="margin-top:12px"><button class="srvbtn" onclick="verHistorialIndicador('${esc(clave)}')">Reintentar</button></div></div>`;}
 }
 
-const SRV_TABS=[['mapa','Mapa'],['deportes','Deportes en vivo'],['emerg','Emergencias'],['indicadores','Indicadores'],['econ','Monedas'],['clima','Clima']];
+const SRV_TABS=[['mapa','Mapa'],['deportes','Deportes en vivo'],['emerg','Emergencias'],['indicadores','Indicadores'],['mercados','Mercados'],['tasas','Tasas de interés'],['econ','Monedas'],['clima','Clima']];
 let SRV_TAB='mapa',SRV_TIMER=null,SRV_ALL=true;
 function openSrv(t){closeDrawer();SRV_TAB=t||SRV_TAB;document.getElementById('srvModal').classList.add('show');document.body.style.overflow='hidden';renderSrv();}
 function closeSrv(){clearInterval(SRV_TIMER);const m=document.getElementById('srvModal');if(m)m.classList.remove('show');document.body.style.overflow='';}
@@ -1990,7 +2022,7 @@ function srvDrawerGo(t){
   closeSrvDrawer();
   if(document.getElementById('srvModal').classList.contains('show'))srvTab(t);else openSrv(t);
 }
-const SRV_INFO={mapa:['🗺️','Mapa','Noticias por provincia'],deportes:['⚽','Deportes en vivo','Marcadores y resultados'],emerg:['🚨','Emergencias','Sismos y avisos por nivel'],indicadores:['📊','Indicadores','Economía de Ecuador'],econ:['💱','Monedas','Dólar y tipos de cambio'],clima:['⛅','Clima','Pronóstico de 7 días']};
+const SRV_INFO={mapa:['🗺️','Mapa','Noticias por provincia'],deportes:['⚽','Deportes en vivo','Marcadores y resultados'],emerg:['🚨','Emergencias','Sismos y avisos por nivel'],indicadores:['📊','Indicadores','Economía de Ecuador'],mercados:['💹','Mercados','Cripto, metales y bolsa'],tasas:['🏦','Tasas de interés','Hipoteca, ahorro y plazo fijo'],econ:['💱','Monedas','Dólar y tipos de cambio'],clima:['⛅','Clima','Pronóstico de 7 días']};
 function srvMenu(force){
   const m=document.getElementById('srvMenu'),h=document.getElementById('srvHam');if(!m)return;
   const abrir=typeof force==='boolean'?force:!m.classList.contains('open');
@@ -2002,7 +2034,7 @@ async function renderSrv(){
   document.getElementById('srvMenu').innerHTML=SRV_TABS.map(t=>{const i=SRV_INFO[t[0]];return `<button class="srvmi ${t[0]===SRV_TAB?'on':''}" onclick="srvTab('${t[0]}')"><span class="mi-i" aria-hidden="true">${i[0]}</span><span><b>${i[1]}</b><small>${i[2]}</small></span></button>`;}).join('');
   srvMenu(false);
   const b=document.getElementById('srvBody');b.scrollTop=0;b.innerHTML='<div class="srvmsg">Cargando…</div>';
-  const fn={mapa:srvMapa,deportes:srvDeportes,emerg:srvEmerg,indicadores:srvIndicadores,econ:srvEcon,clima:srvClima}[SRV_TAB],tab=SRV_TAB;
+  const fn={mapa:srvMapa,deportes:srvDeportes,emerg:srvEmerg,indicadores:srvIndicadores,mercados:srvMercados,tasas:srvTasas,econ:srvEcon,clima:srvClima}[SRV_TAB],tab=SRV_TAB;
   try{await fn(b);}catch(e){if(SRV_TAB===tab)b.innerHTML='<div class="srvmsg">No se pudo cargar esta sección. Intenta de nuevo en un momento.</div>';}
 }
 const fhora=iso=>{try{return new Date(iso).toLocaleString('es-EC',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
@@ -2137,7 +2169,96 @@ async function srvIndicadores(b){
   };
   b.innerHTML=`<div class="econtop"><div><h4>Indicadores económicos del Ecuador</h4><p class="srvhelp">Datos económicos con fuente, periodo y estado de frescura. “Verificado” indica cuándo EcuaNews consultó la fuente; no sustituye la fecha de publicación del dato.</p></div><button class="srvbtn" onclick="srvIndicadores(document.getElementById('srvBody'))">Actualizar</button></div>`
     +(lista.length?`<div class="ig">${lista.map(x=>`<article class="ic2">${banner(x)}<small>${esc(x.etiqueta)}</small><b>${formato(x)}</b><small>${esc(frecuencia[x.clave]||'Según publicación de la fuente')}</small>${frescura(x)}<small>${esc(x.nota||'Fuente pendiente de verificación')}</small><button class="srvbtn" style="margin-top:8px" onclick="verHistorialIndicador('${esc(x.clave)}')">Ver evolución histórica</button></article>`).join('')}</div>`:`<div class="srvmsg">${esc(j.aviso||'No hay indicadores cargados todavía. Ejecuta la migración supabase_indicadores.sql en Supabase y configura SUPABASE_SERVICE_KEY en el backend para habilitar la actualización automática.')}</div>`)
+    +`<div class="srvact" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"><button class="srvbtn" onclick="srvTab('mercados')">Ver criptomonedas, metales y bolsa →</button><button class="srvbtn" onclick="srvTab('tasas')">Ver tasas de interés por banco →</button></div>`
     +`<div class="rd-note">Los valores de gasolina Extra, Ecopaís y diésel corresponden al precio nacional de venta al público cuando la fuente de referencia lo confirma. La gasolina Súper no tiene un precio único oficial porque es liberalizada. La antigüedad se calcula desde la última verificación realizada por EcuaNews; no significa que el organismo haya publicado un dato nuevo ese día.</div>`;
+}
+
+
+/* ── Mercados: criptomonedas · metales · acciones (se actualizan solos) ── */
+let MERC_SUB='cripto',MERC_DATA=null;
+const MERC_SUBS=[['cripto','Criptomonedas'],['metales','Metales'],['acciones','Acciones']];
+const fprecio=(v,u)=>{const n=Number(v);if(!Number.isFinite(n))return '—';const d=n>=1000?2:n>=1?2:4;return n.toLocaleString('es-EC',{minimumFractionDigits:d,maximumFractionDigits:d});};
+function hace(iso){const t=Date.parse(iso);if(!Number.isFinite(t))return 'sin fecha';const m=Math.max(0,Math.round((Date.now()-t)/60000));return m<1?'hace menos de 1 min':m<60?`hace ${m} min`:m<48*60?`hace ${Math.round(m/60)} h`:`hace ${Math.floor(m/1440)} días`;}
+function bolsaAbiertaWeb(){try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));if(p.weekday==='Sat'||p.weekday==='Sun')return false;const m=(Number(p.hour)%24)*60+Number(p.minute);return m>=570&&m<960;}catch(e){return false;}}
+function chgHtml(v){if(v===null||v===undefined||!Number.isFinite(Number(v)))return '';const n=Number(v),c=n>0?'up':n<0?'dn':'';return `<span class="chg ${c}" title="Variación respecto al cierre o a las últimas 24 h">${n>0?'▲':n<0?'▼':'■'} ${fnum(Math.abs(n),2)} %</span>`;}
+function mercCard(x,sufijo){
+  const viejo=x.estado_frescura==='desactualizado';
+  const sym=x.clave.startsWith('accion_')?`<span class="tk-tag">${esc(x.clave.slice(7).toUpperCase())}</span>`:'';
+  return `<article class="mk"><div class="mk-h"><b>${esc(x.etiqueta)}</b>${sym||chgHtml(x.variacion)}</div>
+  <div class="mk-p">US$ ${fprecio(x.valor)}<small>${esc(sufijo||'')}</small></div>
+  ${sym?`<div>${chgHtml(x.variacion)}</div>`:''}
+  <small><span class="dotv${viejo?' off':''}"></span>${viejo?'Revisar antigüedad · ':''}Actualizado ${esc(hace(x.actualizado_en))}</small>
+  <small>${esc(x.nota||'')}</small>
+  <button class="srvbtn" style="margin-top:6px" onclick="verHistorialIndicador('${esc(x.clave)}')">Ver evolución</button></article>`;
+}
+function mercPintar(b){
+  if(!b||!MERC_DATA)return;
+  const top=b.scrollTop,j=MERC_DATA,lista=j[MERC_SUB]||[];
+  const pills=`<div class="subpills" role="tablist">${MERC_SUBS.map(t=>`<button role="tab" aria-selected="${t[0]===MERC_SUB}" class="${t[0]===MERC_SUB?'on':''}" onclick="mercSub('${t[0]}')">${t[1]}</button>`).join('')}</div>`;
+  const abierta=bolsaAbiertaWeb();
+  const estado={cripto:'Mercado 24 horas · se actualiza cada pocos minutos · fuente CoinGecko',metales:'Precio spot por onza troy en dólares · se actualiza cada pocos minutos',acciones:`<span class="dotv${abierta?'':' off'}"></span>Bolsa de EE. UU. ${abierta?'abierta':'cerrada'} (lun–vie, 9:30–16:00 hora de Nueva York). ${abierta?'Cotizaciones con hasta 15 min de retraso.':'Se muestra la última cotización.'}`}[MERC_SUB];
+  const suf={cripto:'',metales:'/ onza',acciones:''}[MERC_SUB];
+  const ayuda={cripto:'Las 3 criptomonedas de mayor capitalización de mercado (sin stablecoins). Pueden cambiar de puesto.',metales:'Oro, plata y platino.',acciones:'Las 8 empresas más valiosas de la bolsa de EE. UU. por capitalización de mercado.'}[MERC_SUB];
+  b.innerHTML=`<div class="econtop"><div><h4>Mercados</h4><p class="srvhelp">${ayuda} Datos informativos: no constituyen asesoría de inversión.</p></div><button class="srvbtn" onclick="srvMercados(document.getElementById('srvBody'))">Actualizar</button></div>${pills}<div class="mkst">${estado}</div>`
+   +(j.aviso?`<div class="srvmsg">${esc(j.aviso)}</div>`:lista.length?`<div class="mkgrid">${lista.map(x=>mercCard(x,suf)).join('')}</div>`:`<div class="srvmsg">Cargando los primeros datos de este grupo… vuelve a intentarlo en unos segundos.</div>`)
+   +`<div class="srvact" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"><button class="srvbtn" onclick="srvTab('indicadores')">← Indicadores de Ecuador</button><button class="srvbtn" onclick="srvTab('tasas')">Tasas de interés por banco →</button></div>`
+   +`<div class="rd-note">Fuentes públicas gratuitas (CoinGecko, Gold-API, Yahoo Finance y Stooq). Si una fuente no responde, se conserva el último valor y se indica su antigüedad. Los precios pueden diferir de los de tu casa de valores o plataforma.</div>`;
+  b.scrollTop=top;
+}
+function mercSub(k){MERC_SUB=k;mercPintar(document.getElementById('srvBody'));}
+async function mercCargar(){const r=await fetch(`${API}/mercados`,{cache:'no-store'});if(!r.ok)throw new Error('mercados');MERC_DATA=await r.json();}
+async function srvMercados(b){
+  if(!MERC_DATA)b.innerHTML='<div class="srvmsg">Consultando mercados…</div>';
+  await mercCargar();mercPintar(b);
+  clearInterval(SRV_TIMER);
+  SRV_TIMER=setInterval(async()=>{if(SRV_TAB!=='mercados'||document.hidden)return;try{await mercCargar();mercPintar(document.getElementById('srvBody'));}catch(e){}},60000);
+}
+
+/* ── Tasas de interés: hipotecario · ahorros · plazo fijo (por entidad) ── */
+let TASA_SUB='hipotecario',TASA_DATA=null;
+const TASA_SUBS=[['hipotecario','Préstamo hipotecario'],['ahorro','Cuentas de ahorro'],['plazo_fijo','Plazo fijo']];
+const TASA_ENT={sistema:'Promedio oficial',banco:'Banco',cooperativa:'Cooperativa',publico:'Banca pública'};
+const fpct=v=>`${fnum(v,2)} %`;
+const ffecha=f=>{try{return new Date(f+'T12:00:00').toLocaleDateString('es-EC',{day:'numeric',month:'short',year:'numeric'});}catch(e){return f;}};
+function fTasa(x){
+  if(x.tipo==='hipotecario'&&x.categoria_entidad==='sistema'&&x.tasa_max!==null&&x.tasa_max!==x.tasa)return `${fpct(x.tasa)}<small>referencial · máx. ${fpct(x.tasa_max)}</small>`;
+  if(x.tasa_max!==null&&x.tasa_max!==undefined&&x.tasa_max!==x.tasa)return `${fpct(x.tasa)} – ${fpct(x.tasa_max)}<small>según monto</small>`;
+  return `${fpct(x.tasa)}<small>${x.tipo_tasa==='nominal'?'nominal':'efectiva'} anual</small>`;
+}
+function tasaPintar(b){
+  if(!b||!TASA_DATA)return;
+  const top=b.scrollTop,todas=TASA_DATA.tasas||[],rows=todas.filter(x=>x.tipo===TASA_SUB);
+  const pills=`<div class="subpills" role="tablist">${TASA_SUBS.map(t=>`<button role="tab" aria-selected="${t[0]===TASA_SUB}" class="${t[0]===TASA_SUB?'on':''}" onclick="tasaSub('${t[0]}')">${E({hipotecario:'🏠 ',ahorro:'🐷 ',plazo_fijo:'📅 '}[t[0]])}${t[1]}</button>`).join('')}</div>`;
+  const ents=[];const mapa=new Map();
+  rows.forEach(x=>{if(!mapa.has(x.entidad)){const o={nombre:x.entidad,cat:x.categoria_entidad,filas:[]};mapa.set(x.entidad,o);ents.push(o);}mapa.get(x.entidad).filas.push(x);});
+  const bancos=rows.filter(x=>x.categoria_entidad!=='sistema');
+  let mejor='';
+  if(bancos.length){
+    const h=TASA_SUB==='hipotecario',val=x=>h?x.tasa:(x.tasa_max??x.tasa);
+    const m=bancos.slice().sort((a,c)=>h?val(a)-val(c):val(c)-val(a))[0];
+    const nEnt=new Set(bancos.map(x=>x.entidad)).size;
+    mejor=`<div class="best">${E('🏆 ')}<b>${h?'Menor tasa':'Mayor tasa'} publicada entre las ${nEnt} entidad${nEnt===1?'':'es'} cargada${nEnt===1?'':'s'}:</b> ${esc(m.entidad)} · ${esc(m.producto)}${m.plazo?' · '+esc(m.plazo):''} → <b>${fpct(val(m))}</b></div>`;
+  }
+  const card=e=>{
+    const viejo=e.filas.some(x=>x.estado_frescura==='desactualizado');
+    const f0=e.filas.slice().sort((a,c)=>String(c.fecha_dato).localeCompare(String(a.fecha_dato)))[0];
+    const src=f0.fuente_url?`<a href="${safeUrl(f0.fuente_url)}" target="_blank" rel="noopener">${esc(f0.fuente||'Fuente')} ↗</a>`:esc(f0.fuente||'Fuente no indicada');
+    return `<article class="tk"><div class="tk-h"><b>${esc(e.nombre)}</b><span class="tk-tag">${esc(TASA_ENT[e.cat]||'Entidad')}</span></div>
+    ${e.filas.map(x=>`<div class="tk-r"><span>${esc(x.producto)}${x.plazo?`<small>${esc(x.plazo)}</small>`:''}${x.condicion?`<small>${esc(x.condicion)}</small>`:''}</span><strong>${fTasa(x)}</strong></div>`).join('')}
+    <div class="tk-f"><span class="dotv${viejo?' off':''}"></span>${viejo?'<b>Revisar antigüedad</b> · ':''}Dato vigente desde ${esc(ffecha(f0.fecha_dato))}<br>${src}</div></article>`;
+  };
+  const ayuda={hipotecario:'Tasas anuales de créditos para comprar o construir vivienda. Incluye los promedios oficiales del Banco Central y los créditos hipotecarios de cada banco.',ahorro:'Interés anual que paga cada banco por el dinero en cuentas de ahorro.',plazo_fijo:'Interés anual de las pólizas o depósitos a plazo fijo. Mientras más largo el plazo y mayor el monto, normalmente mayor la tasa.'}[TASA_SUB];
+  b.innerHTML=`<div class="econtop"><div><h4>Tasas de interés en Ecuador</h4><p class="srvhelp">${ayuda}</p></div></div>${pills}${TASA_DATA.aviso?`<div class="srvmsg">${esc(TASA_DATA.aviso)}</div>`:''}${mejor}`
+   +(ents.length?`<div class="tkgrid">${ents.map(card).join('')}</div>`:(TASA_DATA.aviso?'':'<div class="srvmsg">Todavía no hay tasas cargadas para esta categoría.</div>'))
+   +`<div class="srvact" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"><button class="srvbtn" onclick="srvTab('indicadores')">← Indicadores de Ecuador</button><button class="srvbtn" onclick="srvTab('mercados')">Mercados →</button></div>`
+   +`<div class="rd-note">Las tasas las publica cada entidad en su tarifario mensual y no existe una fuente pública única que las actualice sola, por eso cada dato muestra su fuente y fecha. Son referenciales: pueden variar según monto, plazo, canal y perfil del cliente. Confirma siempre en la entidad antes de decidir. Solo aparecen las entidades ya verificadas.</div>`;
+  b.scrollTop=top;
+}
+function tasaSub(k){TASA_SUB=k;tasaPintar(document.getElementById('srvBody'));}
+async function srvTasas(b){
+  b.innerHTML='<div class="srvmsg">Consultando tasas de interés…</div>';
+  const r=await fetch(`${API}/tasas`,{cache:'no-store'});if(!r.ok)throw new Error('tasas');
+  TASA_DATA=await r.json();tasaPintar(b);
 }
 
 /* ── Economía: modelo cambiario con fecha, hora y fuente · billetes ── */
@@ -2187,7 +2308,7 @@ async function srvClima(b,key){
 /* ═════════ FRANJA DE SERVICIOS: visible en la portada, con datos en vivo ═════════ */
 const SC={};
 async function scGet(k,fn,ttl=300000){const c=SC[k];if(c&&Date.now()-c.t<ttl)return c.v;const v=await fn();SC[k]={t:Date.now(),v};return v;}
-const STRIP=[['emerg','🚨','Emergencias'],['clima','⛅','Clima'],['indicadores','📊','Indicadores'],['deportes','⚽','Deportes en vivo'],['mapa','🗺️','Mapa de noticias']];
+const STRIP=[['emerg','🚨','Emergencias'],['clima','⛅','Clima'],['indicadores','📊','Indicadores'],['mercados','💹','Mercados'],['tasas','🏦','Tasas de interés'],['deportes','⚽','Deportes en vivo'],['mapa','🗺️','Mapa de noticias']];
 function stripBase(){
   const el=document.getElementById('srvStrip');if(!el)return;
   el.innerHTML=`<div class="strip-h"><h3>Servicios de EcuaNews</h3><button class="strip-all" onclick="openSrv()">Ver todo →</button></div><div class="strip-g">${STRIP.map(s=>`<button class="sc" id="sc-${s[0]}" onclick="openSrv('${s[0]}')"><span class="sc-i" aria-hidden="true">${s[1]}</span><span class="sc-t">${s[2]}</span><span class="sc-v">Cargando…</span><span class="sc-s"></span></button>`).join('')}</div>`;
@@ -2215,6 +2336,13 @@ async function stripLoad(){
       const j=await scGet('fx',()=>J('https://open.er-api.com/v6/latest/USD'),1800000);
       scSet('econ',`1 USD = ${fnum(j.rates.EUR,3)} EUR`,`COP ${fnum(j.rates.COP,0)} · JPY ${fnum(j.rates.JPY,1)}`);
     })(),
+    (async()=>{
+      const j=await scGet('merc',()=>J(`${API}/mercados`),120000),c=(j.cripto||[])[0],o=(j.metales||[]).find(x=>x.clave==='metal_oro');
+      if(!c&&!o){scSet('mercados','Ver detalle','Cripto, metales y bolsa');return;}
+      const sy=c?(c.etiqueta.match(/\(([^)]+)\)/)||[])[1]||'':'';
+      scSet('mercados',c?`${esc(sy)} US$ ${fprecio(c.valor)}`:`Oro US$ ${fprecio(o.valor)}`,`${c&&c.variacion!=null?(c.variacion>=0?'▲ ':'▼ ')+fnum(Math.abs(c.variacion),2)+' % · ':''}${o&&c?'oro US$ '+fprecio(o.valor):'Cripto, metales y bolsa'}`);
+    })(),
+    (async()=>{scSet('tasas','Compara bancos','Hipoteca · ahorro · plazo fijo');})(),
     (async()=>{
       const j=await scGet('dep',()=>J(`${API}/deportes`),90000);const P=(j.partidos||[]),pr=P.filter(p=>p.principal);
       const vivo=P.filter(p=>p.estado==='in'),hoy=P.filter(p=>p.estado==='pre'&&new Date(p.fecha).toDateString()===new Date().toDateString());
@@ -2249,7 +2377,7 @@ function buildNav(){
   syncNavUI();
 }
 const MQ=window.matchMedia('(max-width:760px)');
-const ACT_IDS=['btnSrv','btnHist','btnFav','btnBell','btnInstall','btnShare','btnAcct','btnTheme','btnRef'];
+const ACT_IDS=['btnSrv','btnHist','btnFav','btnCob','btnSeg','btnBell','btnInstall','btnShare','btnAcct','btnTheme','btnRef'];
 function placeNav(){
   const mob=MQ.matches;
   const cityW=document.getElementById('cityWrap'),catRow=document.getElementById('catRow'),st=document.getElementById('statusbar');

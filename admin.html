@@ -100,7 +100,7 @@ async function entrar(){
   catch(e){$('loginErr').textContent=e.auth?e.message:'No se pudo conectar con el servidor (si estaba dormido, espera 1 minuto y reintenta).';}
 }
 function salir(){sessionStorage.removeItem('ecua_admin');TOKEN='';location.reload();}
-const TABS=[['resumen','Resumen','resumen'],['fuentes','Fuentes de noticias','fuentes'],['noticias','Noticias','noticias'],['reportes','Reportes','reportes'],['duplicados','Duplicados','duplicados'],['audiencia','Audiencia','audiencia'],['contenido','Contenido y compartidos','contenido'],['publicidad','Publicidad','publicidad'],['indicadores','Indicadores','indicadores'],['notificar','Avisos push','notificar'],['probar','Probar una fuente nueva','probar'],['sistema','Sistema','sistema'],['seguridad','Seguridad y roles','seguridad']];
+const TABS=[['resumen','Resumen','resumen'],['fuentes','Fuentes de noticias','fuentes'],['noticias','Noticias','noticias'],['reportes','Reportes','reportes'],['duplicados','Duplicados','duplicados'],['audiencia','Audiencia','audiencia'],['contenido','Contenido y compartidos','contenido'],['publicidad','Publicidad','publicidad'],['indicadores','Indicadores','indicadores'],['tasas','Tasas de interés','indicadores'],['notificar','Avisos push','notificar'],['probar','Probar una fuente nueva','probar'],['sistema','Sistema','sistema'],['seguridad','Seguridad y roles','seguridad']];
 function armarTabs(){const ok=TABS.filter(t=>puede(t[2]));if(!ok.some(t=>t[0]===TAB)&&ok[0])TAB=ok[0][0];$('rolTag').textContent=ME.rol?('Rol: '+ME.rol):'';$('tabs').innerHTML=ok.map(t=>`<button class="${t[0]===TAB?'on':''}" onclick="TAB='${t[0]}';armarTabs();pintar()">${t[1]}</button>`).join('');}
 
 async function cargar(){
@@ -251,7 +251,7 @@ const CATA=['general','seguridad','politica','economia','transito','salud','educ
 const MOTIVO={duplicada:'Noticia duplicada',enlace_roto:'Enlace roto',categoria_incorrecta:'Categoría incorrecta',ciudad_incorrecta:'Ciudad incorrecta',otro:'Otro problema'};
 const opt=(l,sel)=>l.map(x=>`<option value="${esc(x)}" ${x===sel?'selected':''}>${esc(x)}</option>`).join('');
 const fecha=iso=>{try{return new Date(iso).toLocaleString('es-EC',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
-const ASYNC_V={noticias:()=>vNoticias(),reportes:()=>vReportes(),duplicados:()=>vDuplicados(),indicadores:()=>vIndicadores(),notificar:()=>vNotificar(),sistema:()=>vSistema(),seguridad:()=>vSeguridad()};
+const ASYNC_V={noticias:()=>vNoticias(),reportes:()=>vReportes(),duplicados:()=>vDuplicados(),indicadores:()=>vIndicadores(),tasas:()=>vTasas(),notificar:()=>vNotificar(),sistema:()=>vSistema(),seguridad:()=>vSeguridad()};
 const msg=(t,ok)=>`<div class="note" style="${ok?'':'background:rgba(232,37,58,.1);border-color:rgba(232,37,58,.4);color:#ffb3bb'}">${esc(t)}</div>`;
 async function accion(fn,okTxt){try{await fn();if(okTxt)alert(okTxt);}catch(e){alert('No se pudo: '+e.message);}}
 
@@ -295,9 +295,48 @@ async function vIndicadores(){
   const j=await api('/admin/indicadores');
   $('main').innerHTML=`<div class="card"><h2>Indicadores económicos <small>los ve el público en Servicios → Economía</small></h2>${j.aviso?msg(j.aviso):''}
   <div class="tw"><table><tr><th>Indicador</th><th>Valor</th><th>Unidad</th><th>Nota / fuente</th><th>Actualizado</th><th></th></tr>${(j.indicadores||[]).map((x,i)=>`<tr><td><b>${esc(x.etiqueta)}</b></td><td><input id="iv${i}" class="btn" style="width:110px;cursor:text" value="${esc(x.valor||'')}" placeholder="vacío = oculto"></td><td>${esc(x.unidad||'')}</td><td><input id="in${i}" class="btn" style="width:240px;cursor:text" value="${esc(x.nota||'')}" placeholder="Ej.: Fuente BCE, nov 2026"></td><td>${x.valor?esc(fecha(x.actualizado_en)):'—'}</td><td><button class="btn" onclick="guardarI('${esc(x.clave)}',${i})">Guardar</button></td></tr>`).join('')}</table></div>
-  <div class="note" style="margin-top:12px">El backend verifica diariamente a las 06:15 (hora de Ecuador). La frecuencia de publicación depende del indicador: riesgo país y WTI diarios; inflación y canasta mensuales; combustibles con vigencia mensual (se consulta a diario para detectar el nuevo período); SBU anual. Extra, Ecopaís y diésel se identifican como precios públicos atribuidos a ARCH por la fuente secundaria Precios.ec; la Súper es referencial y liberalizada. Si no se valida un dato, se conserva el último valor.</div><button class="btn" style="margin-top:10px" onclick="actualizarIndicadoresAhora()">Actualizar indicadores ahora</button></div>`;
+  <div class="note" style="margin-top:12px">El backend verifica diariamente a las 06:15 (hora de Ecuador). La frecuencia de publicación depende del indicador: riesgo país y WTI diarios; inflación y canasta mensuales; combustibles con vigencia mensual (se consulta a diario para detectar el nuevo período); SBU anual. Extra, Ecopaís y diésel se identifican como precios públicos atribuidos a ARCH por la fuente secundaria Precios.ec; la Súper es referencial y liberalizada. Si no se valida un dato, se conserva el último valor.</div><button class="btn" style="margin-top:10px" onclick="actualizarIndicadoresAhora()">Actualizar indicadores ahora</button> <button class="btn" style="margin-top:10px" onclick="actualizarMercadosAhora()">Actualizar mercados ahora</button></div>`;
 }
 function guardarI(clave,i){accion(async()=>{await api('/admin/indicadores/'+clave,{method:'PUT',body:{valor:$('iv'+i).value,nota:$('in'+i).value}});},'Guardado.');}
+
+async function actualizarMercadosAhora(){accion(async()=>{const r=await api('/admin/mercados/actualizar',{method:'POST'});return r;},'Mercados actualizados. Revisa Servicios → Mercados en la web.');}
+/* ── Tasas de interés por entidad (hipotecario · ahorro · plazo fijo) ── */
+const TASA_TIPOS={hipotecario:'Hipotecario',ahorro:'Ahorro',plazo_fijo:'Plazo fijo'};
+let TASAS_ADM=[];
+async function vTasas(){
+  const j=await api('/admin/tasas');TASAS_ADM=j.tasas||[];
+  const hoy=new Date().toISOString().slice(0,10);
+  $('main').innerHTML=`<div class="card"><h2>Tasas de interés <small>las ve el público en Servicios → Tasas de interés</small></h2>${j.aviso?msg(j.aviso):''}
+  <div class="note">Cada banco publica sus tasas en su tarifario mensual (PDF en su web). Copia los valores <b>tal como aparecen</b>, indica la fecha desde la que rigen y el enlace del documento. Pasados 50 días la web avisa “Revisar antigüedad”. Para un rango por monto usa <b>Tasa</b> (mínima) y <b>Tasa máx.</b>.</div>
+  <h3 style="margin:14px 0 6px">Agregar o editar</h3>
+  <input type="hidden" id="tId">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px">
+   <select id="tTipo" class="btn">${Object.entries(TASA_TIPOS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select>
+   <select id="tCat" class="btn"><option value="banco">Banco</option><option value="cooperativa">Cooperativa</option><option value="publico">Banca pública</option><option value="sistema">Promedio oficial</option></select>
+   <input id="tEnt" class="btn" style="cursor:text" placeholder="Entidad (Banco X)">
+   <input id="tProd" class="btn" style="cursor:text" placeholder="Producto (Depósito a plazo)">
+   <input id="tPlazo" class="btn" style="cursor:text" placeholder="Plazo (31 a 60 días)">
+   <input id="tTasa" class="btn" style="cursor:text" placeholder="Tasa % (ej. 3,25)">
+   <input id="tMax" class="btn" style="cursor:text" placeholder="Tasa máx. % (opcional)">
+   <select id="tTT" class="btn"><option value="efectiva">Efectiva anual</option><option value="nominal">Nominal anual</option></select>
+   <input id="tFecha" class="btn" style="cursor:text" value="${hoy}" placeholder="Vigente desde AAAA-MM-DD">
+   <input id="tFuente" class="btn" style="cursor:text" placeholder="Fuente (Banco X · tarifario nov 2026)">
+   <input id="tUrl" class="btn" style="cursor:text" placeholder="Enlace https:// del documento">
+   <input id="tCond" class="btn" style="cursor:text" placeholder="Condición (monto mínimo, etc.)">
+   <input id="tOrden" class="btn" style="cursor:text" value="100" placeholder="Orden">
+  </div>
+  <div style="margin-top:10px"><button class="btn" onclick="guardarTasa()">Guardar tasa</button> <button class="btn" onclick="vTasas()">Limpiar</button></div>
+  <h3 style="margin:18px 0 6px">Tasas cargadas (${TASAS_ADM.length})</h3>
+  <div class="tw"><table><tr><th>Tipo</th><th>Entidad</th><th>Producto · plazo</th><th>Tasa</th><th>Vigente desde</th><th>Estado</th><th></th></tr>${TASAS_ADM.map((x,i)=>`<tr><td>${esc(TASA_TIPOS[x.tipo]||x.tipo)}</td><td><b>${esc(x.entidad)}</b></td><td>${esc(x.producto)}${x.plazo?' · '+esc(x.plazo):''}</td><td>${esc(String(x.tasa))}${x.tasa_max!==null&&x.tasa_max!==undefined?' – '+esc(String(x.tasa_max)):''} %</td><td>${esc(x.fecha_dato)}</td><td>${x.estado_frescura==='vigente'?'Vigente':'Revisar'}</td><td><button class="btn" onclick="editarTasa(${i})">Editar</button> <button class="btn" onclick="borrarTasa(${x.id})">Borrar</button></td></tr>`).join('')}</table></div></div>`;
+}
+function editarTasa(i){const x=TASAS_ADM[i];if(!x)return;
+  const set=(id,v)=>{$(id).value=v===null||v===undefined?'':v;};
+  set('tId',x.id);set('tTipo',x.tipo);set('tCat',x.categoria_entidad);set('tEnt',x.entidad);set('tProd',x.producto);set('tPlazo',x.plazo);set('tTasa',x.tasa);set('tMax',x.tasa_max);set('tTT',x.tipo_tasa);set('tFecha',x.fecha_dato);set('tFuente',x.fuente);set('tUrl',x.fuente_url);set('tCond',x.condicion);set('tOrden',x.orden);
+  window.scrollTo({top:0,behavior:'smooth'});}
+function guardarTasa(){accion(async()=>{
+  await api('/admin/tasas',{method:'PUT',body:{id:$('tId').value||undefined,tipo:$('tTipo').value,categoria_entidad:$('tCat').value,entidad:$('tEnt').value,producto:$('tProd').value,plazo:$('tPlazo').value,tasa:$('tTasa').value,tasa_max:$('tMax').value,tipo_tasa:$('tTT').value,fecha_dato:$('tFecha').value,fuente:$('tFuente').value,fuente_url:$('tUrl').value,condicion:$('tCond').value,orden:$('tOrden').value}});
+  await vTasas();},'Tasa guardada.');}
+function borrarTasa(id){if(!confirm('¿Borrar esta tasa?'))return;accion(async()=>{await api('/admin/tasas/'+id,{method:'DELETE'});await vTasas();},'Tasa eliminada.');}
 async function actualizarIndicadoresAhora(){accion(async()=>{const r=await api('/admin/indicadores/actualizar',{method:'POST'});await vIndicadores();return r;},'Revisión automática finalizada. Revisa los resultados y las fechas de actualización.');}
 
 async function vNotificar(){
