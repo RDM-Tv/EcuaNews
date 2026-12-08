@@ -325,10 +325,11 @@ async function vTasas(){
    <input id="tCond" class="btn" style="cursor:text" placeholder="Condición (monto mínimo, etc.)">
    <input id="tOrden" class="btn" style="cursor:text" value="100" placeholder="Orden">
   </div>
-  <div style="margin-top:10px"><button class="btn" onclick="guardarTasa()">Guardar tasa</button> <button class="btn" onclick="vTasas()">Limpiar</button></div>
+  <div style="margin-top:10px"><button class="btn" onclick="guardarTasa()">Guardar tasa</button> <button class="btn" onclick="vTasas()">Limpiar</button> <button class="btn" onclick="actualizarBceAhora()">Actualizar promedios del BCE ahora</button></div>
   <h3 style="margin:18px 0 6px">Tasas cargadas (${TASAS_ADM.length})</h3>
   <div class="tw"><table><tr><th>Tipo</th><th>Entidad</th><th>Producto · plazo</th><th>Tasa</th><th>Vigente desde</th><th>Estado</th><th></th></tr>${TASAS_ADM.map((x,i)=>`<tr><td>${esc(TASA_TIPOS[x.tipo]||x.tipo)}</td><td><b>${esc(x.entidad)}</b></td><td>${esc(x.producto)}${x.plazo?' · '+esc(x.plazo):''}</td><td>${esc(String(x.tasa))}${x.tasa_max!==null&&x.tasa_max!==undefined?' – '+esc(String(x.tasa_max)):''} %</td><td>${esc(x.fecha_dato)}</td><td>${x.estado_frescura==='vigente'?'Vigente':'Revisar'}</td><td><button class="btn" onclick="editarTasa(${i})">Editar</button> <button class="btn" onclick="borrarTasa(${x.id})">Borrar</button></td></tr>`).join('')}</table></div></div>`;
 }
+async function actualizarBceAhora(){try{const r=await api('/admin/tasas/actualizar-bce',{method:'POST'});alert(r.ok?`BCE ${r.mes}: ${r.filas} tasas actualizadas.`:'No se pudo: '+(r.motivo||'error'));await vTasas();}catch(e){alert('No se pudo: '+e.message);}}
 function editarTasa(i){const x=TASAS_ADM[i];if(!x)return;
   const set=(id,v)=>{$(id).value=v===null||v===undefined?'':v;};
   set('tId',x.id);set('tTipo',x.tipo);set('tCat',x.categoria_entidad);set('tEnt',x.entidad);set('tProd',x.producto);set('tPlazo',x.plazo);set('tTasa',x.tasa);set('tMax',x.tasa_max);set('tTT',x.tipo_tasa);set('tFecha',x.fecha_dato);set('tFuente',x.fuente);set('tUrl',x.fuente_url);set('tCond',x.condicion);set('tOrden',x.orden);

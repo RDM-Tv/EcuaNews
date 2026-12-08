@@ -2252,7 +2252,7 @@ function tasaPintar(b){
   b.innerHTML=`<div class="econtop"><div><h4>Tasas de interés en Ecuador</h4><p class="srvhelp">${ayuda}</p></div></div>${pills}${TASA_DATA.aviso?`<div class="srvmsg">${esc(TASA_DATA.aviso)}</div>`:''}${mejor}`
    +(ents.length?`<div class="tkgrid">${ents.map(card).join('')}</div>`:(TASA_DATA.aviso?'':'<div class="srvmsg">Todavía no hay tasas cargadas para esta categoría.</div>'))
    +`<div class="srvact" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"><button class="srvbtn" onclick="srvTab('indicadores')">← Indicadores de Ecuador</button><button class="srvbtn" onclick="srvTab('mercados')">Mercados →</button></div>`
-   +`<div class="rd-note">Las tasas las publica cada entidad en su tarifario mensual y no existe una fuente pública única que las actualice sola, por eso cada dato muestra su fuente y fecha. Son referenciales: pueden variar según monto, plazo, canal y perfil del cliente. Confirma siempre en la entidad antes de decidir. Solo aparecen las entidades ya verificadas.</div>`;
+   +`<div class="rd-note">Los promedios y topes del Banco Central se actualizan solos cada mes. Las tasas de cada banco las publica la propia entidad en su tarifario mensual y no existe una fuente pública única que las unifique, por eso cada dato muestra su fuente y fecha. Son referenciales: pueden variar según monto, plazo, canal y perfil del cliente. Confirma siempre en la entidad antes de decidir. Solo aparecen las entidades ya verificadas.</div>`;
   b.scrollTop=top;
 }
 function tasaSub(k){TASA_SUB=k;tasaPintar(document.getElementById('srvBody'));}
