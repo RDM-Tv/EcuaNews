@@ -388,7 +388,7 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 /* Logos en tarjetas de Mercados y Tasas (misma idea que las imágenes de Indicadores) */
 .mkimg,.tkimg{display:flex;align-items:center;justify-content:center;background:#F4F5F7;border-bottom:1px solid var(--bd)}
 .mkimg{height:76px;margin:-14px -14px 6px;border-radius:14px 14px 0 0;padding:8px}.mkimg img{max-width:72%;max-height:52px;object-fit:contain}
-.tkimg{height:84px;padding:8px}.tkimg img{max-width:68%;max-height:60px;object-fit:contain}
+.tkimg{height:84px;padding:8px;background:#fff}.tkimg img{max-width:68%;max-height:60px;object-fit:contain}
 .mono{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 17px 'Sora',sans-serif;letter-spacing:.5px}
 #coverageModal,#followModal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:420;padding:16px}
 #coverageModal.show,#followModal.show{display:flex}
@@ -2263,7 +2263,7 @@ function tasaPintar(b){
     const viejo=e.filas.some(x=>x.estado_frescura==='desactualizado');
     const f0=e.filas.slice().sort((a,c)=>String(c.fecha_dato).localeCompare(String(a.fecha_dato)))[0];
     const src=f0.fuente_url?`<a href="${safeUrl(f0.fuente_url)}" target="_blank" rel="noopener">${esc(f0.fuente||'Fuente')} ↗</a>`:esc(f0.fuente||'Fuente no indicada');
-    return `<article class="tk"><div class="tkimg">${logoImg('img/bancos/'+slugEnt(e.nombre),'webp,png,svg,jpg',e.nombre)}</div><div class="tk-h"><b>${esc(e.nombre)}</b><span class="tk-tag">${esc(TASA_ENT[e.cat]||'Entidad')}</span></div>
+    return `<article class="tk"><div class="tkimg">${logoImg('img/bancos/'+slugEnt(e.nombre),'png,webp,svg,jpg',e.nombre)}</div><div class="tk-h"><b>${esc(e.nombre)}</b><span class="tk-tag">${esc(TASA_ENT[e.cat]||'Entidad')}</span></div>
     ${e.filas.map(x=>`<div class="tk-r"><span>${esc(x.producto)}${x.plazo?`<small>${esc(x.plazo)}</small>`:''}${x.condicion?`<small>${esc(x.condicion)}</small>`:''}</span><strong>${fTasa(x)}</strong></div>`).join('')}
     <div class="tk-f"><span class="dotv${viejo?' off':''}"></span>${viejo?'<b>Revisar antigüedad</b> · ':''}Dato vigente desde ${esc(ffecha(f0.fecha_dato))}<br>${src}</div></article>`;
   };
