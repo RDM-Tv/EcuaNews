@@ -1,16 +1,8 @@
 Logos de bancos y entidades (Servicios → Tasas de interés).
-Sube aquí cada logo con EXACTAMENTE este nombre (webp, png, svg o jpg). Si falta, la web muestra un círculo con las iniciales.
+Cada logo se llama como la entidad (png, webp, svg o jpg). Si falta alguno, la web muestra un círculo con las iniciales.
 
-bce.png            Banco Central del Ecuador
-miti-miti.png      Gobierno · Tu Casa Miti-Miti (Ministerio de Infraestructura y Transporte)
-biess.png          BIESS (IESS)
-pichincha.png      Banco Pichincha
-guayaquil.png      Banco Guayaquil
-pacifico.png       Banco del Pacífico
-produbanco.png     Produbanco
-internacional.png  Banco Internacional
-bolivariano.png    Banco Bolivariano
-bgr.png            Banco General Rumiñahui (BGR)
-procredit.png      Banco ProCredit
+YA CARGADOS: guayaquil, pichincha, internacional, procredit, bgr, bolivariano, bce
+PENDIENTES:  pacifico, produbanco, biess, miti-miti
+OPCIONALES (si se agregan más bancos): austro, machala, solidario, loja, amazonas, delbank, citibank
 
-Recomendado: fondo transparente o blanco, ancho de 300 a 600 px, menos de 60 KB.
+Recomendado: fondo blanco o transparente, ancho de 300 a 600 px, menos de 60 KB.
