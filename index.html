@@ -385,6 +385,11 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 .tk-r strong{font:800 15px 'Sora',sans-serif;white-space:nowrap;text-align:right}.tk-r strong small{display:block;font:600 10.5px 'Sora',sans-serif;color:var(--mute)}
 .tk-f{padding:9px 14px;background:var(--soft);font-size:11.5px;color:var(--mute);line-height:1.5}
 .best{border:1px solid var(--amt);border-radius:12px;padding:10px 12px;background:var(--soft);font-size:13px;margin:0 0 12px;line-height:1.5}
+/* Logos en tarjetas de Mercados y Tasas (misma idea que las imágenes de Indicadores) */
+.mkimg,.tkimg{display:flex;align-items:center;justify-content:center;background:#F4F5F7;border-bottom:1px solid var(--bd)}
+.mkimg{height:76px;margin:-14px -14px 6px;border-radius:14px 14px 0 0;padding:8px}.mkimg img{max-width:72%;max-height:52px;object-fit:contain}
+.tkimg{height:84px;padding:8px}.tkimg img{max-width:68%;max-height:60px;object-fit:contain}
+.mono{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 17px 'Sora',sans-serif;letter-spacing:.5px}
 #coverageModal,#followModal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:420;padding:16px}
 #coverageModal.show,#followModal.show{display:flex}
 #coverageModal .intbox,#followModal .intbox{max-width:720px;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -2175,6 +2180,19 @@ async function srvIndicadores(b){
 }
 
 
+
+/* ── Logos: imagen del archivo si existe; si no, círculo con iniciales (nunca se ve una imagen rota) ── */
+function logoErr(img){const l=(img.dataset.x||'').split(',').filter(Boolean),i=Number(img.dataset.i||0)+1;
+  if(i<l.length){img.dataset.i=i;img.src=img.dataset.base+'.'+l[i];return;}
+  const m=document.createElement('div');m.className='mono';m.style.background=img.dataset.col;m.textContent=img.dataset.ini;m.setAttribute('role','img');m.setAttribute('aria-label',img.alt||'');img.replaceWith(m);}
+function logoIni(n){const a=String(n).match(/\(([A-Za-z]{2,5})\)/);if(a)return a[1].slice(0,3).toUpperCase();const p=String(n).replace(/\(.*?\)/g,' ').replace(/\b(banco|del|de|la|los|el|y|s\.a\.|financiero|sistema|gobierno|ecuador)\b/gi,' ').trim().split(/\s+/).filter(Boolean);return (p.length>1?p[0][0]+p[1][0]:(p[0]||'?').slice(0,2)).toUpperCase();}
+function logoCol(n){let h=0;for(const c of String(n))h=(h*31+c.charCodeAt(0))>>>0;return `hsl(${h%360} 45% 38%)`;}
+function logoImg(base,exts,nombre){return `<img src="${base}.${exts.split(',')[0]}" data-base="${base}" data-x="${exts}" data-i="0" data-ini="${esc(logoIni(nombre))}" data-col="${logoCol(nombre)}" alt="${esc(nombre)}" loading="lazy" decoding="async" onerror="logoErr(this)">`;}
+function slugEnt(n){const t=String(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  const k=[[/bce|banco central|sistema financiero/,'bce'],[/miti|gobierno/,'miti-miti'],[/biess|iess/,'biess'],[/bolivariano/,'bolivariano'],[/pichincha/,'pichincha'],[/guayaquil/,'guayaquil'],[/pacifico/,'pacifico'],[/produbanco/,'produbanco'],[/internacional/,'internacional'],[/ruminahui|bgr/,'bgr'],[/procredit/,'procredit'],[/austro/,'austro'],[/machala/,'machala'],[/solidario/,'solidario'],[/loja/,'loja'],[/amazonas/,'amazonas'],[/delbank/,'delbank'],[/citibank/,'citibank']].find(x=>x[0].test(t));
+  return k?k[1]:t.replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+function slugMercado(x){if(x.clave.startsWith('accion_'))return x.clave.slice(7);if(x.clave.startsWith('metal_'))return x.clave.slice(6);const m=String(x.etiqueta).match(/\(([A-Za-z0-9]{2,6})\)\s*$/);return m?m[1].toLowerCase():x.clave;}
+
 /* ── Mercados: criptomonedas · metales · acciones (se actualizan solos) ── */
 let MERC_SUB='cripto',MERC_DATA=null;
 const MERC_SUBS=[['cripto','Criptomonedas'],['metales','Metales'],['acciones','Acciones']];
@@ -2185,7 +2203,7 @@ function chgHtml(v){if(v===null||v===undefined||!Number.isFinite(Number(v)))retu
 function mercCard(x,sufijo){
   const viejo=x.estado_frescura==='desactualizado';
   const sym=x.clave.startsWith('accion_')?`<span class="tk-tag">${esc(x.clave.slice(7).toUpperCase())}</span>`:'';
-  return `<article class="mk"><div class="mk-h"><b>${esc(x.etiqueta)}</b>${sym||chgHtml(x.variacion)}</div>
+  return `<article class="mk"><div class="mkimg">${logoImg('img/mercados/'+slugMercado(x),'svg',x.etiqueta)}</div><div class="mk-h"><b>${esc(x.etiqueta)}</b>${sym||chgHtml(x.variacion)}</div>
   <div class="mk-p">US$ ${fprecio(x.valor)}<small>${esc(sufijo||'')}</small></div>
   ${sym?`<div>${chgHtml(x.variacion)}</div>`:''}
   <small><span class="dotv${viejo?' off':''}"></span>${viejo?'Revisar antigüedad · ':''}Actualizado ${esc(hace(x.actualizado_en))}</small>
@@ -2245,7 +2263,7 @@ function tasaPintar(b){
     const viejo=e.filas.some(x=>x.estado_frescura==='desactualizado');
     const f0=e.filas.slice().sort((a,c)=>String(c.fecha_dato).localeCompare(String(a.fecha_dato)))[0];
     const src=f0.fuente_url?`<a href="${safeUrl(f0.fuente_url)}" target="_blank" rel="noopener">${esc(f0.fuente||'Fuente')} ↗</a>`:esc(f0.fuente||'Fuente no indicada');
-    return `<article class="tk"><div class="tk-h"><b>${esc(e.nombre)}</b><span class="tk-tag">${esc(TASA_ENT[e.cat]||'Entidad')}</span></div>
+    return `<article class="tk"><div class="tkimg">${logoImg('img/bancos/'+slugEnt(e.nombre),'webp,png,svg,jpg',e.nombre)}</div><div class="tk-h"><b>${esc(e.nombre)}</b><span class="tk-tag">${esc(TASA_ENT[e.cat]||'Entidad')}</span></div>
     ${e.filas.map(x=>`<div class="tk-r"><span>${esc(x.producto)}${x.plazo?`<small>${esc(x.plazo)}</small>`:''}${x.condicion?`<small>${esc(x.condicion)}</small>`:''}</span><strong>${fTasa(x)}</strong></div>`).join('')}
     <div class="tk-f"><span class="dotv${viejo?' off':''}"></span>${viejo?'<b>Revisar antigüedad</b> · ':''}Dato vigente desde ${esc(ffecha(f0.fecha_dato))}<br>${src}</div></article>`;
   };
