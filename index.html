@@ -1940,6 +1940,7 @@ function ihCurva(p){ /* spline monótona: curvas suaves sin "rebotes" falsos ent
   for(let i=0;i<n-1;i++){const h=dx[i]/3;d+=`C${(p[i][0]+h).toFixed(1)},${(p[i][1]+t[i]*h).toFixed(1)} ${(p[i+1][0]-h).toFixed(1)},${(p[i+1][1]-t[i+1]*h).toFixed(1)} ${p[i+1][0].toFixed(1)},${p[i+1][1].toFixed(1)}`;}
   return d;
 }
+function ihEje(t,largo){return new Date(t).toLocaleDateString('es-EC',largo?{month:'short',year:'numeric',timeZone:'America/Guayaquil'}:{day:'numeric',month:'short',timeZone:'America/Guayaquil'});}
 function ihTicks(min,max,n){const span=max-min||1,raw=span/n,mag=Math.pow(10,Math.floor(Math.log10(raw))),f=raw/mag,paso=(f<1.5?1:f<3?2:f<7?5:10)*mag;const a=Math.floor(min/paso)*paso,out=[];for(let v=a;v<=max+paso*.5;v+=paso)out.push(+v.toFixed(6));return out;}
 function ihSerie(){const r=HIST_RANGOS.find(x=>x[0]===IH.rango)||HIST_RANGOS[3],desde=Date.now()-r[2]*864e5;let s=IH.pts.filter(x=>Date.parse(x.registrado_en)>=desde);if(s.length<2&&IH.pts.length>=2)s=IH.pts.slice(-Math.min(IH.pts.length,30));return s;}
 function ihDibujar(){
@@ -1956,7 +1957,7 @@ function ihDibujar(){
   const P=s.map(x=>[X(x.t),Y(x.v)]),ticks=ihTicks(y0,y1,5).filter(v=>v>=y0&&v<=y1),nx=Math.min(6,Math.max(2,Math.floor(W/130)));
   const color=dv<0?'var(--red)':'var(--grn)';
   let g='';ticks.forEach(v=>{g+=`<line x1="${M.l}" x2="${W-M.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="ih-grid"/><text x="${M.l-8}" y="${(Y(v)+4).toFixed(1)}" text-anchor="end" class="ih-ax">${esc(ihFmt(v,IH.unidad))}</text>`;});
-  if(s.length>1)for(let i=0;i<nx;i++){const t=t0+(t1-t0)*i/(nx-1);g+=`<text x="${X(t).toFixed(1)}" y="${H-10}" text-anchor="${i===0?'start':i===nx-1?'end':'middle'}" class="ih-ax">${esc(ihFecha(t,true))}</text>`;}
+  if(s.length>1)for(let i=0;i<nx;i++){const t=t0+(t1-t0)*i/(nx-1);g+=`<text x="${X(t).toFixed(1)}" y="${H-10}" text-anchor="${i===0?'start':i===nx-1?'end':'middle'}" class="ih-ax">${esc(ihEje(t,(t1-t0)>400*864e5))}</text>`;}
   const linea=ihCurva(P),area=P.length>1?`${linea}L${P.at(-1)[0].toFixed(1)},${H-M.b}L${P[0][0].toFixed(1)},${H-M.b}Z`:'';
   const puntos=s.length<=60?P.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="3" fill="${color}" class="ih-dot"/>`).join(''):'';
   box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" id="ihSvg" role="img" aria-label="Evolución de ${esc(IH.etq)}" style="width:100%;height:${H}px;display:block;touch-action:pan-y">
