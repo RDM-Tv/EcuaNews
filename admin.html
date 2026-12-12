@@ -351,11 +351,24 @@ function enviarA(){const t=$('at').value.trim(),c=$('ac').value.trim();if(!t||!c
   accion(async()=>{const j=await api('/admin/notificar',{method:'POST',body:{titulo:t,cuerpo:c,url:$('au').value.trim(),ciudades:[...document.querySelectorAll('.acc:checked')].map(x=>x.value)}});alert('Enviado a '+j.enviadas+' de '+j.dispositivos+' dispositivos.');});}
 
 async function vSistema(){
-  const j=await api('/admin/sistema'),bien=j.escritura==='service_role',h=Math.floor(j.uptime_s/3600),m=Math.floor(j.uptime_s%3600/60);
+  const [j,salud]=await Promise.all([api('/admin/sistema'),fetch(API+'/health/ready',{cache:'no-store'}).then(async r=>({http:r.status,...await r.json()})).catch(()=>null)]);
+  const bien=j.escritura==='service_role',dbOk=salud?.dependencias?.supabase?.conectado===true,listo=salud?.ready===true,h=Math.floor(j.uptime_s/3600),m=Math.floor(j.uptime_s%3600/60);
   const k=(n,l,s)=>`<div class="kpi"><div class="n">${n==null?'—':N(n)}</div><div class="l">${l}</div>${s?`<div class="s">${s}</div>`:''}</div>`;
-  $('main').innerHTML=`<div class="kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px">${k(j.noticias_total,'Noticias guardadas')}${k(j.noticias_24h,'Noticias en 24 horas')}${k(j.reportes_pendientes,'Reportes pendientes')}${k(j.suscriptores_push,'Dispositivos con alertas')}${k(j.fuentes_total,'Fuentes activas',N(j.fuentes_con_falla)+' con falla')}</div>
+  const mon=j.fuentes_monitor||{conteo:{},fuentes:[]},c=mon.conteo||{};
+  const fuentes=(mon.fuentes||[]).map(f=>{
+    const dot=f.estado==='operativa'?'ok':(['retrasada','degradada'].includes(f.estado)?'warn':(['fallando','desactualizada'].includes(f.estado)?'bad':'na'));
+    const ultima=f.ultima_lectura_exitosa?fecha(f.ultima_lectura_exitosa):'Sin lectura exitosa';
+    return `<tr><td><b>${esc(f.nombre)}</b><div class="s">${esc(f.id)}</div></td><td><span class="dot ${dot}"></span>${esc(f.etiqueta)}</td><td>${esc(ultima)}</td><td class="n">${f.edad_ultima_lectura_min==null?'—':N(f.edad_ultima_lectura_min)+' min'}</td><td>${f.error?`<span class="errtxt">${esc(f.error)}</span>`:'—'}</td></tr>`;
+  }).join('');
+  $('main').innerHTML=`<div class="kpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px">${k(j.noticias_total,'Noticias guardadas')}${k(j.noticias_24h,'Noticias en 24 horas')}${k(j.reportes_pendientes,'Reportes pendientes')}${k(j.suscriptores_push,'Dispositivos con alertas')}${k(j.fuentes_total,'Fuentes activas',N(j.fuentes_con_falla)+' con alerta')}</div>
   <div class="card"><h2>Estado del servidor</h2><table><tr><td>Versión</td><td>${esc(j.version)} · Node ${esc(j.node)}</td></tr><tr><td>Tiempo encendido</td><td>${h} h ${m} min</td></tr>
-  <tr><td>Escritura en la base</td><td><span class="dot ${bien?'ok':'bad'}"></span>${bien?'Con la clave service_role (correcto)':esc(j.escritura)}</td></tr></table></div>`;
+  <tr><td>Escritura en la base</td><td><span class="dot ${bien?'ok':'bad'}"></span>${bien?'Clave privilegiada detectada':esc(j.escritura)}</td></tr>
+  <tr><td>Conexión con Supabase</td><td><span class="dot ${dbOk?'ok':'bad'}"></span>${dbOk?'Conexión confirmada':esc(salud?.dependencias?.supabase?.error||'No se pudo comprobar')}</td></tr>
+  <tr><td>Disponibilidad para ingesta</td><td><span class="dot ${listo?'ok':'bad'}"></span>${listo?'Listo para operar':`No listo (HTTP ${salud?.http??'—'})`}</td></tr></table></div>
+  <div class="card"><h2>Salud de las fuentes <small>se evalúa la última lectura, no la cantidad de noticias nuevas</small></h2>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;margin:0 0 12px;font-size:12px;color:var(--mute)"><span><i class="dot ok"></i>${N(c.operativas||0)} operativas</span><span><i class="dot warn"></i>${N((c.retrasadas||0)+(c.degradadas||0))} con demora o degradación</span><span><i class="dot bad"></i>${N((c.fallando||0)+(c.desactualizadas||0))} con falla o desactualizadas</span><span><i class="dot na"></i>${N(c.sin_verificar||0)} sin verificar</span></div>
+  <div class="tw"><table><tr><th>Fuente</th><th>Estado</th><th>Última lectura exitosa</th><th>Antigüedad</th><th>Último error</th></tr>${fuentes||'<tr><td colspan="5">No hay fuentes registradas.</td></tr>'}</table></div>
+  <p class="note" style="margin-top:12px">Una fuente puede funcionar correctamente aunque no haya publicado noticias nuevas. El estado se calcula según su última lectura exitosa y los fallos de conexión.</p></div>`;
 }
 
 async function vSeguridad(){

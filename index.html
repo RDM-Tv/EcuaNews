@@ -187,6 +187,13 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 .rd-h{font-family:'Sora',sans-serif;font-size:calc(var(--rfs) + 5px);line-height:1.25;margin-bottom:6px}
 .rd-date{font-size:12px;color:var(--mute);margin-bottom:14px;text-transform:capitalize}
 .rd-p{font-size:var(--rfs);line-height:var(--rlh);color:var(--sum);margin-bottom:12px}
+.simbox{margin:16px 0;padding:16px;border:1px solid var(--bd2);border-radius:14px;background:var(--soft)}
+.simgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+.simfield{display:grid;gap:5px;font-size:12px;color:var(--mute)}
+.simfield input{width:100%;min-width:0;background:var(--mid);color:var(--fg);border:1px solid var(--bd2);border-radius:9px;padding:10px;font:600 14px 'Sora',sans-serif}
+.simresults{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin-top:12px}
+.simresult{padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--mid)}
+.simresult small{display:block;color:var(--mute);font-size:11px}.simresult b{display:block;font:800 18px 'Sora',sans-serif;margin-top:3px}
 .rd-note{font-size:12px;line-height:1.5;color:var(--mute);background:var(--soft);border:1px solid var(--bd);border-radius:10px;padding:9px 11px;margin:10px 0}
 .rd-go{display:block;text-align:center;background:var(--am);color:var(--onam);font-family:'Sora',sans-serif;font-weight:700;font-size:14px;padding:13px;border-radius:12px;margin:14px 0;text-decoration:none}
 .rd-acts{display:flex;flex-wrap:wrap;gap:8px}
@@ -2251,11 +2258,12 @@ function tasaPintar(b){
   const pills=`<div class="subpills" role="tablist">${TASA_SUBS.map(t=>`<button role="tab" aria-selected="${t[0]===TASA_SUB}" class="${t[0]===TASA_SUB?'on':''}" onclick="tasaSub('${t[0]}')">${E({hipotecario:'🏠 ',ahorro:'🐷 ',plazo_fijo:'📅 '}[t[0]])}${t[1]}</button>`).join('')}</div>`;
   const ents=[];const mapa=new Map();
   rows.forEach(x=>{if(!mapa.has(x.entidad)){const o={nombre:x.entidad,cat:x.categoria_entidad,filas:[]};mapa.set(x.entidad,o);ents.push(o);}mapa.get(x.entidad).filas.push(x);});
-  const bancos=rows.filter(x=>x.categoria_entidad!=='sistema');
-  let mejor='';
+  const bancos=rows.filter(x=>x.categoria_entidad!=='sistema'&&x.estado_frescura!=='desactualizado');
+  let mejor='',tasaSugerida=null,entidadSugerida='';
   if(bancos.length){
     const h=TASA_SUB==='hipotecario',val=x=>h?x.tasa:(x.tasa_max??x.tasa);
     const m=bancos.slice().sort((a,c)=>h?val(a)-val(c):val(c)-val(a))[0];
+    tasaSugerida=Number(val(m));entidadSugerida=m.entidad;
     const nEnt=new Set(bancos.map(x=>x.entidad)).size;
     mejor=`<div class="best">${E('🏆 ')}<b>${h?'Menor tasa':'Mayor tasa'} publicada entre las ${nEnt} entidad${nEnt===1?'':'es'} cargada${nEnt===1?'':'s'}:</b> ${esc(m.entidad)} · ${esc(m.producto)}${m.plazo?' · '+esc(m.plazo):''} → <b>${fpct(val(m))}</b></div>`;
   }
@@ -2270,9 +2278,23 @@ function tasaPintar(b){
   const ayuda={hipotecario:'Tasas anuales de créditos para comprar o construir vivienda. Incluye los promedios oficiales del Banco Central y los créditos hipotecarios de cada banco.',ahorro:'Interés anual que paga cada banco por el dinero en cuentas de ahorro.',plazo_fijo:'Interés anual de las pólizas o depósitos a plazo fijo. Mientras más largo el plazo y mayor el monto, normalmente mayor la tasa.'}[TASA_SUB];
   b.innerHTML=`<div class="econtop"><div><h4>Tasas de interés en Ecuador</h4><p class="srvhelp">${ayuda}</p></div></div>${pills}${TASA_DATA.aviso?`<div class="srvmsg">${esc(TASA_DATA.aviso)}</div>`:''}${mejor}`
    +(ents.length?`<div class="tkgrid">${ents.map(card).join('')}</div>`:(TASA_DATA.aviso?'':'<div class="srvmsg">Todavía no hay tasas cargadas para esta categoría.</div>'))
+   +(TASA_SUB==='hipotecario'?`<section class="simbox"><h4>Simulador de crédito hipotecario</h4><p class="srvhelp">Calcula una cuota mensual estimada con sistema de amortización francés. ${Number.isFinite(tasaSugerida)&&tasaSugerida>0?`Como referencia se precargó ${esc(entidadSugerida)} (${fpct(tasaSugerida)}); puedes cambiar la tasa.`:'Ingresa la tasa anual que te ofrece la entidad.'}</p>
+   <div class="simgrid"><label class="simfield">Monto del préstamo (USD)<input id="simMonto" type="number" min="1000" max="5000000" step="1000" value="100000" inputmode="decimal"></label>
+   <label class="simfield">Tasa anual (%)<input id="simTasa" type="number" min="0" max="100" step="0.01" value="${Number.isFinite(tasaSugerida)&&tasaSugerida>0?tasaSugerida:''}" placeholder="Ej. 8.5" inputmode="decimal"></label>
+   <label class="simfield">Plazo (años)<input id="simAnios" type="number" min="1" max="40" step="1" value="20" inputmode="numeric"></label></div>
+   <button class="srvbtn" onclick="calcularHipoteca()">Calcular cuota estimada</button><div id="simResultado" aria-live="polite"></div>
+   <p class="rd-note" style="margin-top:12px">Estimación informativa: no incluye seguros, gastos legales, avalúo, impuestos, comisiones ni condiciones especiales del crédito. La cuota real debe confirmarse con la entidad financiera.</p></section>`:'')
    +`<div class="srvact" style="display:flex;gap:8px;flex-wrap:wrap;margin:14px 0"><button class="srvbtn" onclick="srvTab('indicadores')">← Indicadores de Ecuador</button><button class="srvbtn" onclick="srvTab('mercados')">Mercados →</button></div>`
    +`<div class="rd-note">Los promedios y topes del Banco Central se actualizan solos cada mes. Las tasas de cada banco las publica la propia entidad en su tarifario mensual y no existe una fuente pública única que las unifique, por eso cada dato muestra su fuente y fecha. Son referenciales: pueden variar según monto, plazo, canal y perfil del cliente. Confirma siempre en la entidad antes de decidir. Solo aparecen las entidades ya verificadas.</div>`;
   b.scrollTop=top;
+}
+function calcularHipoteca(){
+  const monto=Number(document.getElementById('simMonto')?.value),tasa=Number(document.getElementById('simTasa')?.value),anios=Number(document.getElementById('simAnios')?.value),out=document.getElementById('simResultado');
+  if(!out)return;
+  if(!Number.isFinite(monto)||monto<1000||monto>5000000||!Number.isFinite(tasa)||tasa<=0||tasa>100||!Number.isInteger(anios)||anios<1||anios>40){out.innerHTML='<p class="srvmsg">Revisa los datos: monto entre USD 1.000 y 5.000.000, tasa mayor que 0 y hasta 100 %, y plazo entre 1 y 40 años.</p>';return;}
+  const meses=anios*12,i=tasa/1200,cuota=monto*i/(1-Math.pow(1+i,-meses)),total=cuota*meses,interes=total-monto;
+  const usd=n=>new Intl.NumberFormat('es-EC',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
+  out.innerHTML=`<div class="simresults"><div class="simresult"><small>Cuota mensual estimada</small><b>${usd(cuota)}</b></div><div class="simresult"><small>Total pagado al final</small><b>${usd(total)}</b></div><div class="simresult"><small>Intereses estimados</small><b>${usd(interes)}</b></div></div><p class="srvhelp" style="margin-top:9px">Cálculo para ${N(meses)} cuotas mensuales a ${fpct(tasa)} anual. No constituye una oferta ni aprobación de crédito.</p>`;
 }
 function tasaSub(k){TASA_SUB=k;tasaPintar(document.getElementById('srvBody'));}
 async function srvTasas(b){
