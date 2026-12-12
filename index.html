@@ -397,6 +397,14 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 .mkimg{height:76px;margin:-14px -14px 6px;border-radius:14px 14px 0 0;padding:8px}.mkimg img{max-width:72%;max-height:52px;object-fit:contain}
 .tkimg{height:84px;padding:8px;background:#fff}.tkimg img{max-width:68%;max-height:60px;object-fit:contain}
 .mono{width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font:800 17px 'Sora',sans-serif;letter-spacing:.5px}
+#archiveModal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:430;padding:12px}
+#archiveModal.show{display:flex}
+#archiveModal .intbox{max-width:900px;max-height:92vh;overflow:auto}
+.archive-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:12px 0}
+.archive-filters label{display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--mute);font-weight:700}
+.archive-filters input,.archive-filters select{width:100%;background:var(--bg);border:1px solid var(--bd2);border-radius:8px;padding:9px;color:var(--fg);font:inherit}
+.archive-result{display:block;width:100%;text-align:left;background:var(--soft);border:1px solid var(--bd);border-radius:10px;padding:11px;margin:7px 0;color:var(--fg);cursor:pointer}
+.archive-result b{display:block;font-size:13px;line-height:1.4}.archive-result small{display:block;color:var(--mute);font-size:11px;margin-top:4px}
 #coverageModal,#followModal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:420;padding:16px}
 #coverageModal.show,#followModal.show{display:flex}
 #coverageModal .intbox,#followModal .intbox{max-width:720px;max-height:88vh;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -748,6 +756,7 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
       <button class="btnico" id="btnSearch" onclick="toggleSearch()" title="Buscar" aria-label="Buscar"><span class="ic" data-i="search"></span></button>
       <button class="btnico" id="btnSrv" onclick="srvEntrada()" title="Mapa, deportes, emergencias, economía y clima"><span class="ic" data-i="globe"></span><span class="lbl"> Servicios</span></button>
       <button class="btnico" id="btnHist" onclick="openHistory()" title="Historial de lectura"><span class="ic" data-i="news"></span><span class="lbl"> Historial</span></button>
+      <button class="btnico" id="btnArchive" onclick="openArchive()" title="Buscar noticias de fechas anteriores"><span class="ic" data-i="book"></span><span class="lbl"> Archivo</span></button>
       <button class="btnico" id="btnFav" onclick="toggleSaved()" title="Noticias guardadas"><span class="ic" data-i="bookmark"></span><span class="lbl"> Guardadas</span></button>
       <button class="btnico" id="btnCob" onclick="openCoverage()" title="Comparar coberturas: qué dice cada medio sobre un mismo hecho" aria-label="Comparar coberturas"><span class="ic" data-i="compare"></span><span class="lbl"> Comparar coberturas</span></button>
       <button class="btnico" id="btnSeg" onclick="openFollowSettings()" title="Seguir temas y alertas" aria-label="Seguir temas y alertas"><span class="ic" data-i="tags"></span><span class="lbl"> Seguir temas y alertas</span></button>
@@ -815,6 +824,7 @@ header{box-shadow:0 2px 14px rgba(0,0,0,.18)}
 <div id="srvModal" role="dialog" aria-modal="true" aria-label="Servicios"><div class="srvhead" id="srvHead"></div><div class="srvmenu" id="srvMenu"></div><div class="srvbody" id="srvBody"></div></div>
 <div id="readModal" onclick="if(event.target===this)closeReader()"><div class="rdbox" id="readBox" role="dialog" aria-modal="true"></div></div>
 <div id="histModal" class="mdl" onclick="if(event.target===this)closeHistory()"><div class="intbox" id="histBox"></div></div>
+<div id="archiveModal" onclick="if(event.target===this)closeArchive()"><div class="intbox" id="archiveBox"></div></div>
 <div id="instModal" onclick="if(event.target===this)closeInstall()"><div class="intbox" id="instBox"></div></div>
 <div id="shareOv" onclick="if(event.target===this)closeShare()"><div class="sharebox" id="shareBox"></div></div>
 <div id="acctModal" onclick="if(event.target===this)closeAcct()"><div class="intbox" id="acctBox"></div></div>
@@ -1866,6 +1876,52 @@ async function rdSendReport(){
     document.getElementById('rdRep').style.display='none';showToast(E('✅ ')+'Gracias, revisaremos tu reporte');
   }catch(e){showToast('No se pudo enviar el reporte');}
 }
+// Archivo histórico de noticias: consulta independiente del feed de actualidad.
+let ARCHIVE_NEWS=[], ARCHIVE_OFFSET=0, ARCHIVE_TOTAL=0;
+function archiveDate(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
+function openArchive(){
+  closeDrawer();
+  const hoy=new Date(),inicio=new Date(Date.now()-30*86400000),box=document.getElementById('archiveBox');
+  box.innerHTML=`<h3>${I('book')} Archivo histórico de noticias</h3><p>Busca publicaciones anteriores por fecha, ciudad, categoría, medio o palabras clave. El archivo conserva las noticias originales.</p>
+  <form id="archiveForm" onsubmit="event.preventDefault();searchArchive(0)">
+    <div class="archive-filters">
+      <label>Desde<input type="date" id="arDesde" value="${archiveDate(inicio)}" required></label>
+      <label>Hasta<input type="date" id="arHasta" value="${archiveDate(hoy)}" required></label>
+      <label>Ciudad<select id="arCiudad"><option value="todas">Todas las ciudades</option>${['nacional','quito','guayaquil','manta','portoviejo','cuenca','ambato','loja','esmeraldas','santo domingo','machala','ibarra','riobamba','internacional'].map(x=>`<option value="${x}">${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></label>
+      <label>Categoría<select id="arCategoria"><option value="todas">Todas las categorías</option>${['seguridad','politica','economia','transito','salud','deportes','tecnologia','farandula','educacion','internacional','general'].map(x=>`<option value="${x}">${x[0].toUpperCase()+x.slice(1)}</option>`).join('')}</select></label>
+      <label>Medio<select id="arFuente"><option value="">Todos los medios</option></select></label>
+      <label>Palabras clave<input id="arQ" maxlength="80" placeholder="Buscar en titulares y resúmenes"></label>
+    </div>
+    <div class="introw"><button type="button" onclick="closeArchive()">Cerrar</button><button class="pri" type="submit">Buscar en el archivo</button></div>
+  </form><div id="archiveResults" aria-live="polite"><p>Selecciona un rango de fechas y pulsa Buscar.</p></div>`;
+  document.getElementById('archiveModal').classList.add('show');
+  loadArchiveSources();
+}
+function closeArchive(){document.getElementById('archiveModal').classList.remove('show');}
+async function loadArchiveSources(){
+  const sel=document.getElementById('arFuente');if(!sel||sel.dataset.loaded)return;
+  try{const r=await fetch(`${API}/fuentes`),j=await r.json();if(!r.ok||!j.ok)throw new Error('fuentes');
+    (j.fuentes||[]).filter(f=>f.id&&f.nombre).sort((a,b)=>String(a.nombre).localeCompare(String(b.nombre),'es')).forEach(f=>{const o=document.createElement('option');o.value=f.id;o.textContent=f.nombre;sel.appendChild(o);});sel.dataset.loaded='1';
+  }catch(e){sel.title='No se pudo cargar la lista de medios; prueba de nuevo más tarde.';}
+}
+async function searchArchive(offset=0){
+  const box=document.getElementById('archiveResults');if(!box)return;
+  const desde=document.getElementById('arDesde').value,hasta=document.getElementById('arHasta').value;
+  if(!desde||!hasta||desde>hasta){box.innerHTML='<p>Revisa las fechas: el inicio no puede ser posterior al final.</p>';return;}
+  const p=new URLSearchParams({desde,hasta,limit:30,offset});
+  for(const [k,id] of [['ciudad','arCiudad'],['categoria','arCategoria'],['fuente','arFuente'],['q','arQ']]){const el=document.getElementById(id),v=el?.value?.trim();if(v&&v!=='todas')p.set(k,v);}
+  box.innerHTML='<div class="loadwrap"><div class="spinner"></div><div class="loadtxt">Buscando en el archivo…</div></div>';
+  try{
+    const r=await fetch(`${API}/archivo?${p}`,{cache:'no-store'});const j=await r.json();
+    if(!r.ok||!j.ok)throw new Error(j.error||`Error ${r.status}`);
+    ARCHIVE_NEWS=j.noticias||[];ARCHIVE_OFFSET=j.offset||0;ARCHIVE_TOTAL=j.total||0;
+    box.innerHTML=`<p><b>${ARCHIVE_TOTAL.toLocaleString('es-EC')}</b> noticias encontradas · ${esc(desde)} a ${esc(hasta)}</p>`+
+      (ARCHIVE_NEWS.length?ARCHIVE_NEWS.map((n,i)=>`<button class="archive-result" onclick="archiveOpen(${i})"><b>${ct(n.titulo)}</b><small>${esc(n.fuente_nombre||'Medio')} · ${esc(n.ciudad_label||n.ciudad||'Ecuador')} · ${esc(timeAgo(n.publicado_en))}</small></button>`).join(''):'<p>No hay noticias con esos filtros. Prueba con otras fechas o elimina algún filtro.</p>')+
+      `<div class="introw" style="margin-top:12px">${ARCHIVE_OFFSET>0?'<button onclick="searchArchive('+Math.max(0,ARCHIVE_OFFSET-30)+')">Anterior</button>':''}${ARCHIVE_OFFSET+ARCHIVE_NEWS.length<ARCHIVE_TOTAL?'<button class="pri" onclick="searchArchive('+(ARCHIVE_OFFSET+30)+')">Siguiente</button>':''}</div>`;
+  }catch(e){box.innerHTML=`<p role="alert">No se pudo consultar el archivo: ${esc(e.message)}.</p><div class="introw"><button onclick="searchArchive(${offset})">Reintentar</button></div>`;}
+}
+function archiveOpen(i){const n=ARCHIVE_NEWS[i];if(!n)return;indexNews([n]);closeArchive();openReader(n);}
+
 // Historial de lectura (solo en este dispositivo)
 function openHistory(){
   closeDrawer();
@@ -1878,7 +1934,7 @@ function openHistory(){
 function closeHistory(){document.getElementById('histModal').classList.remove('show');}
 function histOpen(i){const n=getHist()[i];if(!n)return;closeHistory();openReader(n);}
 function histClear(){try{localStorage.removeItem(HIST_KEY);}catch(e){}openHistory();showToast('Historial borrado');}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSrvDrawer();closeReader();closeHistory();closeSrv();closeCoverage();closeFollowSettings();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSrvDrawer();closeReader();closeHistory();closeArchive();closeSrv();closeCoverage();closeFollowSettings();}});
 
 /* ═════════ SERVICIOS · PANTALLA COMPLETA: MAPA · DEPORTES · EMERGENCIAS · ECONOMÍA · CLIMA ═════════ */
 // ── Coberturas comparadas y seguimiento local, sin servicios de IA ni costes por tokens ──
@@ -2289,12 +2345,16 @@ function tasaPintar(b){
   b.scrollTop=top;
 }
 function calcularHipoteca(){
-  const monto=Number(document.getElementById('simMonto')?.value),tasa=Number(document.getElementById('simTasa')?.value),anios=Number(document.getElementById('simAnios')?.value),out=document.getElementById('simResultado');
+  const leer=id=>{const el=document.getElementById(id);if(!el)return NaN;const raw=String(el.value??'').trim().replace(/\s/g,'').replace(',','.');return raw===''?NaN:Number(raw);};
+  const monto=leer('simMonto'),tasa=leer('simTasa'),anios=leer('simAnios'),out=document.getElementById('simResultado');
   if(!out)return;
-  if(!Number.isFinite(monto)||monto<1000||monto>5000000||!Number.isFinite(tasa)||tasa<=0||tasa>100||!Number.isInteger(anios)||anios<1||anios>40){out.innerHTML='<p class="srvmsg">Revisa los datos: monto entre USD 1.000 y 5.000.000, tasa mayor que 0 y hasta 100 %, y plazo entre 1 y 40 años.</p>';return;}
-  const meses=anios*12,i=tasa/1200,cuota=monto*i/(1-Math.pow(1+i,-meses)),total=cuota*meses,interes=total-monto;
-  const usd=n=>new Intl.NumberFormat('es-EC',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
-  out.innerHTML=`<div class="simresults"><div class="simresult"><small>Cuota mensual estimada</small><b>${usd(cuota)}</b></div><div class="simresult"><small>Total pagado al final</small><b>${usd(total)}</b></div><div class="simresult"><small>Intereses estimados</small><b>${usd(interes)}</b></div></div><p class="srvhelp" style="margin-top:9px">Cálculo para ${N(meses)} cuotas mensuales a ${fpct(tasa)} anual. No constituye una oferta ni aprobación de crédito.</p>`;
+  if(!Number.isFinite(monto)||monto<1000||monto>5000000||!Number.isFinite(tasa)||tasa<0||tasa>100||!Number.isInteger(anios)||anios<1||anios>40){out.innerHTML='<p class="srvmsg" role="alert">Revisa los datos: monto entre USD 1.000 y 5.000.000, tasa entre 0 y 100 %, y plazo entre 1 y 40 años.</p>';return;}
+  const meses=anios*12,i=tasa/1200;
+  const cuota=i===0?monto/meses:monto*i/(1-Math.pow(1+i,-meses));
+  const total=cuota*meses,interes=Math.max(0,total-monto);
+  const usd=n=>new Intl.NumberFormat('es-EC',{style:'currency',currency:'USD',minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
+  const nMeses=new Intl.NumberFormat('es-EC',{maximumFractionDigits:0}).format(meses);
+  out.innerHTML=`<div class="simresults"><div class="simresult"><small>Cuota mensual estimada</small><b>${usd(cuota)}</b></div><div class="simresult"><small>Total pagado al final</small><b>${usd(total)}</b></div><div class="simresult"><small>Intereses estimados</small><b>${usd(interes)}</b></div></div><p class="srvhelp" style="margin-top:9px">Cálculo para ${nMeses} cuotas mensuales a ${fpct(tasa)} anual. No constituye una oferta ni aprobación de crédito.</p>`;
 }
 function tasaSub(k){TASA_SUB=k;tasaPintar(document.getElementById('srvBody'));}
 async function srvTasas(b){
@@ -2419,7 +2479,7 @@ function buildNav(){
   syncNavUI();
 }
 const MQ=window.matchMedia('(max-width:760px)');
-const ACT_IDS=['btnSrv','btnHist','btnFav','btnCob','btnSeg','btnBell','btnInstall','btnShare','btnAcct','btnTheme','btnRef'];
+const ACT_IDS=['btnSrv','btnHist','btnArchive','btnFav','btnCob','btnSeg','btnBell','btnInstall','btnShare','btnAcct','btnTheme','btnRef'];
 function placeNav(){
   const mob=MQ.matches;
   const cityW=document.getElementById('cityWrap'),catRow=document.getElementById('catRow'),st=document.getElementById('statusbar');
