@@ -100,7 +100,7 @@ async function entrar(){
   catch(e){$('loginErr').textContent=e.auth?e.message:'No se pudo conectar con el servidor (si estaba dormido, espera 1 minuto y reintenta).';}
 }
 function salir(){sessionStorage.removeItem('ecua_admin');TOKEN='';location.reload();}
-const TABS=[['resumen','Resumen','resumen'],['fuentes','Fuentes de noticias','fuentes'],['noticias','Noticias','noticias'],['reportes','Reportes','reportes'],['duplicados','Duplicados','duplicados'],['audiencia','Audiencia','audiencia'],['contenido','Contenido y compartidos','contenido'],['publicidad','Publicidad','publicidad'],['indicadores','Indicadores','indicadores'],['tasas','Tasas de interés','indicadores'],['notificar','Avisos push','notificar'],['probar','Probar una fuente nueva','probar'],['sistema','Sistema','sistema'],['seguridad','Seguridad y roles','seguridad']];
+const TABS=[['resumen','Resumen','resumen'],['fuentes','Fuentes de noticias','fuentes'],['control','Control editorial','control'],['noticias','Noticias','noticias'],['reportes','Reportes','reportes'],['duplicados','Duplicados','duplicados'],['audiencia','Audiencia','audiencia'],['contenido','Contenido y compartidos','contenido'],['publicidad','Publicidad','publicidad'],['indicadores','Indicadores','indicadores'],['tasas','Tasas de interés','indicadores'],['notificar','Avisos push','notificar'],['probar','Probar una fuente nueva','probar'],['sistema','Sistema','sistema'],['seguridad','Seguridad y roles','seguridad']];
 function armarTabs(){const ok=TABS.filter(t=>puede(t[2]));if(!ok.some(t=>t[0]===TAB)&&ok[0])TAB=ok[0][0];$('rolTag').textContent=ME.rol?('Rol: '+ME.rol):'';$('tabs').innerHTML=ok.map(t=>`<button class="${t[0]===TAB?'on':''}" onclick="TAB='${t[0]}';armarTabs();pintar()">${t[1]}</button>`).join('');}
 
 async function cargar(){
@@ -108,8 +108,8 @@ async function cargar(){
   if(!puede('resumen')){RES={};FUE={};pintar();return;}
   const d=$('dias').value;
   try{
-    const [r,f]=await Promise.all([api('/admin/resumen?dias='+d),api('/admin/fuentes?dias='+Math.min(d,30))]);
-    RES=r;FUE=f;pintar();
+    const [r,f,dg]=await Promise.all([api('/admin/resumen?dias='+d),api('/admin/fuentes?dias='+Math.min(d,30)),puede('fuentes')?api('/admin/diagnostico').catch(()=>null):null]);
+    RES=r;FUE=f;DIAG=dg;pintar();
   }catch(e){if(e.auth){salir();return;}$('main').innerHTML='<div class="note">Error: '+esc(e.message)+'</div>';}
 }
 function pintar(){
@@ -188,6 +188,46 @@ async function probar(){
     <textarea readonly onclick="this.select()" style="width:100%;height:74px;background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:8px;padding:10px;font-family:Consolas,monospace;font-size:12px">${esc(linea)}</textarea>`;
   }catch(e){$('pRes').innerHTML='<div class="note">Error: '+esc(e.message)+'</div>';}
 }
+let DIAG=null;
+const CAUSA_ES={enlace_roto:'enlace roto (404)',bloqueado:'bloqueado (403)',limite:'límite de solicitudes',servidor:'error del servidor',dns:'dominio no existe',timeout:'sin respuesta a tiempo',conexion:'conexión rechazada',bloqueo_antibot:'anti-bots',vacio:'respuesta vacía',sin_resultados:'sin resultados',formato:'formato inválido',verificacion:'medio equivocado',base_datos:'base de datos',omitido:'omitida (proveedor caído)',otro:'otro'};
+async function descargarDiag(formato){
+  try{const r=await fetch(API+'/admin/diagnostico?formato='+formato,{headers:{'x-admin-token':TOKEN}});if(!r.ok)throw new Error('HTTP '+r.status);
+    const b=await r.blob(),cd=r.headers.get('content-disposition')||'',m=/filename="([^"]+)"/.exec(cd);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=m?m[1]:('diagnostico-fuentes.'+formato);a.click();}
+  catch(e){alert('No se pudo exportar el diagnóstico: '+e.message);}
+}
+async function copiarInforme(){
+  try{const r=await fetch(API+'/admin/diagnostico?formato=txt',{headers:{'x-admin-token':TOKEN}});if(!r.ok)throw new Error('HTTP '+r.status);const t=await r.text();
+    try{await navigator.clipboard.writeText(t);alert('Informe copiado. Pégalo en el chat para que se revise sin capturas.');}catch(e){const w=window.open('','_blank');w.document.write('<pre style="white-space:pre-wrap">'+esc(t)+'</pre>');}}
+  catch(e){alert('No se pudo copiar el informe: '+e.message);}
+}
+function barraDiag(){
+  if(!puede('fuentes'))return '';
+  const d=DIAG,c=d&&d.resumen?d.resumen.conteo:{},causas=(d&&d.causas_raiz)||[];
+  return `<div class="card" style="margin-bottom:12px"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><b style="flex:1;min-width:200px">Diagnóstico de fuentes${d?` · versión ${esc(d.version_plataforma||'')} · ${c.falla||0} con falla · ${c.pausada||0} pausadas`:''}</b>
+  <button class="btn" onclick="descargarDiag('csv')">Exportar diagnóstico (CSV)</button><button class="btn" onclick="descargarDiag('txt')">Informe completo (TXT)</button><button class="btn" onclick="copiarInforme()">Copiar informe</button></div>
+  ${causas.length?`<div style="margin-top:10px"><b>Causas raíz detectadas</b>${causas.map(x=>`<div class="note" style="margin-top:6px"><b>${x.cantidad} fuentes · ${esc(x.proveedor)} · ${esc(CAUSA_ES[x.categoria]||x.categoria)}</b><br>${esc(x.diagnostico)}<br><i>${esc(x.solucion)}</i></div>`).join('')}</div>`:''}
+  ${d&&d.resumen&&d.resumen.circuitos_abiertos.length?`<div class="note" style="margin-top:6px">Proveedores en pausa automática (se sondean cada 2 h): ${esc(d.resumen.circuitos_abiertos.join(', '))}</div>`:''}
+  ${d?'':'<div class="note" style="margin-top:8px">El diagnóstico exportable no está disponible (¿backend sin actualizar a la 4.5?).</div>'}</div>`;
+}
+const fHora=h=>h==null?'sin datos':(h<48?Math.round(h)+' h':Math.round(h/24)+' días');
+async function vControl(){
+  const c=await api('/admin/control');
+  const sec=(titulo,n,cuerpo,ok)=>`<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${titulo}</b><span class="pill" style="${n?'color:var(--org)':'color:var(--green,#16a34a)'}">${n?n+' por revisar':(ok||'Sin problemas')}</span></div>${cuerpo||''}</div>`;
+  const lista=(a,fn)=>a&&a.length?`<div style="margin-top:8px;font-size:13px">${a.map(fn).join('')}</div>`:'';
+  const lnk=(t,u)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:inherit">${esc(t)}</a>`:esc(t);
+  const e=k=>c[k]&&c[k].error?`<div class="note">No se pudo calcular: ${esc(c[k].error)}</div>`:'';
+  const mc=c.mal_clasificadas||{},si=c.sin_imagen||{},fs=c.fuentes_sin_actualizar||{},fc=c.fuentes_caidas||{},du=c.duplicados||{},iv=c.indicadores_vencidos||{},op=c.operaciones||{};
+  return `<div class="note">Centro de control editorial · versión ${esc(c.version)} · revisa las últimas 48 h. Detecta problemas antes de que los lectores los reporten.</div>`+
+  sec_('Fuentes caídas',fc.total||0,e('fuentes_caidas')+(fc.causas_raiz||[]).map(x=>`<div class="note" style="margin-top:8px"><b>${x.cantidad} fuentes · ${esc(x.proveedor)}</b><br>${esc(x.diagnostico)}<br><i>${esc(x.solucion)}</i></div>`).join('')+lista(fc.items,i=>`<div>• <b>${esc(i.nombre)}</b> — ${esc(CAUSA_ES[i.categoria]||i.categoria)}${i.http?' (HTTP '+esc(i.http)+')':''} · ${i.fallos} fallos seguidos · ${esc(i.proveedor)}</div>`)+`<div style="margin-top:8px"><button class="btn" onclick="descargarDiag('csv')">Exportar diagnóstico (CSV)</button> <button class="btn" onclick="descargarDiag('txt')">Informe completo</button></div>`+(fc.pausadas?`<div class="note" style="margin-top:8px">${fc.pausadas} fuentes están pausadas a propósito (ver el informe).</div>`:''))+
+  sec_('Fuentes sin publicar hace más de 24 h',fs.total||0,e('fuentes_sin_actualizar')+lista(fs.items,i=>`<div>• <b>${esc(i.nombre)}</b> — ${i.horas_sin_notas==null?'sin notas guardadas':'última nota hace '+fHora(i.horas_sin_notas)}${i.solo_alertas?' (solo alertas: es normal)':''}</div>`))+
+  sec_('Noticias con posible error de clasificación',mc.total||0,e('mal_clasificadas')+lista(mc.items,i=>`<div>• ${lnk(i.titulo,i.url)} <small style="color:var(--mute)">${esc(i.fuente)} · está en <b>${esc(i.actual)}</b>, parece <b>${esc(i.sugerida)}</b></small></div>`))+
+  sec_('Noticias sin imagen',si.total||0,e('sin_imagen')+(si.revisadas?`<div style="margin-top:6px;font-size:13px">${si.total} de ${si.revisadas} (${si.porcentaje} %)</div>`:'')+lista(si.por_fuente,i=>`<div>• ${esc(i.fuente)}: ${i.n}</div>`))+
+  sec_('Noticias duplicadas',du.total||0,e('duplicados')+lista(du.items,g=>`<div style="margin-bottom:6px">${g.map(n=>`• ${lnk(n.titulo,n.url)} <small style="color:var(--mute)">${esc(n.fuente)}</small>`).join('<br>')}</div>`))+
+  sec_('Indicadores económicos vencidos',iv.total||0,e('indicadores_vencidos')+lista(iv.items,i=>`<div>• <b>${esc(i.etiqueta||i.clave)}</b> — ${esc(i.estado)}${i.horas!=null?' ('+fHora(i.horas)+')':''}</div>`))+
+  sec_('Alertas del sistema (desde el último reinicio)',(c.alertas_sistema||[]).filter(a=>a.nivel!=='info').length,lista(c.alertas_sistema,a=>`<div>• <small style="color:var(--mute)">${esc(new Date(a.ts).toLocaleString('es-EC',{timeZone:'America/Guayaquil'}))}</small> [${esc(a.area)}] ${esc(a.mensaje)}</div>`),'Sin alertas')+
+  sec_('Historial de operaciones',0,e('operaciones')+(op.aviso?`<div class="note">${esc(op.aviso)}</div>`:'')+lista(op.items,o=>`<div>• <small style="color:var(--mute)">${esc(new Date(o.creado_en).toLocaleString('es-EC',{timeZone:'America/Guayaquil'}))}</small> ${esc(o.rol||'')} · <b>${esc(o.accion||'')}</b> ${esc(o.objetivo||'')}</div>`),`${op.total||0} registros`);
+  function sec_(t,n,b,ok){return sec(t,n,b,ok);}
+}
 function vFuentes(){
   const ahora=(FUE&&FUE.ahora)||[],h=(FUE&&FUE.historial)||{},sinHist=!!(FUE&&FUE.error_db);
   const ult={};(h.ultima||[]).forEach(x=>ult[x.fuente_id]=x);
@@ -203,12 +243,12 @@ function vFuentes(){
     else if(f.ok===true&&f.generado&&!f.generadorVivo&&f.edadFeedH!=null&&f.edadFeedH>12){est='warn';txt='Feed sin contenido nuevo hace '+Math.round(f.edadFeedH)+' h (revisa el generador)';}
     else if(f.ok===true&&sinHist){est='ok';txt='Funciona';}
     else if(f.ok===true&&hrs===null){
-      if((f.antiguas||0)>0&&(f.antiguas||0)>=(f.leidas||0)){est='na';txt='Sus notas más recientes tienen más de 7 días';}
+      if((f.antiguas||0)>0&&(f.antiguas||0)>=(f.leidas||0)){est='na';txt='Sus notas más recientes superan la antigüedad máxima de ingesta (30 días por defecto)';}
       else if((f.leidas||0)>0&&(f.count||0)===0&&(f.invalidas||0)>=(f.leidas||0)/2){est='warn';txt='Sus notas no traen un enlace válido';}
       else if((f.leidas||0)>0&&(f.count||0)===0&&((f.duplicadas||0)+(f.desalineadas||0))>0&&((f.duplicadas||0)+(f.desalineadas||0)+(f.filtradas||0)+(f.antiguas||0)+(f.invalidas||0))>=(f.leidas||0)){est='ok';txt='Funciona: sus notas ya estaban guardadas';}
       else if((f.leidas||0)>0&&(f.count||0)===0&&(f.filtradas||0)>0&&((f.filtradas||0)+(f.antiguas||0))>=(f.leidas||0)){est='ok';txt='Funciona: sin avisos nuevos que mencionen Ecuador';}
       else if((f.leidas||0)>0||(f.count||0)>0){est='warn';txt='Leyó notas pero no se guardaron';}
-      else{est='na';txt='Sin notas de los últimos 7 días';}
+      else{est='na';txt='Sin notas recientes';}
     }
     else if(f.ok===true&&hrs>72&&f.soloAlertas){est='ok';txt='Funciona: sin avisos recientes (es lo normal)';}
     else if(f.ok===true&&hrs>72){est='warn';txt='Sin notas nuevas (3+ días)';}
@@ -217,7 +257,7 @@ function vFuentes(){
     return {f,est,txt,hrs,serie,n7,hoy,pct,e:f.error||(err[f.id]&&err[f.id].error)||'',u};
   }).sort((a,b)=>({bad:0,warn:1,na:2,ok:3}[a.est]-{bad:0,warn:1,na:2,ok:3}[b.est])||a.f.nombre.localeCompare(b.f.nombre));
   const ok=filas.filter(x=>x.est==='ok'||x.f.referencia).length,bad=filas.filter(x=>x.est==='bad').length,warn=filas.filter(x=>x.est==='warn').length;
-  return (sinHist?(FUE.error_db==='clave-sin-permisos'?avisoClave():`<div class="note">El historial por día no está disponible (${esc(FUE.error_db)}). Se muestra solo el estado actual. Para el historial agrega <code>SUPABASE_SERVICE_KEY</code> y ejecuta <code>estadisticas.sql</code>.</div>`):'')+
+  return barraDiag()+(sinHist?(FUE.error_db==='clave-sin-permisos'?avisoClave():`<div class="note">El historial por día no está disponible (${esc(FUE.error_db)}). Se muestra solo el estado actual. Para el historial agrega <code>SUPABASE_SERVICE_KEY</code> y ejecuta <code>estadisticas.sql</code>.</div>`):'')+
   `<div class="grid"><div class="kpi"><div class="n">${ok}/${filas.length}</div><div class="l">Fuentes operativas / consulta oficial</div></div><div class="kpi"><div class="n" style="color:var(--red)">${bad}</div><div class="l">Con falla</div></div><div class="kpi"><div class="n" style="color:var(--org)">${sinHist?"—":warn}</div><div class="l">Sin notas nuevas en 24 h</div></div><div class="kpi"><div class="n">${sinHist?N(filas.reduce((s,x)=>s+(x.f.count||0),0)):N(filas.reduce((s,x)=>s+x.hoy,0))}</div><div class="l">${sinHist?"Noticias leídas en el último ciclo":"Noticias hoy (todas)"}</div></div></div>
   <div class="card"><h2>Estado de cada fuente <small>ordenadas: primero las que tienen problemas</small></h2><div class="tw"><table><tr><th>Fuente</th><th>Estado</th><th>Vía</th><th class="n">Hoy</th><th class="n">7 días</th><th>Últimos 14 días</th><th>Última nota</th><th class="n">Éxito</th><th>Último error</th></tr>
   ${filas.map(x=>`<tr><td><b><a href="${esc(x.f.url||'#')}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${esc(x.f.nombre)}</a></b><div style="font-size:11px;color:var(--mute)">${esc(x.f.sitio)}</div></td><td><span class="dot ${x.est}"></span>${x.txt}${x.f.fails>1?` <span class="pill">${x.f.fails} fallos seguidos</span>`:''}</td><td><span class="pill">${esc(x.f.via||'—')}</span></td><td class="n">${N(x.hoy)}</td><td class="n">${N(x.n7)}</td><td>${spark(x.serie)}</td><td>${x.u?hace(x.u.ultima):'—'}</td><td class="n">${x.pct===null?'—':x.pct+'%'}</td><td class="errtxt" title="${esc((x.f.detalle||[]).join('\n'))}">${x.f.ok===false?esc(String(x.e).slice(0,160)):`<span style="color:var(--mute)">${esc(x.f.info||((x.f.detalle||[]).length?'Antes falló: '+x.f.detalle[0].slice(0,70):''))}</span>`}</td></tr>`).join('')}</table></div>
@@ -251,7 +291,7 @@ const CATA=['general','seguridad','politica','economia','transito','salud','educ
 const MOTIVO={duplicada:'Noticia duplicada',enlace_roto:'Enlace roto',categoria_incorrecta:'Categoría incorrecta',ciudad_incorrecta:'Ciudad incorrecta',otro:'Otro problema'};
 const opt=(l,sel)=>l.map(x=>`<option value="${esc(x)}" ${x===sel?'selected':''}>${esc(x)}</option>`).join('');
 const fecha=iso=>{try{return new Date(iso).toLocaleString('es-EC',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});}catch(e){return '';}};
-const ASYNC_V={noticias:()=>vNoticias(),reportes:()=>vReportes(),duplicados:()=>vDuplicados(),indicadores:()=>vIndicadores(),tasas:()=>vTasas(),notificar:()=>vNotificar(),sistema:()=>vSistema(),seguridad:()=>vSeguridad()};
+const ASYNC_V={control:()=>vControl(),noticias:()=>vNoticias(),reportes:()=>vReportes(),duplicados:()=>vDuplicados(),indicadores:()=>vIndicadores(),tasas:()=>vTasas(),notificar:()=>vNotificar(),sistema:()=>vSistema(),seguridad:()=>vSeguridad()};
 const msg=(t,ok)=>`<div class="note" style="${ok?'':'background:rgba(232,37,58,.1);border-color:rgba(232,37,58,.4);color:#ffb3bb'}">${esc(t)}</div>`;
 async function accion(fn,okTxt){try{await fn();if(okTxt)alert(okTxt);}catch(e){alert('No se pudo: '+e.message);}}
 
