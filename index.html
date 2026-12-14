@@ -293,6 +293,10 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 .srvtabs button.on{background:var(--am);color:var(--onam);border-color:transparent}
 /* en celular las pestañas van en el menú izquierdo (esta regla va DESPUÉS de .srvtabs{display:flex} para que no la anule) */
 @media(max-width:760px){.srvtabs{display:none!important}.srvmenu,.srvmenu.open{display:none!important}}
+/* v4.5.1: en laptops pequeñas las pestañas de Servicios pasan a una segunda fila (antes quedaban escondidas con scroll horizontal) */
+@media(min-width:761px){.srvhead{flex-wrap:wrap;row-gap:8px}.srvhead h2{order:1}.srvhead .rd-x{order:2}.srvtabs{order:3;flex:1 1 100%;flex-wrap:wrap;overflow:visible;gap:6px}}
+@media(min-width:761px) and (max-width:1366px){.srvtabs button{padding:6px 11px;font-size:12.5px}}
+
 .srvbody{flex:1;overflow:auto;width:100%;max-width:1500px;margin:0 auto;padding:18px clamp(12px,2.6vw,32px) calc(28px + env(safe-area-inset-bottom,0px))}
 .srvbody h4{font-family:'Sora',sans-serif;font-size:14px;margin:0 0 10px}
 .srvmsg{color:var(--mute);font-size:13px;padding:22px 4px;text-align:center}
@@ -2554,6 +2558,6 @@ stripBase();setTimeout(stripLoad,700);setInterval(stripLoad,5*60*1000);
 <aside class="rail" id="railL" aria-label="Publicidad"></aside>
 <aside class="rail" id="railR" aria-label="Publicidad"></aside>
 <script src="simuladores.js?v=4.5.0"></script>
-<script src="ecuanews45.js?v=4.5.0"></script>
+<script src="ecuanews45.js?v=4.5.1"></script>
 </body>
 </html>
