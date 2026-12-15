@@ -2216,10 +2216,10 @@ async function srvIndicadores(b){
   const j=await r.json(),lista=j.indicadores||[];
   const frecuencia={
     riesgo_pais:'Diaria · Banco Central del Ecuador',
-    gasolina_extra:'Mensual · precio nacional vigente',
-    gasolina_ecopais:'Mensual · precio nacional vigente',
-    gasolina_super:'Referencial · precio liberalizado por estación',
-    diesel:'Mensual · precio nacional vigente',
+    gasolina_extra:'Mensual · cambia el día 12 (ARCH)',
+    gasolina_ecopais:'Mensual · cambia el día 12 (ARCH)',
+    gasolina_super:'Referencial · precio sugerido, cambia el día 12',
+    diesel:'Mensual · cambia el día 12 (ARCH)',
     sbu:'Anual · Ministerio del Trabajo',
     canasta_basica:'Mensual · INEC',
     petroleo_wti:'Diaria · FRED',
@@ -2238,8 +2238,9 @@ async function srvIndicadores(b){
     const estado=x.estado_frescura||(x.valor==null||x.valor===''||edad===null?'sin_dato':edad>(LIM[x.clave]||1440)?'desactualizado':'vigente');
     const hace=edad===null?'Sin verificación':edad<1?'Verificado hace menos de 1 h':edad<48?`Verificado hace ${edad} h`:`Verificado hace ${Math.floor(edad/24)} días`;
     const color=estado==='vigente'?'#16865b':estado==='desactualizado'?'#b45309':'#64748b';
-    const texto=estado==='vigente'?'Dato vigente':estado==='desactualizado'?'Revisar antigüedad':'Sin dato verificado';
-    return `<span style="display:inline-flex;align-items:center;gap:5px;color:${color};font-weight:700;font-size:11px" title="${esc(hace)}">● ${texto}</span><small>${esc(hace)} · ${x.actualizado_en?esc(new Date(x.actualizado_en).toLocaleString('es-EC',{timeZone:'America/Guayaquil'})):'sin fecha'}</small>`;
+    const texto=estado==='vigente'?'Dato vigente':estado==='desactualizado'?(x.periodo_actual_desde?'Precio del periodo anterior':'Revisar antigüedad'):'Sin dato verificado';
+    const vig=x.vigencia_desde?`Vigente desde el ${x.vigencia_desde.split('-').reverse().join('/')}`:null;
+    return `<span style="display:inline-flex;align-items:center;gap:5px;color:${color};font-weight:700;font-size:11px" title="${esc(hace)}">● ${texto}</span><small>${esc(vig||hace)}${vig?'':' · '}${vig?'':x.actualizado_en?esc(new Date(x.actualizado_en).toLocaleString('es-EC',{timeZone:'America/Guayaquil'})):'sin fecha'}</small>`;
   };
   b.innerHTML=`<div class="econtop"><div><h4>Indicadores económicos del Ecuador</h4><p class="srvhelp">Datos económicos con fuente, periodo y estado de frescura. “Verificado” indica cuándo EcuaNews consultó la fuente; no sustituye la fecha de publicación del dato.</p></div><button class="srvbtn" onclick="srvIndicadores(document.getElementById('srvBody'))">Actualizar</button></div>`
     +(lista.length?`<div class="ig">${lista.map(x=>`<article class="ic2">${banner(x)}<small>${esc(x.etiqueta)}</small><b>${formato(x)}</b><small>${esc(frecuencia[x.clave]||'Según publicación de la fuente')}</small>${frescura(x)}<small>${esc(x.nota||'Fuente pendiente de verificación')}</small><button class="srvbtn" style="margin-top:8px" onclick="verHistorialIndicador('${esc(x.clave)}')">Ver evolución histórica</button></article>`).join('')}</div>`:`<div class="srvmsg">${esc(j.aviso||'No hay indicadores cargados todavía. Ejecuta la migración supabase_indicadores.sql en Supabase y configura SUPABASE_SERVICE_KEY en el backend para habilitar la actualización automática.')}</div>`)

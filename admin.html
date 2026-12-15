@@ -189,6 +189,21 @@ async function probar(){
   }catch(e){$('pRes').innerHTML='<div class="note">Error: '+esc(e.message)+'</div>';}
 }
 let DIAG=null;
+const COB={completa:['#16a34a','≥ 1 año'],parcial:['#b45309','parcial'],insuficiente:['#dc2626','insuficiente']};
+const FRE={vigente:['#16a34a','vigente'],desactualizado:['#dc2626','desactualizado'],sin_dato:['#64748b','sin dato']};
+async function accionInd(ruta,msg){
+  if(!confirm(msg))return;
+  try{const r=await api(ruta,{method:'POST'});alert('Listo.\n'+JSON.stringify(r.resultados?r.resultados.map(x=>x.clave+': '+(x.ok?'OK '+(x.valor||''):x.motivo)):(r.agregados?{agregados:r.agregados.length,errores:(r.errores||[]).slice(0,5)}:r),null,1).slice(0,900));cargar();}
+  catch(e){alert('No se pudo: '+e.message);}
+}
+function secInd(a){
+  if(!a||a.error)return `<div class="card" style="margin-bottom:12px"><b>Indicadores: automatización e historial</b><div class="note">No disponible: ${esc((a&&a.error)||'')}</div></div>`;
+  const n=a.desactualizados+a.sin_historial_completo;
+  return `<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b>Indicadores: automatización e historial</b><span class="pill" style="${n?'color:var(--org)':'color:#16a34a'}">${a.desactualizados} desactualizados · ${a.sin_historial_completo} con historial incompleto</span></div>
+  <div style="margin:8px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="accionInd('/admin/indicadores/actualizar','¿Revisar ahora todos los indicadores automáticos?')">Actualizar ahora</button><button class="btn" onclick="accionInd('/admin/indicadores/completar-historial','¿Completar el historial de la canasta desde los boletines del INEC?')">Completar historial de la canasta</button></div>
+  <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="text-align:left"><th>Indicador</th><th>Valor</th><th>Estado</th><th>Cómo se actualiza</th><th>Historial</th></tr>
+  ${a.indicadores.map(i=>{const f=FRE[i.estado_frescura]||FRE.sin_dato,c=COB[i.historial.cobertura]||COB.insuficiente;return `<tr style="border-top:1px solid var(--bd)"><td><b>${esc(i.etiqueta||i.clave)}</b></td><td>${esc(i.valor||'—')} <small>${esc(i.unidad||'')}</small></td><td><span style="color:${f[0]};font-weight:700">${f[1]}</span>${i.vigencia_desde?`<br><small>vigente desde ${esc(i.vigencia_desde)}</small>`:''}</td><td>${esc(i.fuente)}<br><small>${esc(i.frecuencia)}${i.automatico?'':' · <b>sin automatización</b>'}</small></td><td><span style="color:${c[0]};font-weight:700">${c[1]}</span><br><small>${i.historial.puntos} puntos · ${i.historial.dias} días${i.historial.desde?`<br>${esc(i.historial.desde.slice(0,10))} → ${esc(i.historial.hasta.slice(0,10))}`:''}</small></td></tr>`;}).join('')}</table></div></div>`;
+}
 const CAUSA_ES={enlace_roto:'enlace roto (404)',bloqueado:'bloqueado (403)',limite:'límite de solicitudes',servidor:'error del servidor',dns:'dominio no existe',timeout:'sin respuesta a tiempo',conexion:'conexión rechazada',bloqueo_antibot:'anti-bots',vacio:'respuesta vacía',sin_resultados:'sin resultados',formato:'formato inválido',verificacion:'medio equivocado',base_datos:'base de datos',omitido:'omitida (proveedor caído)',otro:'otro'};
 async function descargarDiag(formato){
   try{const r=await fetch(API+'/admin/diagnostico?formato='+formato,{headers:{'x-admin-token':TOKEN}});if(!r.ok)throw new Error('HTTP '+r.status);
@@ -212,6 +227,7 @@ function barraDiag(){
 const fHora=h=>h==null?'sin datos':(h<48?Math.round(h)+' h':Math.round(h/24)+' días');
 async function vControl(){
   const c=await api('/admin/control');
+  let aud=null;try{aud=await api('/admin/indicadores/auditoria');}catch(e){aud={error:e.message};}
   const sec=(titulo,n,cuerpo,ok)=>`<div class="card" style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${titulo}</b><span class="pill" style="${n?'color:var(--org)':'color:var(--green,#16a34a)'}">${n?n+' por revisar':(ok||'Sin problemas')}</span></div>${cuerpo||''}</div>`;
   const lista=(a,fn)=>a&&a.length?`<div style="margin-top:8px;font-size:13px">${a.map(fn).join('')}</div>`:'';
   const lnk=(t,u)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener" style="color:inherit">${esc(t)}</a>`:esc(t);
@@ -223,7 +239,7 @@ async function vControl(){
   sec_('Noticias con posible error de clasificación',mc.total||0,e('mal_clasificadas')+lista(mc.items,i=>`<div>• ${lnk(i.titulo,i.url)} <small style="color:var(--mute)">${esc(i.fuente)} · está en <b>${esc(i.actual)}</b>, parece <b>${esc(i.sugerida)}</b></small></div>`))+
   sec_('Noticias sin imagen',si.total||0,e('sin_imagen')+(si.revisadas?`<div style="margin-top:6px;font-size:13px">${si.total} de ${si.revisadas} (${si.porcentaje} %)</div>`:'')+lista(si.por_fuente,i=>`<div>• ${esc(i.fuente)}: ${i.n}</div>`))+
   sec_('Noticias duplicadas',du.total||0,e('duplicados')+lista(du.items,g=>`<div style="margin-bottom:6px">${g.map(n=>`• ${lnk(n.titulo,n.url)} <small style="color:var(--mute)">${esc(n.fuente)}</small>`).join('<br>')}</div>`))+
-  sec_('Indicadores económicos vencidos',iv.total||0,e('indicadores_vencidos')+lista(iv.items,i=>`<div>• <b>${esc(i.etiqueta||i.clave)}</b> — ${esc(i.estado)}${i.horas!=null?' ('+fHora(i.horas)+')':''}</div>`))+
+  secInd(aud)+
   sec_('Alertas del sistema (desde el último reinicio)',(c.alertas_sistema||[]).filter(a=>a.nivel!=='info').length,lista(c.alertas_sistema,a=>`<div>• <small style="color:var(--mute)">${esc(new Date(a.ts).toLocaleString('es-EC',{timeZone:'America/Guayaquil'}))}</small> [${esc(a.area)}] ${esc(a.mensaje)}</div>`),'Sin alertas')+
   sec_('Historial de operaciones',0,e('operaciones')+(op.aviso?`<div class="note">${esc(op.aviso)}</div>`:'')+lista(op.items,o=>`<div>• <small style="color:var(--mute)">${esc(new Date(o.creado_en).toLocaleString('es-EC',{timeZone:'America/Guayaquil'}))}</small> ${esc(o.rol||'')} · <b>${esc(o.accion||'')}</b> ${esc(o.objetivo||'')}</div>`),`${op.total||0} registros`);
   function sec_(t,n,b,ok){return sec(t,n,b,ok);}
