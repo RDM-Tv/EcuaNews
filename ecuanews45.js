@@ -51,6 +51,42 @@ Object.assign(SRV_INFO, {
 });
 window.SRV_EXTRA = {};
 
+/* ═════ Deportes: pestañas LigaPro Ecuador y Copa Libertadores, con tabla de posiciones ═════ */
+window.SRV_LIGA = '';
+const LIGAS_UI = { ligapro: { nombre: 'LigaPro Ecuador', ico: '🇪🇨' }, libertadores: { nombre: 'Copa Libertadores', ico: '🏆' } };
+const chipsDeportes = () => `<div class="pchips"><button onclick="SRV_LIGA='';SRV_ALL=true;srvTab('deportes')">Todo el mundo</button><button onclick="SRV_LIGA='';SRV_ALL=false;srvTab('deportes')">Ligas principales</button>${Object.entries(LIGAS_UI).map(([k, l]) => `<button class="${SRV_LIGA === k ? 'on' : ''}" onclick="SRV_LIGA='${k}';srvTab('deportes')">${l.nombre}</button>`).join('')}</div>`;
+function tablaHtml(t) {
+  const notas = new Map();
+  const cuerpo = t.grupos.map(g => `${t.grupos.length > 1 ? `<h4 style="margin:14px 0 4px">${esc(g.nombre)}</h4>` : ''}<div class="v45scroll"><table class="v45tbl tpos"><tr><th>#</th><th>Equipo</th><th class="n" title="Partidos jugados">PJ</th><th class="n" title="Ganados">G</th><th class="n" title="Empatados">E</th><th class="n" title="Perdidos">P</th><th class="n" title="Goles a favor">GF</th><th class="n" title="Goles en contra">GC</th><th class="n" title="Diferencia de goles">DG</th><th class="n" title="Puntos"><b>Pts</b></th></tr>
+   ${g.filas.map(f => { if (f.nota) notas.set(f.nota.texto, f.nota.color || '#888'); return `<tr><td style="border-left:4px solid ${f.nota && f.nota.color ? esc(f.nota.color) : 'transparent'}">${f.pos}</td><td class="eq">${f.escudo ? `<img src="${safeUrl(f.escudo)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ''}<span>${esc(f.equipo)}</span></td><td class="n">${f.pj}</td><td class="n">${f.g}</td><td class="n">${f.e}</td><td class="n">${f.p}</td><td class="n">${f.gf}</td><td class="n">${f.gc}</td><td class="n">${f.dif > 0 ? '+' : ''}${f.dif}</td><td class="n"><b>${f.pts}</b></td></tr>`; }).join('')}</table></div>`).join('');
+  const leyenda = notas.size ? `<div class="v45meta" style="margin-top:6px">${[...notas].map(([t2, c]) => `<span style="display:inline-block;width:10px;height:10px;background:${esc(c)};border-radius:2px;margin:0 4px 0 10px"></span>${esc(t2)}`).join('')}</div>` : '';
+  return cuerpo + leyenda;
+}
+const _srvDeportesBase = srvDeportes;
+srvDeportes = async function (b) {
+  if (!SRV_LIGA || !LIGAS_UI[SRV_LIGA]) return _srvDeportesBase(b);
+  const liga = SRV_LIGA, cfg = LIGAS_UI[liga];
+  const pintar = async () => {
+    const [rt, rp] = await Promise.all([get('/tablas/' + liga).catch(e => ({ error: e.message })), fetch(API + '/deportes').then(r => r.json()).catch(() => ({ ok: false }))]);
+    const P = ((rp && rp.partidos) || []).filter(p => p.liga === cfg.nombre);
+    const tm = (t, m) => `<div class="tm">${t.escudo ? `<img src="${safeUrl(t.escudo)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : '<i class="tmx"></i>'}<span>${esc(t.nombre)}</span>${m ? `<b>${esc(t.goles || '0')}</b>` : ''}</div>`;
+    const card = p => { const m = p.estado !== 'pre'; const href = safeUrl(p.url) || `https://www.espn.com/soccer/match/_/gameId/${encodeURIComponent(p.id)}`; return `<a class="pt ${p.estado === 'in' ? 'live' : ''}" href="${href}" target="_blank" rel="noopener noreferrer"><div class="pl2"><span>${esc(p.liga)}</span><span>${p.estado === 'in' ? '<i class="lv">● EN VIVO</i> ' + esc(p.detalle) : p.estado === 'post' ? esc((p.detalle || 'Final') + ' · ' + fhora(p.fecha)) : esc(fhora(p.fecha))}</span></div>${tm(p.local, m)}${tm(p.visita, m)}<div class="pgo">${p.estado === 'in' ? 'Seguir en vivo' : p.estado === 'post' ? 'Ver resumen' : 'Ver partido'} ↗</div></a>`; };
+    const sec = (t, l, c) => l.length ? `<section class="psec"><h4><span class="dot ${c}"></span>${t} <em>${l.length}</em></h4><div class="pgrid">${l.map(card).join('')}</div></section>` : '';
+    const vivo = P.filter(p => p.estado === 'in'), prox = P.filter(p => p.estado === 'pre'), fin = P.filter(p => p.estado === 'post');
+    const tabla = rt && !rt.error && rt.grupos && rt.grupos.length
+      ? `<h4 style="margin:14px 0 2px">Tabla de posiciones${rt.temporada ? ' · temporada ' + esc(rt.temporada) : ''}</h4><p class="v45meta">${rt.desde_respaldo ? '⚠ ESPN no respondió; se muestra la última copia guardada (' + esc(new Date(rt.actualizado_en).toLocaleString('es-EC', { timeZone: 'America/Guayaquil' })) + '). ' : 'Actualizada ' + esc(timeAgo(rt.actualizado_en)) + '. '}Se renueva automáticamente cada semana y al consultarla si pasaron más de 6 horas.</p>${tablaHtml(rt)}${liga === 'ligapro' ? '<p class="rd-note">Puede no incluir las fases finales (hexagonales y cuadrangular), que se juegan en tablas aparte.</p>' : ''}`
+      : `<div class="srvmsg">La tabla de posiciones no está disponible ahora mismo${rt && rt.error ? ' (' + esc(rt.error) + ')' : ''}. Se reintentará sola.</div>`;
+    b.innerHTML = chipsDeportes() + `<div class="econtop"><div><h4>${cfg.ico} ${esc(cfg.nombre)}</h4></div></div>` +
+      (P.length ? sec('En vivo ahora', vivo, 'r') + sec('Próximos partidos', prox, 'a') + sec('Resultados recientes', fin, 'g') : `<div class="srvmsg">No hay partidos de ${esc(cfg.nombre)} entre ayer y pasado mañana.</div>`) + tabla +
+      `<div class="rd-note">Datos: ESPN. Toca un partido para abrirlo en ESPN.</div><div class="srvact"><button class="srvbtn" onclick="closeSrv();setCat('deportes')">Ver noticias de Deportes</button></div>`;
+  };
+  await pintar();
+  clearInterval(SRV_TIMER); SRV_TIMER = setInterval(() => { if (SRV_TAB !== 'deportes' || SRV_LIGA !== liga || document.hidden) return; pintar().catch(() => {}); }, 60000);
+};
+const stLiga = document.createElement('style');
+stLiga.textContent = '.tpos td.eq{display:flex;gap:8px;align-items:center;min-width:160px;border-bottom:0}.tpos tr{border-bottom:1px solid var(--bd)}.tpos img{width:20px;height:20px;object-fit:contain;flex:none}.tpos td,.tpos th{padding:7px 6px}';
+document.head.appendChild(stLiga);
+
 /* ═════ 1 · Centro de noticias en tiempo real ═════ */
 let VIVO = { estado: 'todas', cat: 'todas', data: null };
 async function cargarVivo() { VIVO.data = await get(`/en-vivo?horas=24&limit=60${VIVO.cat !== 'todas' ? '&categoria=' + VIVO.cat : ''}`); }
