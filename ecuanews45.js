@@ -62,6 +62,27 @@ function tablaHtml(t) {
   const leyenda = notas.size ? `<div class="v45meta" style="margin-top:6px">${[...notas].map(([t2, c]) => `<span style="display:inline-block;width:10px;height:10px;background:${esc(c)};border-radius:2px;margin:0 4px 0 10px"></span>${esc(t2)}`).join('')}</div>` : '';
   return cuerpo + leyenda;
 }
+const MEDALLA = { 1: '🥇', 2: '🥈', 3: '🥉' };
+function podioHtml(rt) {
+  if (!rt.podio || !rt.podio.length) return '';
+  return `<section class="v45card" style="border-color:var(--am)"><h4 style="margin-top:0">${rt.estado === 'finalizada' ? '🏆 Torneo finalizado' : 'Posiciones de honor'} · temporada ${esc(rt.temporada || '')}</h4>
+  ${rt.resumen ? `<p class="v45meta" style="margin:0 0 8px">${esc(rt.resumen)}</p>` : ''}
+  <div class="v45grid">${rt.podio.map(p => `<div style="border:1px solid var(--bd2);border-radius:10px;padding:10px;background:var(--soft)"><div style="font-size:12px;color:var(--mute)">${MEDALLA[p.lugar] || ''} ${esc(p.etiqueta)}</div><div style="font:800 16px 'Sora',sans-serif;margin:3px 0">${esc(p.equipo)}</div>${p.detalle ? `<div class="v45meta">${esc(p.detalle)}</div>` : ''}</div>`).join('')}</div></section>`;
+}
+function faseTablaHtml(f) {
+  const filas = f.filas || [];
+  const tiene = k => filas.some(x => x[k] !== undefined && x[k] !== null);
+  const cols = ['pj', 'g', 'e', 'p', 'gf', 'gc'].filter(tiene), conDif = tiene('dif'), conNota = filas.some(x => x.nota && x.nota.texto);
+  const th = { pj: 'PJ', g: 'G', e: 'E', p: 'P', gf: 'GF', gc: 'GC' };
+  return `<h4 style="margin:16px 0 4px">${esc(f.nombre)}</h4>${f.nota ? `<p class="v45meta" style="margin:0 0 4px">${esc(f.nota)}</p>` : ''}<div class="v45scroll"><table class="v45tbl tpos"><tr><th>#</th><th>Equipo</th>${cols.map(c => `<th class="n">${th[c]}</th>`).join('')}${conDif ? '<th class="n" title="Diferencia de goles">DG</th>' : ''}<th class="n"><b>Pts</b></th>${conNota ? '<th>Clasificación</th>' : ''}</tr>
+  ${filas.map(x => `<tr><td style="border-left:4px solid ${x.nota && x.nota.color ? esc(x.nota.color) : 'transparent'}">${x.pos}</td><td class="eq">${x.escudo ? `<img src="${safeUrl(x.escudo)}" alt="" referrerpolicy="no-referrer" onerror="this.style.display='none'">` : ''}<span>${esc(x.equipo)}</span></td>${cols.map(c => `<td class="n">${x[c] ?? ''}</td>`).join('')}${conDif ? `<td class="n">${x.dif == null ? '' : (x.dif > 0 ? '+' : '') + x.dif}</td>` : ''}<td class="n"><b>${x.pts}</b></td>${conNota ? `<td class="v45meta">${x.nota ? esc(x.nota.texto) : ''}</td>` : ''}</tr>`).join('')}</table></div>`;
+}
+function faseLlaveHtml(f) {
+  return `<h4 style="margin:16px 0 4px">${esc(f.nombre)}</h4><div class="v45grid">${(f.cruces || []).map(c => { const gan = n => c.ganador && c.ganador === n; const sty = n => (gan(n) ? 'font-weight:800' : 'color:var(--mute)');
+    return `<div class="v45card" style="margin:0"><div style="${sty(c.a)}">${gan(c.a) ? '✓ ' : ''}${esc(c.a)}</div><div style="${sty(c.b)}">${gan(c.b) ? '✓ ' : ''}${esc(c.b)}</div>
+    <div class="v45meta" style="margin-top:6px">${c.unico ? `Resultado: <b>${esc(c.unico)}</b>` : `Ida ${esc(c.ida || '–')} · Vuelta ${esc(c.vuelta || '–')} · Global <b>${esc(c.global || '–')}</b>`}${c.detalle ? `<br>${esc(c.detalle)}` : ''}</div></div>`; }).join('')}</div>`;
+}
+const fasesHtml = rt => (rt.fases || []).map(f => (f.tipo === 'llave' ? faseLlaveHtml(f) : faseTablaHtml(f))).join('');
 const _srvDeportesBase = srvDeportes;
 srvDeportes = async function (b) {
   if (!SRV_LIGA || !LIGAS_UI[SRV_LIGA]) return _srvDeportesBase(b);
@@ -74,8 +95,11 @@ srvDeportes = async function (b) {
     const sec = (t, l, c) => l.length ? `<section class="psec"><h4><span class="dot ${c}"></span>${t} <em>${l.length}</em></h4><div class="pgrid">${l.map(card).join('')}</div></section>` : '';
     const hayUlt = rt && !rt.error && Array.isArray(rt.ultimos) && rt.ultimos.length;
     const vivo = P.filter(p => p.estado === 'in'), prox = P.filter(p => p.estado === 'pre'), fin = hayUlt ? rt.ultimos : P.filter(p => p.estado === 'post');
-    const tabla = rt && !rt.error && rt.grupos && rt.grupos.length
-      ? `<h4 style="margin:14px 0 2px">Tabla de posiciones${rt.temporada ? ' · temporada ' + esc(rt.temporada) : ''}</h4><p class="v45meta">${rt.desde_respaldo ? '⚠ ESPN no respondió; se muestra la última copia guardada (' + esc(new Date(rt.actualizado_en).toLocaleString('es-EC', { timeZone: 'America/Guayaquil' })) + '). ' : 'Actualizada ' + esc(timeAgo(rt.actualizado_en)) + '. '}Se renueva automáticamente cada semana y al consultarla si pasaron más de 6 horas.</p>${tablaHtml(rt)}${rt.origen === 'calculada' ? `<p class="rd-note">Tabla calculada por EcuaNews con los resultados oficiales publicados por ESPN${liga === 'ligapro' ? ' (acumulada de todos los partidos de la temporada, incluidas las fases finales)' : ' (fase de grupos)'}.</p>` : (liga === 'ligapro' ? '<p class="rd-note">Puede no incluir las fases finales (hexagonales y cuadrangular), que se juegan en tablas aparte.</p>' : '')}`
+    const hayFases = rt && !rt.error && Array.isArray(rt.fases) && rt.fases.length;
+    const cab = rt && !rt.error ? `<p class="v45meta">${rt.desde_respaldo ? '⚠ No se pudo consultar las fuentes ahora; se muestra la última copia guardada (' + esc(new Date(rt.actualizado_en).toLocaleString('es-EC', { timeZone: 'America/Guayaquil' })) + '). ' : 'Actualizada ' + esc(timeAgo(rt.actualizado_en)) + '. '}Fuente: ${esc(rt.fuente_final || 'ESPN')}. Se renueva cada semana y al consultarla si pasaron más de 6 horas; cuando empiece la nueva temporada parte desde cero.</p>` : '';
+    const gruposHtml = rt && !rt.error && rt.grupos && rt.grupos.length && !(liga === 'ligapro' && hayFases) ? `<h4 style="margin:16px 0 2px">${liga === 'libertadores' && hayFases ? 'Fase de grupos' : 'Tabla de posiciones'}${rt.temporada ? ' · temporada ' + esc(rt.temporada) : ''}</h4>${tablaHtml(rt)}${rt.origen === 'calculada' ? `<p class="rd-note">Tabla calculada por EcuaNews con los resultados oficiales publicados por ESPN${liga === 'ligapro' ? ' (acumulada de todos los partidos de la temporada)' : ' (fase de grupos)'}.</p>` : ''}` : '';
+    const tabla = rt && !rt.error && (hayFases || gruposHtml)
+      ? cab + podioHtml(rt) + fasesHtml(rt) + gruposHtml
       : `<div class="srvmsg">La tabla de posiciones no está disponible ahora mismo. Se reintentará sola.</div>${rt && rt.detalle && rt.detalle.length ? `<details class="v45meta"><summary>Detalle técnico</summary>${rt.detalle.map(x => `<div>${esc(x)}</div>`).join('')}</details>` : ''}`;
     b.innerHTML = chipsDeportes() + `<div class="econtop"><div><h4>${cfg.ico} ${esc(cfg.nombre)}</h4></div></div>` +
       (vivo.length || prox.length || fin.length ? sec('En vivo ahora', vivo, 'r') + sec('Próximos partidos', prox, 'a') + sec(hayUlt && !vivo.length && !prox.length ? 'Últimos partidos de la temporada' : 'Resultados recientes', fin, 'g') + (!vivo.length && !prox.length ? `<p class="v45meta">No hay partidos programados por ahora. Se mostrará el calendario cuando empiece la nueva temporada.</p>` : '') : `<div class="srvmsg">No hay partidos de ${esc(cfg.nombre)} registrados todavía.</div>`) + tabla +
@@ -156,24 +180,37 @@ srvMapa = async function (b) {
 };
 
 /* ═════ 7 y 9 · Movilidad y servicios públicos (misma estructura) ═════ */
+const CIU_KEY = 'ecua_srv_ciudad';
+const ciuLeer = () => { try { const o = JSON.parse(localStorage.getItem(CIU_KEY) || '{}'); return { ciudad: typeof o.ciudad === 'string' ? o.ciudad : '', lugar: typeof o.lugar === 'string' ? o.lugar.slice(0, 40) : '' }; } catch (e) { return { ciudad: '', lugar: '' }; } };
+const ciuQuery = est => est.ciudad === '__otra' ? (est.lugar ? '&lugar=' + encodeURIComponent(est.lugar) : '') : (est.ciudad && est.ciudad !== 'todas' ? '&ciudad=' + encodeURIComponent(est.ciudad) + '&lugar=' + encodeURIComponent(est.ciudad) : '');
+function selCiudad(est, fn) {
+  const opts = CITIES.filter(c => c[0] !== 'todas');
+  return `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0"><select class="v45sel" aria-label="Ciudad" onchange="${fn}(this.value)"><option value="">Todo el país</option>${opts.map(c => `<option value="${esc(c[0])}" ${est.ciudad === c[0] ? 'selected' : ''}>${esc(c[2] === 'Sto. Domingo' ? 'Santo Domingo' : c[2])}</option>`).join('')}<option value="__otra" ${est.ciudad === '__otra' ? 'selected' : ''}>Otra ciudad o cantón…</option></select>
+  ${est.ciudad === '__otra' ? `<input id="${fn}In" class="v45sel" maxlength="40" placeholder="Escribe la ciudad o cantón" value="${esc(est.lugar || '')}" onkeydown="if(event.key==='Enter')${fn}Lugar(this.value)"><button class="srvbtn" onclick="${fn}Lugar($id('${fn}In').value)">Buscar</button>` : ''}</div>`;
+}
 function listaEventos(d, estado, fnTipo, fnProv, extraSelProv) {
   const items = d.eventos || d.items || [], et = Object.fromEntries(d.tipos.map(t => [t.id, t.etiqueta]));
   const sel = estado.tipo, filtrados = sel ? items.filter(i => i.tipos.includes(sel)) : items;
   const provs = PROVS().slice().sort((a, c) => a.localeCompare(c, 'es'));
-  return `${chips([['', 'Todos', items.length]].concat(d.tipos.map(t => [t.id, t.etiqueta, d.por_tipo[t.id] || 0])), sel, fnTipo)}
+  return `${selCiudad(estado, estado === MOV ? 'movCiu' : 'pubCiu')}${d.total_todas != null && d.ciudad !== 'todas' ? `<p class="v45meta">Mostrando avisos de <b>${esc(d.ciudad === 'quito' ? 'Quito' : d.ciudad)}</b>: ${d.total} de ${d.total_todas} en el país.</p>` : ''}${chips([['', 'Todos', items.length]].concat(d.tipos.map(t => [t.id, t.etiqueta, d.por_tipo[t.id] || 0])), sel, fnTipo)}
   ${extraSelProv ? `<select class="v45sel" aria-label="Provincia" onchange="${fnProv}(this.value)"><option value="">Todo el país</option>${provs.map(p => `<option ${p === estado.prov ? 'selected' : ''}>${esc(p)}</option>`).join('')}</select>` : ''}
   ${filtrados.length ? filtrados.map(i => `<article class="v45card">${i.tipos.map(t => `<span class="v45tag">${esc(et[t] || t)}</span>`).join('')}${i.institucional ? '<span class="v45tag nueva">Fuente institucional</span>' : ''}<span class="v45tag ${i.estado}">${ETQ_ESTADO[i.estado]}</span>
    <h4><a href="${safeUrl(i.url)}" target="_blank" rel="noopener">${ct(i.titular)}</a></h4>
    <div class="v45meta">${esc(i.medio)} · publicado ${hh(i.primera_publicacion)} · actualizado ${esc(timeAgo(i.ultima_actualizacion))}${i.medios > 1 ? ` · ${i.medios} medios` : ''}${(i.cantones.length || i.provincias.length) ? ' · 📍 ' + esc((i.cantones.length ? i.cantones : i.provincias).join(', ')) : ''}</div></article>`).join('') : '<div class="srvmsg">No hay avisos con ese filtro en el período.</div>'}
   ${aviso(d.aviso)}`;
 }
-let MOV = { tipo: '', prov: '', d: null }, PUB = { tipo: '', d: null };
-async function pintarMov(b) { if (!MOV.d) MOV.d = await get('/movilidad?horas=24' + (MOV.prov ? '&provincia=' + encodeURIComponent(MOV.prov) : '')); b.innerHTML = `<div class="econtop"><div><h4>Tránsito y movilidad</h4><p class="srvhelp">Accidentes, vías cerradas, deslizamientos, estado de carreteras y transporte público de las últimas 24 horas, tomados de medios, ANT, Policía, ECU 911 y municipios.</p></div></div>` + listaEventos(MOV.d, MOV, 'movTipo', 'movProv', true); }
+let MOV = { tipo: '', prov: '', ...ciuLeer(), d: null }, PUB = { tipo: '', ...ciuLeer(), d: null };
+const ciuGuardar = est => { try { localStorage.setItem(CIU_KEY, JSON.stringify({ ciudad: est.ciudad, lugar: est.lugar })); } catch (x) {} };
+async function pintarMov(b) { if (!MOV.d) MOV.d = await get('/movilidad?horas=24' + (MOV.prov ? '&provincia=' + encodeURIComponent(MOV.prov) : '') + ciuQuery(MOV)); b.innerHTML = `<div class="econtop"><div><h4>Tránsito y movilidad</h4><p class="srvhelp">Accidentes, vías cerradas, deslizamientos, estado de carreteras y transporte público de las últimas 24 horas, tomados de medios, ANT, Policía, ECU 911 y municipios.</p></div></div>` + listaEventos(MOV.d, MOV, 'movTipo', 'movProv', true); }
 window.movTipo = k => { MOV.tipo = k; pintarMov($id('srvBody')); };
 window.movProv = async p => { MOV.prov = p; MOV.d = null; await pintarMov($id('srvBody')); };
 SRV_EXTRA.movilidad = async b => { MOV.d = null; await pintarMov(b); SRV_TIMER = setInterval(async () => { if (SRV_TAB !== 'movilidad' || document.hidden) return; try { MOV.d = null; await pintarMov(b); } catch (e) {} }, 120000); };
-async function pintarPub(b) { if (!PUB.d) PUB.d = await get('/servicios-publicos?horas=72'); b.innerHTML = `<div class="econtop"><div><h4>Servicios públicos y alertas ciudadanas</h4><p class="srvhelp">Cortes de energía, suspensiones de agua, alertas meteorológicas, estado de servicios y comunicados de municipios y prefecturas (últimas 72 horas).</p></div></div>` + listaEventos(PUB.d, PUB, 'pubTipo', '', false) + (PUB.d.fuentes_institucionales && PUB.d.fuentes_institucionales.length ? `<p class="rd-note">Fuentes institucionales monitoreadas: ${esc(PUB.d.fuentes_institucionales.join(', '))}.</p>` : ''); }
+async function pintarPub(b) { if (!PUB.d) PUB.d = await get('/servicios-publicos?horas=72' + ciuQuery(PUB)); b.innerHTML = `<div class="econtop"><div><h4>Servicios públicos y alertas ciudadanas</h4><p class="srvhelp">Cortes de energía, suspensiones de agua, alertas meteorológicas, estado de servicios y comunicados de municipios y prefecturas (últimas 72 horas).</p></div></div>` + listaEventos(PUB.d, PUB, 'pubTipo', '', false) + (PUB.d.fuentes_institucionales && PUB.d.fuentes_institucionales.length ? `<p class="rd-note">Fuentes institucionales monitoreadas: ${esc(PUB.d.fuentes_institucionales.join(', '))}.</p>` : ''); }
 window.pubTipo = k => { PUB.tipo = k; pintarPub($id('srvBody')); };
+const cambiarCiudad = (est, pintarFn) => async v => { est.ciudad = v; if (v !== '__otra') est.lugar = ''; ciuGuardar(est); est.d = null; if (v === '__otra') { pintarFn($id('srvBody')); return; } await pintarFn($id('srvBody')); };
+const cambiarLugar = (est, pintarFn) => async v => { est.lugar = String(v || '').trim().slice(0, 40); ciuGuardar(est); if (est.lugar.length < 3) { showToast('Escribe al menos 3 letras'); return; } est.d = null; await pintarFn($id('srvBody')); };
+window.pubCiu = v => cambiarCiudad(PUB, pintarPub)(v); window.pubCiuLugar = v => cambiarLugar(PUB, pintarPub)(v);
+window.movCiu = v => cambiarCiudad(MOV, pintarMov)(v); window.movCiuLugar = v => cambiarLugar(MOV, pintarMov)(v);
 SRV_EXTRA.publicos = async b => { PUB.d = null; await pintarPub(b); };
 
 /* ═════ 4 · Simuladores financieros y laborales ═════ */
