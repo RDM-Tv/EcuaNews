@@ -2,7 +2,7 @@
 // • Cascarón de la app (index, manifest, iconos): carga instantánea, se actualiza en segundo plano.
 // • Noticias (API): siempre intenta la red primero; si no hay internet, muestra las últimas guardadas.
 // • Imágenes de noticias: se guardan (máx. 60) para verlas sin conexión.
-const VERSION = 'v50';
+const VERSION = 'v51';
 const SHELL = `ecuanews-shell-${VERSION}`;
 const DATA  = `ecuanews-data-${VERSION}`;
 const IMGS  = `ecuanews-img-${VERSION}`;
@@ -48,6 +48,9 @@ self.addEventListener('fetch', e => {
     );
     return;
   }
+
+  // Audio (música navideña): lo maneja el navegador directamente (necesita rangos de bytes; no se guarda en caché)
+  if (/\.(mp3|m4a|ogg|wav)$/i.test(url.pathname)) return;
 
   // 2) Archivos propios: HTML/JS/config → red primero (siempre la versión nueva); imágenes → caché primero
   if (url.origin === self.location.origin) {
