@@ -46,10 +46,11 @@
 .nav-pes{width:64px;height:57px;flex:none;border-radius:8px;object-fit:cover;box-shadow:0 1px 6px rgba(0,0,0,.35);border:1px solid rgba(255,217,59,.55)}
 .nav-txt{font-weight:800;font-size:11.5px;line-height:1.28;letter-spacing:.1px;color:var(--fg)}
 .nav-txt .r{color:var(--red)}.nav-txt .g{color:var(--grn)}.nav-txt .m{color:var(--mute);font-weight:600}
-.navidad-franja{display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 12px;background:var(--mid);border-bottom:1px solid var(--bd2)}
+.navidad-franja{position:sticky;top:var(--navh,58px);z-index:99;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 12px;background:var(--mid);border-bottom:1px solid var(--bd2)}
 .navidad-franja .nav-pes{width:56px;height:50px}.navidad-franja .nav-txt{font-size:12px;text-align:center}
 @media(min-width:1180px){body.navidad-on .hi{max-width:1180px}body.navidad-on .navidad{display:flex}body.navidad-on .navidad-franja{display:none}}
-@media(max-width:380px){.navidad-franja .nav-txt{font-size:11px}.navidad-franja .nav-pes{width:48px;height:43px}}
+@media(max-width:760px){.navidad-franja{padding:4px 10px;gap:8px}.navidad-franja .nav-pes{width:40px;height:36px;border-radius:6px}.navidad-franja .nav-txt{font-size:10.5px;line-height:1.2}}
+@media(max-width:380px){.navidad-franja .nav-txt{font-size:10px}}
 #navBienvenida{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(4,8,24,.84);backdrop-filter:blur(4px);animation:navFade .45s ease both}
 #navBienvenida .nb-card{position:relative;width:min(540px,100%);max-height:96vh;overflow:auto;background:var(--mid);color:var(--fg);border:2px solid #f5c800;border-radius:20px;box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 40px rgba(245,200,0,.18);text-align:center}
 #navBienvenida .nb-img{display:block;width:100%;height:auto;aspect-ratio:800/718;object-fit:cover;border-radius:18px 18px 0 0;background:#0d1b4c}
@@ -169,15 +170,31 @@
     }
     return true;
   }
+  // La franja queda fija justo debajo del encabezado (también en el celular). Se suma su altura a --hh para que la barra de categorías
+  // y las columnas fijas se coloquen debajo de ella y no se solapen.
+  function ajustarAltura() {
+    const h = document.querySelector('header'), f = document.getElementById('navidadFranja'); if (!h) return;
+    const r = document.documentElement.style;
+    r.setProperty('--navh', h.offsetHeight + 'px');
+    const visible = f && f.offsetParent !== null;
+    r.setProperty('--hh', (h.offsetHeight + (visible ? f.offsetHeight : 0)) + 'px');
+  }
+  function engancharAltura() {
+    if (typeof window.setHH === 'function' && !window.setHH.__nav) { const orig = window.setHH; window.setHH = function () { orig.apply(this, arguments); ajustarAltura(); }; window.setHH.__nav = true; }
+    window.addEventListener('resize', ajustarAltura); window.addEventListener('orientationchange', ajustarAltura); window.addEventListener('load', ajustarAltura);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarAltura);
+    if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(ajustarAltura); const h = document.querySelector('header'), f = document.getElementById('navidadFranja'); if (h) ro.observe(h); if (f) ro.observe(f); }
+    ajustarAltura();
+  }
   function iniciar() {
     if (typeof document === 'undefined') return;
     if (!montar(document)) return;
-    montarBoton(); engancharVoz();
+    montarBoton(); engancharVoz(); engancharAltura();
     if (debeMostrarBienvenida(leer(claveVisto()), new Date())) mostrarBienvenida();
     else reproducir();
     setInterval(() => { if (montar(document)) { montarBoton(); } }, 30 * 60 * 1000);   // si la página queda abierta, todo aparece o desaparece solo al cambiar la fecha
     document.addEventListener('visibilitychange', () => { if (document.hidden) pausar(); else reproducir(); });
   }
-  return { navidadActiva, temporadaAnio, debeMostrarBienvenida, montar, iniciar, IMG };
+  return { navidadActiva, temporadaAnio, debeMostrarBienvenida, montar, iniciar, IMG, ajustarAltura };
 });
 if (typeof window !== 'undefined') window.NAVIDAD.iniciar();
