@@ -2,10 +2,10 @@
 // • Cascarón de la app (index, manifest, iconos): carga instantánea, se actualiza en segundo plano.
 // • Noticias (API): siempre intenta la red primero; si no hay internet, muestra las últimas guardadas.
 // • Imágenes de noticias: se guardan (máx. 60) para verlas sin conexión.
-const VERSION = 'v53';
+const VERSION = 'v54';
 const SHELL = `ecuanews-shell-${VERSION}`;
 const DATA  = `ecuanews-data-${VERSION}`;
-const IMGS  = `ecuanews-img-${VERSION}`;
+const IMGS  = 'ecuanews-img-1'; // fijo: actualizar la app no vuelve a descargar las imágenes
 const SHELL_FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

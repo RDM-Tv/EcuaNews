@@ -342,10 +342,12 @@ footer{border-top:1px solid var(--bd);padding:20px;text-align:center;color:var(-
 @media(max-width:860px){.emcols{grid-template-columns:1fr}}
 /* economía */
 .econtop{display:flex;justify-content:space-between;gap:14px;align-items:flex-end;flex-wrap:wrap}
-.fxbox{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;background:var(--soft);border:1px solid var(--bd2);border-radius:12px;padding:14px;margin:12px 0}
-.fxbox label,.fxbox>div{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600;min-width:0}
-.fxbox input,.fxbox select{width:100%;min-width:0;background:var(--bg,transparent);color:var(--fg);border:1px solid var(--bd2);border-radius:8px;padding:10px;font-size:16px}
-.fxbox select{font-size:13px;padding:6px}.fxeq{font-size:22px;padding-bottom:8px}.fxbox p{grid-column:1/-1;text-align:center;font-weight:700;margin:0}
+.fxbox{display:flex;flex-direction:column;gap:10px;background:var(--soft);border:1px solid var(--bd2);border-radius:12px;padding:14px;margin:12px 0}
+.fxbox label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.fxbox input,.fxbox select{width:100%;min-width:0;background:var(--bg);color:var(--fg);border:1px solid var(--bd2);border-radius:8px;padding:10px;font-size:16px}
+.fxdir{display:grid;grid-template-columns:1fr 1fr;gap:8px}.fxdir button{background:var(--bg);color:var(--fg);border:1px solid var(--bd2);border-radius:999px;padding:10px 6px;font:700 13px 'Sora',sans-serif;cursor:pointer}
+.fxdir button[aria-pressed="true"]{background:#F5C800;border-color:#F5C800;color:#0B1120}
+.fxbox p{text-align:center;font-weight:700;font-size:18px;margin:0}
 .fxh{margin:18px 0 8px}button.ccard{display:flex;align-items:stretch;text-align:left;font:inherit;color:inherit;cursor:pointer;padding:0;width:100%}button.ccard.sel{outline:2px solid #F5C800}
 @media(max-width:520px){.fxbox{grid-template-columns:1fr}.fxeq{text-align:center;padding:0}}
 .srcbar{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;background:var(--mid);border:1px solid var(--bd);border-radius:14px;padding:12px 14px;margin-bottom:14px}
@@ -2383,16 +2385,21 @@ function fxNum(t){t=String(t).replace(/[^0-9.,]/g,'');const p=t.lastIndexOf('.')
   if(p>=0&&c>=0){const d=p>c?'.':',';t=t.split(d==='.'?',':'.').join('').replace(d,'.');}
   else if(p>=0||c>=0){const sep=p>=0?'.':',',x=t.split(sep);const miles=x.length>2||(sep==='.'&&x[1].length===3&&x[0]!=='0'&&x[0]!=='');t=x.join(miles?'':'.');}
   return parseFloat(t);}
-/* lado: 'usd' = se escribió en dólares · 'otra' = se escribió en la otra moneda */
-function srvConv(lado){if(!FX)return;FXLADO=lado||FXLADO;
-  const u=document.getElementById('fxUsd'),o=document.getElementById('fxOtra'),r=FX[FXSEL],c=FXSEL;
-  const de=FXLADO==='usd'?u:o,a=FXLADO==='usd'?o:u,v=fxNum(de.value);
+/* lado: 'usd' = de dólares a la moneda · 'otra' = de la moneda a dólares */
+function srvConv(){if(!FX)return;
+  const r=FX[FXSEL],c=FXSEL,aUsd=FXLADO==='otra',v=fxNum(document.getElementById('fxIn').value);
+  document.getElementById('fxLbl').textContent='Escribe la cantidad en '+(aUsd?c:'dólares (USD)');
+  const d1=document.getElementById('fxDe'),d2=document.getElementById('fxA');
+  d1.textContent='Dólares → '+c;d2.textContent=c+' → Dólares';
+  d1.setAttribute('aria-pressed',String(!aUsd));d2.setAttribute('aria-pressed',String(aUsd));
   const out=document.getElementById('fxRes');
-  if(!isFinite(v)){a.value='';out.textContent='Escribe una cantidad en cualquiera de las dos casillas.';return;}
-  const usd=FXLADO==='usd'?v:v/r,otra=FXLADO==='usd'?v*r:v;
-  a.value=FXLADO==='usd'?fnum(otra,dec(c)):fnum(usd,2);
-  const tu=fnum(usd,2)+' USD',to=fnum(otra,dec(c))+' '+c;
-  out.textContent=FXLADO==='usd'?tu+' = '+to:to+' = '+tu;}
+  if(!isFinite(v)){out.textContent='—';return;}
+  const usd=aUsd?v/r:v,otra=aUsd?v:v*r,tu=fnum(usd,2)+' USD',to=fnum(otra,dec(c))+' '+c;
+  out.textContent=aUsd?to+' = '+tu:tu+' = '+to;}
+function srvDir(l){FXLADO=l;srvConv();}
+const fxImg=m=>`<figure class="bnote"><div class="bnimg"><img src="img/billetes/${m[3]}.webp" alt="${esc(m[5])}" width="360" height="200" decoding="async"></div><figcaption>${esc(m[5])}</figcaption></figure>`;
+/* Descarga los billetes en segundo plano para que ya estén listos al abrir Monedas */
+addEventListener('load',()=>setTimeout(()=>{if(!navigator.connection?.saveData)MON.forEach(m=>{new Image().src=`img/billetes/${m[3]}.webp`;});},2500));
 function srvMoneda(c){FXSEL=c;const s=document.getElementById('fxSel');s.value=c;
   document.querySelectorAll('#srvBody .ccard').forEach(e=>e.classList.toggle('sel',e.dataset.c===c));srvConv();}
 async function srvEcon(b){
@@ -2404,19 +2411,19 @@ async function srvEcon(b){
   const lista=MON.filter(m=>m[0]!=='USD'&&ra&&ra[m[0]]);
   const card=m=>{const r=ra[m[0]];
     return `<button type="button" class="ccard${m[0]===FXSEL?' sel':''}" data-c="${m[0]}" onclick="srvMoneda('${m[0]}');document.getElementById('fxBox').scrollIntoView({behavior:'smooth',block:'center'})">
-      <figure class="bnote"><div class="bnimg"><img src="img/billetes/${m[3]}.jpg" alt="${esc(m[5])}" loading="lazy"></div><figcaption>${esc(m[5])}</figcaption></figure>
+      ${fxImg(m)}
       <div class="cin"><h5>${esc(m[1])} <em>${m[0]}</em></h5>${m[4]?`<small class="cnote">${esc(m[4])}</small>`:''}
       <div class="crt">1 USD = <b>${fnum(r,r<10?3:r<1000?2:0)} ${m[0]}</b></div>
       <div class="cinv">1 ${m[0]} = ${fnum(1/r,r>100?5:4)} USD</div></div></button>`;};
   const conv=ra?`<div class="fxbox" id="fxBox">
-    <label>Dólares (USD)<input id="fxUsd" type="text" inputmode="decimal" autocomplete="off" value="100" oninput="srvConv('usd')"></label>
-    <span class="fxeq" aria-hidden="true">⇄</span>
-    <div><select id="fxSel" aria-label="Moneda" onchange="srvMoneda(this.value)">${lista.map(m=>`<option value="${m[0]}" ${m[0]===FXSEL?'selected':''}>${esc(m[1])} · ${m[0]}</option>`).join('')}</select>
-    <input id="fxOtra" type="text" inputmode="decimal" autocomplete="off" aria-label="Cantidad en la moneda elegida" oninput="srvConv('otra')"></div>
+    <select id="fxSel" aria-label="Moneda" onchange="srvMoneda(this.value)">${lista.map(m=>`<option value="${m[0]}" ${m[0]===FXSEL?'selected':''}>${esc(m[1])} · ${m[0]}</option>`).join('')}</select>
+    <div class="fxdir"><button type="button" id="fxDe" onclick="srvDir('usd')"></button><button type="button" id="fxA" onclick="srvDir('otra')"></button></div>
+    <label><span id="fxLbl"></span><input id="fxIn" type="text" inputmode="decimal" autocomplete="off" value="100" oninput="srvConv()"></label>
     <p id="fxRes" aria-live="polite"></p></div>`:'';
+  const base=`<div class="ccard">${fxImg(MON[0])}<div class="cin"><h5>${esc(MON[0][1])} <em>USD</em></h5><small class="cnote">${esc(MON[0][4])}</small><div class="crt">Base de comparación</div></div></div>`;
   b.innerHTML=`<div class="econtop"><div><h4>Conversor de monedas</h4><p class="srvhelp">Convierte en los dos sentidos: escribe en dólares o en la otra moneda.</p></div></div>`
    +(ra?`<div class="srcbar"><div><small>Última actualización del modelo</small><b class="fd">${tl?esc(fe(tl)):'—'} <em>(hora de Ecuador)</em></b></div><div><small>Próxima actualización</small><b class="fd">${tn?esc(fe(tn)):'—'}</b></div><div><small>Fuente</small><b>ExchangeRate-API · open.er-api.com</b></div><div><small>Consultado en EcuaNews</small><b>hoy a las ${esc(ahora)}</b></div></div>
-   ${conv}<h4 class="fxh">Tipos de cambio · toca una moneda para convertir</h4><div class="cgrid">${lista.map(card).join('')}</div>
+   ${conv}<h4 class="fxh">Tipos de cambio · toca una moneda para convertir</h4><div class="cgrid">${base}${lista.map(card).join('')}</div>
    <div class="rd-note">Tipo de cambio referencial de mercado, calculado una vez al día: no es una cotización para operar ni la tasa de ningún banco; las casas de cambio suelen dar menos por tu dinero. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>. Imágenes de billetes en miniatura, solo ilustrativas.</div>`:'<div class="srvmsg">No se pudo cargar el modelo cambiario. Intenta de nuevo en un momento.</div>')
    +`<div class="srvact"><button class="srvbtn" onclick="srvTab('indicadores')">Ver indicadores económicos de Ecuador →</button></div>`;
   srvConv();
