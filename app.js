@@ -1747,8 +1747,3 @@ setInterval(()=>fetchNews(false),10*60*1000);
 fetchNews();
 const vistaInicial=new URLSearchParams(location.search).get('vista');if(vistaInicial==='resumen')setTimeout(openBrief,900);else if(vistaInicial==='coberturas')setTimeout(openCoverage,900);
 stripBase();setTimeout(stripLoad,700);setInterval(stripLoad,5*60*1000);
-
-/* Aviso cuando el service worker muestra datos guardados porque el servidor tarda */
-let avisoGuardado=0;
-navigator.serviceWorker?.addEventListener('message',e=>{if(e.data?.tipo==='datos-guardados'&&Date.now()-avisoGuardado>60000){avisoGuardado=Date.now();showToast('El servidor está tardando: ves los últimos datos guardados');}});
-navigator.serviceWorker?.startMessages?.();

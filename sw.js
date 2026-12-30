@@ -2,12 +2,11 @@
 // • Cascarón de la app (index, manifest, iconos): carga instantánea, se actualiza en segundo plano.
 // • Noticias (API): siempre intenta la red primero; si no hay internet, muestra las últimas guardadas.
 // • Imágenes de noticias: se guardan (máx. 60) para verlas sin conexión.
-const VERSION = 'v56';
+const VERSION = 'v58';
 const SHELL = `ecuanews-shell-${VERSION}`;
-const DATA  = 'ecuanews-data-1'; // fijo: los datos guardados sobreviven a las actualizaciones
-const IMGS  = 'ecuanews-img-1'; // fijo: actualizar la app no vuelve a descargar las imágenes
-const ESPERA_RED = 4000; // ms antes de mostrar lo guardado
-const SHELL_FILES = ['./', 'index.html', 'app.css?v=4.6.0', 'app.js?v=4.6.0', 'enlaces.js?v=4.6.0', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const DATA  = 'ecuanews-data-2';
+const IMGS  = 'ecuanews-img-2'; // fijo: actualizar la app no vuelve a descargar las imágenes
+const SHELL_FILES = ['./', 'index.html', 'app.css?v=4.6.2', 'app.js?v=4.6.2', 'enlaces.js?v=4.6.2', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
@@ -36,23 +35,17 @@ self.addEventListener('fetch', e => {
   if (url.pathname.startsWith('/api/')) {
     // Nunca se guardan rutas privadas o de administración
     if (/^\/api\/(admin|push|track|reportar)/.test(url.pathname)) return;
-    // Red primero. Si el servidor tarda (Render dormido) y hay copia guardada, se muestra la copia
-    // y la respuesta nueva queda guardada para la siguiente consulta.
-    const red = fetch(req).then(async res => {
-      if (res.ok) { const c = await caches.open(DATA); await c.put(req, res.clone()); await limitar(DATA, 40); }
-      return res;
-    });
-    e.waitUntil(red.catch(() => {}));
-    e.respondWith((async () => {
-      const guardada = await caches.match(req, { cacheName: DATA });
-      if (!guardada) return red.catch(() => new Response(JSON.stringify({ noticias: [], total: 0 }), { headers: { 'Content-Type': 'application/json' } }));
-      const tarde = new Promise(ok => setTimeout(ok, ESPERA_RED, null));
-      const res = await Promise.race([red.catch(() => null), tarde]);
-      if (res && res.ok) return res;
-      const cliente = await self.clients.get(e.clientId);
-      if (cliente) cliente.postMessage({ tipo: 'datos-guardados' });
-      return guardada;
-    })());
+    // La respuesta del servidor se entrega SIEMPRE; guardarla es opcional y si falla no afecta a la página
+    e.respondWith(
+      fetch(req)
+        .then(res => {
+          if (res.ok) { const copy = res.clone(); caches.open(DATA).then(c => c.put(req, copy)).then(() => limitar(DATA, 40)).catch(() => {}); }
+          return res;
+        })
+        .catch(() => caches.match(req).then(r => r || new Response(JSON.stringify({ noticias: [], total: 0, error: 'Sin conexión con el servidor' }), {
+          status: url.pathname.startsWith('/api/noticias') ? 200 : 503, headers: { 'Content-Type': 'application/json' }
+        })))
+    );
     return;
   }
 
@@ -80,7 +73,7 @@ self.addEventListener('fetch', e => {
   if (req.destination === 'image') {
     e.respondWith(
       caches.match(req).then(cached => cached || fetch(req).then(res => {
-        if (res.ok || res.type === 'opaque') {
+        if (res.ok) {
           const copy = res.clone();
           caches.open(IMGS).then(c => c.put(req, copy)).then(() => limitar(IMGS, 60));
         }

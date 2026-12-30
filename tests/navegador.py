@@ -1,16 +1,14 @@
-"""Prueba en navegador real: secciones, enlaces directos, cambio rápido de pestaña y caché con servidor lento.
+"""Prueba en navegador real: secciones, enlaces directos, cambio rápido de pestaña y service worker sin espacio.
    pip install playwright && playwright install chromium && python tests/navegador.py"""
-import functools, http.server, json, pathlib, socketserver, sys, threading, time
+import functools, http.server, json, pathlib, socketserver, sys, threading
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
-ESTADO = {'n': 0, 'demora': 0}
 
 class Servidor(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
     def do_GET(self):
         if not self.path.startswith('/api/'): return super().do_GET()
-        time.sleep(ESTADO['demora']); ESTADO['n'] += 1
-        cuerpo = json.dumps({'ok': True, 'n': ESTADO['n']}).encode()
+        cuerpo = json.dumps({'ok': True}).encode()
         self.send_response(200); self.send_header('Content-Type', 'application/json'); self.end_headers(); self.wfile.write(cuerpo)
 
 def main():
@@ -45,12 +43,14 @@ def main():
         pag.evaluate('closeSrv()'); revisar('#' not in pag.url, 'al cerrar se limpia el enlace')
         revisar(not errores, 'sin errores de JavaScript ' + ' | '.join(errores))
 
-        pag = nav.new_page(); pag.route(lambda u: not u.startswith(url), lambda r: r.abort())
+        # Con el service worker activo, los datos deben llegar aunque el navegador no pueda guardarlos
+        ctx = nav.new_context()
+        ctx.route('**/sw.js', lambda r: r.fulfill(content_type='application/javascript',
+            body="Cache.prototype.put = () => Promise.reject(new Error('sin espacio'));\n" + (RAIZ / 'sw.js').read_text(encoding='utf-8')))
+        pag = ctx.new_page(); pag.route(lambda u: not u.startswith(url), lambda r: r.abort())
         pag.goto(url); pag.evaluate('navigator.serviceWorker.ready.then(()=>1)'); pag.reload(); pag.wait_for_timeout(1500)
-        pedir = "fetch('/api/prueba').then(r=>r.json())"
-        primera = pag.evaluate(pedir); pag.wait_for_timeout(500)
-        ESTADO['demora'] = 8; t0 = time.time(); segunda = pag.evaluate(pedir); seg = time.time() - t0
-        revisar(segunda['n'] == primera['n'] and seg < 6, f'servidor lento: datos guardados en {seg:.1f} s')
+        r = pag.evaluate("fetch('/api/prueba').then(async r=>({s:r.status,j:await r.json()}))")
+        revisar(r['s'] == 200 and r['j'].get('ok') is True, f'sin espacio para guardar, los datos llegan igual: {r}')
         nav.close()
     srv.shutdown()
     print('\nTodo bien' if not fallos else f'\n{len(fallos)} fallo(s)'); sys.exit(1 if fallos else 0)
