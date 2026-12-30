@@ -9,7 +9,8 @@ const $id = i => document.getElementById(i);
 const hh = iso => { try { return new Date(iso).toLocaleTimeString('es-EC', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Guayaquil' }); } catch (e) { return ''; } };
 const fdia = iso => { try { return new Date(iso).toLocaleDateString('es-EC', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'America/Guayaquil' }); } catch (e) { return ''; } };
 const usd = n => new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' }).format(n);
-const get = async path => { const r = await fetch(API + path, { cache: 'no-store' }); const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || ('Error ' + r.status)); return j; };
+const get = async path => { const r = await fetch(API + path, { cache: 'no-store', signal: AbortSignal.timeout?.(70000) }); // sin esto se queda en «Cargando…» para siempre
+   const j = await r.json().catch(() => ({})); if (!r.ok || !j.ok) throw new Error(j.error || ('Error ' + r.status)); return j; };
 const CAT_NOMBRE = { seguridad: 'Seguridad', politica: 'Política', economia: 'Economía', transito: 'Tránsito', salud: 'Salud', deportes: 'Deportes', tecnologia: 'Tecnología', farandula: 'Farándula', educacion: 'Educación', internacional: 'Internacional', general: 'General' };
 const TEMAS = ['seguridad', 'politica', 'economia', 'transito', 'salud', 'deportes', 'tecnologia', 'educacion', 'farandula', 'internacional'];
 const PROVS = () => (typeof MAPA_EC !== 'undefined' ? MAPA_EC.p.map(p => p.n) : []);
@@ -106,7 +107,7 @@ srvDeportes = async function (b) {
       `<div class="rd-note">Datos: ESPN. Toca un partido para abrirlo en ESPN.</div><div class="srvact"><button class="srvbtn" onclick="closeSrv();setCat('deportes')">Ver noticias de Deportes</button></div>`;
   };
   await pintar();
-  clearInterval(SRV_TIMER); SRV_TIMER = setInterval(() => { if (SRV_TAB !== 'deportes' || SRV_LIGA !== liga || document.hidden) return; pintar().catch(() => {}); }, 60000);
+  if (!b.isConnected) return; clearInterval(SRV_TIMER); SRV_TIMER = setInterval(() => { if (SRV_TAB !== 'deportes' || SRV_LIGA !== liga || document.hidden) return; pintar().catch(() => {}); }, 60000);
 };
 const stLiga = document.createElement('style');
 stLiga.textContent = '.tpos td.eq{display:flex;gap:8px;align-items:center;min-width:160px;border-bottom:0}.tpos tr{border-bottom:1px solid var(--bd)}.tpos img{width:20px;height:20px;object-fit:contain;flex:none}.tpos td,.tpos th{padding:7px 6px}';
@@ -135,7 +136,7 @@ window.vivoEstado = k => { VIVO.estado = k; pintarVivo($id('srvBody')); };
 window.vivoCat = async k => { VIVO.cat = k; const b = $id('srvBody'); b.innerHTML = '<div class="srvmsg">Cargando…</div>'; await cargarVivo(); pintarVivo(b); };
 SRV_EXTRA.envivo = async b => {
   await cargarVivo(); pintarVivo(b);
-  SRV_TIMER = setInterval(async () => { if (SRV_TAB !== 'envivo' || document.hidden) return; try { const y = b.scrollTop; await cargarVivo(); pintarVivo(b); b.scrollTop = y; } catch (e) {} }, 60000);
+  if (!b.isConnected) return; SRV_TIMER = setInterval(async () => { if (SRV_TAB !== 'envivo' || document.hidden) return; try { const y = b.scrollTop; await cargarVivo(); pintarVivo(b); b.scrollTop = y; } catch (e) {} }, 60000);
 };
 
 /* ═════ 2 · Mapa interactivo de acontecimientos (provincia, cantón, tipo) ═════ */
@@ -204,7 +205,7 @@ const ciuGuardar = est => { try { localStorage.setItem(CIU_KEY, JSON.stringify({
 async function pintarMov(b) { if (!MOV.d) MOV.d = await get('/movilidad?horas=24' + (MOV.prov ? '&provincia=' + encodeURIComponent(MOV.prov) : '') + ciuQuery(MOV)); b.innerHTML = `<div class="econtop"><div><h4>Tránsito y movilidad</h4><p class="srvhelp">Accidentes, vías cerradas, deslizamientos, estado de carreteras y transporte público de las últimas 24 horas, tomados de medios, ANT, Policía, ECU 911 y municipios.</p></div></div>` + listaEventos(MOV.d, MOV, 'movTipo', 'movProv', true); }
 window.movTipo = k => { MOV.tipo = k; pintarMov($id('srvBody')); };
 window.movProv = async p => { MOV.prov = p; MOV.d = null; await pintarMov($id('srvBody')); };
-SRV_EXTRA.movilidad = async b => { MOV.d = null; await pintarMov(b); SRV_TIMER = setInterval(async () => { if (SRV_TAB !== 'movilidad' || document.hidden) return; try { MOV.d = null; await pintarMov(b); } catch (e) {} }, 120000); };
+SRV_EXTRA.movilidad = async b => { MOV.d = null; await pintarMov(b); if (!b.isConnected) return; SRV_TIMER = setInterval(async () => { if (SRV_TAB !== 'movilidad' || document.hidden) return; try { MOV.d = null; await pintarMov(b); } catch (e) {} }, 120000); };
 async function pintarPub(b) { if (!PUB.d) PUB.d = await get('/servicios-publicos?horas=72' + ciuQuery(PUB)); b.innerHTML = `<div class="econtop"><div><h4>Servicios públicos y alertas ciudadanas</h4><p class="srvhelp">Cortes de energía, suspensiones de agua, alertas meteorológicas, estado de servicios y comunicados de municipios y prefecturas (últimas 72 horas).</p></div></div>` + listaEventos(PUB.d, PUB, 'pubTipo', '', false) + (PUB.d.fuentes_institucionales && PUB.d.fuentes_institucionales.length ? `<p class="rd-note">Fuentes institucionales monitoreadas: ${esc(PUB.d.fuentes_institucionales.join(', '))}.</p>` : ''); }
 window.pubTipo = k => { PUB.tipo = k; pintarPub($id('srvBody')); };
 const cambiarCiudad = (est, pintarFn) => async v => { est.ciudad = v; if (v !== '__otra') est.lugar = ''; ciuGuardar(est); est.d = null; if (v === '__otra') { pintarFn($id('srvBody')); return; } await pintarFn($id('srvBody')); };
@@ -277,7 +278,7 @@ renderSrv = async function () {
   const tab = SRV_TAB;
   $id('srvHead').innerHTML = `<button class="srvham" id="srvHam" onclick="openSrvDrawer()" aria-label="Menú de servicios" aria-controls="srvDrawer"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button><h2>Servicios<span class="srvcur"> · ${SRV_INFO[tab][1]}</span></h2><div class="srvtabs" role="tablist"></div><button class="rd-x" onclick="closeSrv()" aria-label="Cerrar"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   srvBarra(); srvMenu(false);
-  const b = $id('srvBody'); b.scrollTop = 0; b.innerHTML = '<div class="srvmsg">Cargando…</div>';
+  const b = srvCuerpoNuevo(); b.innerHTML = '<div class="srvmsg">Cargando…</div>';
   try { await SRV_EXTRA[tab](b); } catch (e) { if (SRV_TAB === tab) b.innerHTML = `<div class="srvmsg">No se pudo cargar esta sección (${esc(e.message)}). Si el servidor estaba dormido, espera un minuto e inténtalo de nuevo.</div>`; }
 };
 

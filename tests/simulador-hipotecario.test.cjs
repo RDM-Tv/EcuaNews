@@ -3,9 +3,9 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
-const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const html = ['index.html', 'app.js'].map(f => fs.readFileSync(path.join(__dirname, '..', f), 'utf8')).join('\n');
 const match = html.match(/function calcularHipoteca\(\)\s*\{[\s\S]*?\n\}/);
-assert.ok(match, 'La función calcularHipoteca debe existir en index.html');
+assert.ok(match, 'La función calcularHipoteca debe existir en el frontend');
 function ejecutar({ monto, tasa, anios }) {
   const elementos = {simMonto:{value:String(monto)},simTasa:{value:String(tasa)},simAnios:{value:String(anios)},simResultado:{innerHTML:''}};
   const context = {document:{getElementById:id=>elementos[id]||null},Intl,Number,String,Math,fpct:v=>`${v} %`};
